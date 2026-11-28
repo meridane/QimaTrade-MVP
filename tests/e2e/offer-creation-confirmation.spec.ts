@@ -611,8 +611,14 @@ test("offer draft form rejects a malformed successful response and restores its 
   await page.getByRole("group", { name: "Supplier geography options" }).getByRole("button", { name: "Morocco", exact: true }).click();
 
   let postCount = 0;
+  let releaseResponse!: () => void;
+  const responseGate = new Promise<void>((resolve) => {
+    releaseResponse = resolve;
+  });
+
   await page.route("**/api/offers", async (route) => {
     postCount += 1;
+    await responseGate;
     await route.fulfill({
       status: 201,
       contentType: "application/json",
@@ -629,30 +635,38 @@ test("offer draft form rejects a malformed successful response and restores its 
     response.url().endsWith("/api/offers") && response.request().method() === "POST",
   );
 
-  await submit.click();
-  await expect(form).toHaveAttribute("aria-busy", "true");
-  await expect(submit).toBeDisabled();
-  const response = await responsePromise;
-  expect(response.status()).toBe(201);
+  try {
+    await submit.click();
+    await expect(form).toHaveAttribute("aria-busy", "true");
+    await expect(submit).toBeDisabled();
+    await expect(submit).toHaveText("Creating...");
+    expect(postCount).toBe(1);
 
-  const submissionError = form.locator('p[role="alert"]');
-  await expect(submissionError).toHaveText("We couldn't submit your offer. Please try again.");
-  await expect(submissionError).toHaveAttribute("aria-live", "assertive");
-  await expect(form).toHaveAttribute("aria-busy", "false");
-  await expect(submit).toBeEnabled();
-  await expect(submit).toHaveText("Create offer");
-  await expect(page.getByRole("status")).toHaveCount(0);
-  await expect(page.getByLabel("Offer name")).toHaveValue(offerName);
-  await expect(page.getByLabel("Quantity")).toHaveValue("2");
-  await expect(countrySelectors.nth(0)).toHaveAccessibleName("Target market: South Korea");
-  await expect(countrySelectors.nth(1)).toHaveAccessibleName("Supplier geography: Morocco");
-  await expect(page).toHaveURL((url) =>
-    url.pathname === "/offers/new" &&
-    url.searchParams.get("productMasterId") === PRODUCT_MASTER_GATE_ID &&
-    !url.searchParams.has("created"),
-  );
-  expect(postCount).toBe(1);
+    releaseResponse();
+    const response = await responsePromise;
+    expect(response.status()).toBe(201);
 
-  const visibleText = await page.locator("body").innerText();
-  expect(visibleText).not.toContain("SYNTHETIC_INTERNAL_RESPONSE_DETAIL");
+    const submissionError = form.locator('p[role="alert"]');
+    await expect(submissionError).toHaveText("We couldn't submit your offer. Please try again.");
+    await expect(submissionError).toHaveAttribute("aria-live", "assertive");
+    await expect(form).toHaveAttribute("aria-busy", "false");
+    await expect(submit).toBeEnabled();
+    await expect(submit).toHaveText("Create offer");
+    await expect(page.getByRole("status")).toHaveCount(0);
+    await expect(page.getByLabel("Offer name")).toHaveValue(offerName);
+    await expect(page.getByLabel("Quantity")).toHaveValue("2");
+    await expect(countrySelectors.nth(0)).toHaveAccessibleName("Target market: South Korea");
+    await expect(countrySelectors.nth(1)).toHaveAccessibleName("Supplier geography: Morocco");
+    await expect(page).toHaveURL((url) =>
+      url.pathname === "/offers/new" &&
+      url.searchParams.get("productMasterId") === PRODUCT_MASTER_GATE_ID &&
+      !url.searchParams.has("created"),
+    );
+    expect(postCount).toBe(1);
+
+    const visibleText = await page.locator("body").innerText();
+    expect(visibleText).not.toContain("SYNTHETIC_INTERNAL_RESPONSE_DETAIL");
+  } finally {
+    releaseResponse();
+  }
 });
