@@ -64,3 +64,14 @@
 - The #2276 prepared-transaction failure-injection jobs show their expected injected FAILURE outcomes; independent assertion jobs are SUCCESS. The skipped-result harness is SKIPPED as expected, with its assertion SUCCESS.
 - No Playwright or PostgreSQL pass is claimed yet for 3cbf122f. Re-read the run before recording final results.
 - No Supabase Production data/schema, migration, secret, grant, RLS policy, persistent configuration, Production deployment, merge, force-push or branch-protection change was made. This change only narrows a Playwright test locator.
+
+## QA448 malformed successful-response recovery — 2026-11-29
+
+- Prior corrected code commit [3cbf122f](https://github.com/meridane/QimaTrade-MVP/commit/3cbf122fae7cf3a817f47d2f336569e782927c0c) was validated on documentation snapshot 01841b99 by QIMA CI [#2277](https://github.com/meridane/QimaTrade-MVP/actions/runs/46188217784): Verify job 141114553610 SUCCESS, 448 Playwright passed (35.3 s). The pending-submission accessibility test passed explicitly (479 ms).
+- PostgreSQL 16 job 141114553295 and PostgreSQL 17.6 job 141114553662 both completed SUCCESS. CodeQL [#2200](https://github.com/meridane/QimaTrade-MVP/actions/runs/46188217787) completed SUCCESS. The combined Vercel status for documentation HEAD 01841b99 was SUCCESS.
+- Added test-only commit [75be3380](https://github.com/meridane/QimaTrade-MVP/commit/75be3380a31900c5ca890de64405e29bce0f1cd5) in tests/e2e/offer-creation-confirmation.spec.ts: a synthetic HTTP 201 response containing an invalid offer UUID and an unrecognized details field must not be presented as a successful confirmation.
+- The new QA449 regression asserts the generic form alert, aria-live=assertive, restoration of aria-busy=false, enabled submit button and original accessible label, preserved form values/country selections, no confirmation status, no redirect, exactly one POST, and no rendering of the synthetic internal diagnostic.
+- This test uses a Playwright route interception and does not write to Supabase or the local PostgREST fixture. No runtime code or business/API contract changed.
+- Fresh QIMA CI [#2278](https://github.com/meridane/QimaTrade-MVP/actions/runs/46193046579) is IN PROGRESS. Verify job 141127982524, PostgreSQL 16 job 141127982518, and PostgreSQL 17.6 job 141127982512 were active at the last read. CodeQL [#2201](https://github.com/meridane/QimaTrade-MVP/actions/runs/46193046683) is IN PROGRESS. Vercel status for code HEAD 75be3380 is PENDING. No Playwright or PostgreSQL pass is claimed for QA449 yet.
+- The prepared-transaction failure-injection jobs report their expected injected FAILURE outcomes; the skipped-result harness is intentionally SKIPPED. Their separate assertion jobs were still running at the last read.
+- No Supabase Production data/schema, migration, secret, grant, RLS policy, persistent configuration, Production deployment, PR merge, force-push, or branch-protection change was made.
