@@ -34,3 +34,14 @@ The previous QA486 fixture generated a globally unique key (`key-<row>`) even th
 - No application query, index, migration, production setting or business contract was changed.
 - This is a stronger synthetic tenant-cardinality fixture, not a live Supabase or API-latency measurement.
 - No Production data, schema, secret, grant, RLS policy, deployment, PR merge or branch-protection setting was touched.
+
+
+## Partial CI checkpoint — 2026-11-29 17:53 KST
+
+- QIMA CI [#2318](https://github.com/meridane/QimaTrade-MVP/actions/runs/46244954826) is **IN PROGRESS** on code commit `176b8eba3f4736e81c2dfbc1294fe8cbf4b5e930`.
+- Verify completed **439 Playwright tests passed (36.8s)**. The static `offer-context-query-budget.spec.ts` test passed, including the new tenant-collision assertions. TypeScript, npm audit and Next.js production build completed successfully.
+- The dedicated QA486 profile step completed **SUCCESS** on both PostgreSQL 16 and 17.6. The final full-runner write-privilege characterization is still running on both versions; no final benchmark output or latency figures are claimed yet.
+- CodeQL [#2241](https://github.com/meridane/QimaTrade-MVP/actions/runs/46244954807) completed **SUCCESS**. Vercel Preview for code HEAD `176b8eba` is **SUCCESS**.
+- Prepared-transaction setup/cleanup jobs have their expected injected FAILURE conclusions; their independent assertions are SUCCESS. The skipped-result harness is SKIPPED as designed and its assertion is SUCCESS.
+- The job logs are not yet available while the two PostgreSQL jobs remain active. Final QA487 cardinality and QA486 timing output will be recorded only after both jobs finish.
+- This is a documentation-only checkpoint; the code/test commit remains `176b8eba`. No Production database, migration, data, secret, grant, RLS policy, deployment, PR merge or protection change was made.
