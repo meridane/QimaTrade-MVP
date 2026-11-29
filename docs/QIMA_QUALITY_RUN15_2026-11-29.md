@@ -35,3 +35,13 @@ Real NVDA/VoiceOver certification remains outstanding; Chromium assertions are n
 Complete CI #2334. Then seek a real screen-reader verification session rather than adding duplicate browser assertions.
 
 No Supabase Production data, schema, migration, secret, grant, RLS policy or persistent configuration was modified. No Production deployment, PR merge, force-push or branch-protection change was performed.
+ 
+## Follow-up — repeated failed submission announcement cycle
+
+- Extended the existing offer-form submission failure test with a second controlled HTTP 500 response.
+- The test holds the second response pending and verifies the stale alert is removed while aria-busy=true, then the same generic alert is reinserted with aria-live=assertive when the failure returns; it also verifies aria-busy=false and exactly two API attempts.
+- Test commit: 043e5cb33d8226ef0a91aa7f576d36f8aebeba8c.
+- Prior accessibility CI #2334: SUCCESS (453 Playwright; PostgreSQL 16/17.6 and CodeQL #2257 successful).
+- New validation [QIMA CI #2339](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261631511): IN PROGRESS at checkpoint; Chromium and both PostgreSQL jobs were still running. CodeQL #2262: IN PROGRESS.
+- This validates DOM/live-region state transitions in Chromium only; it is not NVDA/VoiceOver certification.
+- No application component or business behavior was changed. No Supabase Production data/schema, migration, secret, grant, RLS policy, deployment, merge, force-push, or protection setting was changed.
