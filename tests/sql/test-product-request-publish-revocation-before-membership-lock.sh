@@ -71,8 +71,19 @@ if [ "$holder_active" != "1" ]; then
   exit 1
 fi
 
-# Start the authenticated publish while the request row is locked. Wait until
-# PostgreSQL confirms it is blocked on a lock before revoking membership.
+holder_backend_pid="$(compose exec -T qima-security-db psql -At -U postgres -d qima_security_test \
+  -c "select pid from pg_stat_activity where application_name = 'qima-publish-revocation-holder' and state = 'active' and query like '%pg_sleep%';" \
+  | tr -d '[:space:]')"
+case "$holder_backend_pid" in
+  ''|*[!0-9]*)
+    echo "FAIL: could not identify the PostgreSQL backend holding the request row." >&2
+    cat "$holder_log" >&2
+    exit 1
+    ;;
+esac
+
+# Start the authenticated publish while the request row is locked. Require
+# PostgreSQL to identify this exact holder as the blocking backend.
 compose exec -T -e PGAPPNAME=qima-publish-revocation-client qima-security-db \
   psql -v ON_ERROR_STOP=1 -U postgres -d qima_security_test \
   -c "select set_config('request.jwt.claim.sub', '$user_id', false)" \
@@ -84,7 +95,7 @@ publish_waiting="0"
 attempt=0
 while [ "$attempt" -lt 40 ]; do
   publish_waiting="$(compose exec -T qima-security-db psql -At -U postgres -d qima_security_test \
-    -c "select count(*) from pg_stat_activity where application_name = 'qima-publish-revocation-client' and wait_event_type = 'Lock' and query like '%dt_publish_product_request%';" \
+    -c "select count(*) from pg_stat_activity where application_name = 'qima-publish-revocation-client' and wait_event_type = 'Lock' and query like '%dt_publish_product_request%' and $holder_backend_pid = any(pg_blocking_pids(pid));" \
     | tr -d '[:space:]')"
   [ "$publish_waiting" = "1" ] && break
   if ! kill -0 "$publish_pid" 2>/dev/null; then
@@ -95,7 +106,7 @@ while [ "$attempt" -lt 40 ]; do
 done
 
 if [ "$publish_waiting" != "1" ]; then
-  echo "FAIL: publish RPC did not block on the locked request row." >&2
+  echo "FAIL: publish RPC was not blocked by the expected request-row holder." >&2
   cat "$publish_log" >&2
   exit 1
 fi
