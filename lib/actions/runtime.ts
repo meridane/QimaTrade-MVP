@@ -66,7 +66,8 @@ export async function executeUniversalAction(
         return data as ActionResult;
       },
       PUBLISH_PRODUCT_REQUEST: async (actionContext, actionInput) => {
-        const requestId = String(actionInput.requestId ?? actionContext.objectId ?? "");
+        const rawRequestId = actionInput.requestId ?? actionContext.objectId;
+        const requestId = typeof rawRequestId === "string" ? rawRequestId.trim() : "";
         if (!requestId) throw new Error("PRODUCT_REQUEST_ID_REQUIRED");
         const { data, error } = await supabase.rpc("dt_publish_product_request", {
           p_request_id: requestId,
