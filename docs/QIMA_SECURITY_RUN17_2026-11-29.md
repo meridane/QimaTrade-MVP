@@ -347,3 +347,18 @@ Wait for CI #2364. Require the isolated QIMA security fixture to pass with the e
 ### Next SECURITY step
 
 Wait for both PostgreSQL jobs in #2364. If they succeed, close the run while retaining the distinction that the new security-specific race assertion ran in the Verify fixture, whereas the PG16/17 jobs cover the separate CREATE_OFFER integration suites.
+
+
+### QIMA CI #2364 closeout — exact request-row blocker assertion (2026-11-30 08:15 KST)
+
+- GitHub Actions run [#2364](https://github.com/meridane/QimaTrade-MVP/actions/runs/46318863726) completed with overall **SUCCESS** for the SECURITY PR event. The event identifies PR #27 head `a8bdad7fc9327550386c3519bfacb390586a68f4` and code/test commit `0107784162384ebe00ebb0daac5771aa21409387`.
+- Verify job `141522046849` completed **SUCCESS** with **470 Playwright passed (38.7s)**. Its isolated fixture log explicitly reports: `PASS: membership revocation between request lookup and FOR KEY SHARE is rejected without a demand write.` The final fixture marker is also PASS.
+- PostgreSQL 16 job `141522046755` and PostgreSQL 17.6 job `141522046495` both completed **SUCCESS**. These jobs validate their CREATE_OFFER integration/compatibility suites; the security-specific revocation race runs in the Verify fixture.
+- CodeQL run [46318863683](https://github.com/meridane/QimaTrade-MVP/actions/runs/46318863683) completed **SUCCESS**.
+- Prepared-transaction setup/cleanup failure-injection jobs report their expected FAILURE outcomes; dedicated assertion jobs are SUCCESS. The intentionally skipped harness is SKIPPED and its assertion is SUCCESS. No unexpected failed job remains.
+- The exact-blocker assertion was executed on the disposable fixture. It does not establish a Production vulnerability or live Supabase RLS state. The Vercel status on the current SECURITY branch is independently affected by the provider build-rate limit.
+- No RPC implementation, migration, Production data/schema, secret, grant, persistent RLS policy, Production deployment, merge, force-push, or protection-rule change was made.
+
+### Next SECURITY step
+
+Retain the current membership-revocation interleavings as the baseline. Do not add more near-duplicate race tests without a distinct uncovered state transition. Live RLS/ACL verification remains blocked by the inactive Supabase project.
