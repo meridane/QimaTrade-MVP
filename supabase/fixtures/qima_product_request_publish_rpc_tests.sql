@@ -143,14 +143,37 @@ begin
     raise exception 'publish RPC accepted a caller-supplied user id that differs from auth.uid()';
   end if;
 end;
-$$;
+$;
+
+do $
+declare
+  v_denied boolean := false;
+begin
+  begin
+    perform public.dt_publish_product_request(
+      '55555555-5555-4555-8555-555555555555',
+      NULL::uuid
+    );
+  exception when others then
+    if sqlerrm = 'PRODUCT_REQUEST_NOT_FOUND' then
+      v_denied := true;
+    else
+      raise;
+    end if;
+  end;
+
+  if not v_denied then
+    raise exception 'publish RPC accepted a NULL caller user id';
+  end if;
+end;
+$;
 
 reset role;
 
-do $$
+do $
 begin
   if (select count(*) from public.demands) <> 0 then
-    raise exception 'mismatched user-id publish unexpectedly created a demand';
+    raise exception 'mismatched or NULL user-id publish unexpectedly created a demand';
   end if;
   if (select status from public.product_requests where id = '55555555-5555-4555-8555-555555555555') <> 'draft' then
     raise exception 'mismatched user-id publish unexpectedly changed request status';
