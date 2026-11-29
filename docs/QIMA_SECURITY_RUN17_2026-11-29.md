@@ -1,0 +1,102 @@
+# QimaTrade — SECURITY Run17: dt_memberships RLS audit and regression
+
+Date: 2026-11-29 (Asia/Seoul)
+
+## Scope and baseline
+
+- Repository: `meridane/QimaTrade-MVP`
+- Main PR: [#26 CREATE_OFFER](https://github.com/meridane/QimaTrade-MVP/pull/26)
+- SECURITY branch: `work/qima-security-error-boundary-20261127-0441`
+- Mission PR: [#27 SECURITY](https://github.com/meridane/QimaTrade-MVP/pull/27)
+- PR #26 HEAD re-read: `61002cb21aaa738a7f018794ab84bff41a2c6eb2`, OPEN / DRAFT / not merged.
+- PR #26 HEAD checks: QIMA CI #2036 SUCCESS; CodeQL #1962 SUCCESS.
+- Canonical `docs/QIMA_V1_FUNCTION_REGISTER.md` was not rewritten; the large-file content endpoint returned no body, so the exact PR #26 commit diff and migration history were used for this focused review.
+
+## Route-level review
+
+Reviewed:
+- `app/api/product-requests/publish/route.ts`
+- `tests/e2e/product-request-publish-route-contract.spec.ts`
+
+The route:
+- obtains the user through `supabase.auth.getUser()`;
+- queries `dt_memberships` with `.eq("user_id", authData.user.id)`;
+- does not accept a tenant identifier from the request body;
+- deduplicates memberships and rejects zero or multiple distinct tenants before action RPC execution;
+- fails closed on membership lookup errors;
+- returns a generic error for unexpected upstream failures.
+
+The existing test suite already covers unauthenticated ordering, membership lookup failure, duplicate membership rows, null/ambiguous tenant IDs, multi-tenant rejection, upstream connection resets, and structured RPC diagnostic masking. No duplicate route test was added.
+
+## RLS source audit
+
+Inspected the versioned migrations at PR #26 HEAD:
+
+- `supabase/migrations/20260829090000_create_decision_tree_v1.sql`
+  - creates `public.dt_memberships`;
+  - enables RLS on that table;
+  - defines `dt_memberships_select` for `authenticated` with `USING (user_id = auth.uid())`;
+  - defines `dt_tenants_select` through `dt_has_tenant_access(id)`.
+- `supabase/migrations/20260901090000_security_gate_dt_v1.sql`
+  - defines `dt_has_tenant_access(uuid)` as `SECURITY DEFINER`;
+  - pins `search_path = public`;
+  - checks both tenant ID and `auth.uid()`;
+  - revokes PUBLIC EXECUTE and grants EXECUTE to `authenticated`.
+
+Source-level conclusion: the versioned policy is scoped to the authenticated user's own membership rows, and the application route independently filters by the same authenticated user ID. The helper's ACL hardening is present in the migration history.
+
+This is a repository/migration review only. It does not prove that these migrations or grants are currently deployed in Supabase Production.
+
+## New disposable regression
+
+Files changed:
+
+- `tests/sql/legacy-messages-migration-fixture.sql`
+- `tests/sql/run-legacy-messages-rls-regression.sh`
+- `tests/sql/dt-memberships-rls-regression.sql` (new)
+
+The existing disposable RLS runner now:
+1. creates a minimal synthetic `auth.users(id)` table in its isolated migration database;
+2. applies `20260829090000_create_decision_tree_v1.sql`;
+3. applies `20260901090000_security_gate_dt_v1.sql`;
+4. runs the new membership RLS assertions.
+
+The new SQL regression grants table privileges in the disposable database so the checks exercise RLS rather than stopping at table ACLs. It verifies:
+
+- RLS is enabled on `dt_memberships`;
+- `authenticated` user A sees only tenant A's membership and tenant;
+- user B sees only tenant B's membership and tenant;
+- `dt_has_tenant_access` returns true only for the caller's own tenant;
+- authenticated INSERT is denied and UPDATE/DELETE cannot affect rows without write policies;
+- `anon` sees no membership or tenant rows and cannot execute the helper;
+- the owner still sees exactly the two original membership rows after denied writes.
+
+Commits:
+- `20ac1cf6caae9cd519609ee14eae03fe195434ea` — add disposable `auth.users` fixture;
+- `5c474bf9476177c4d9ec27dc7408e01dfec6c35d` — add membership RLS regression;
+- `e72bc8de13d5a4293e2ac097763490e87ac29894` — wire migrations and regression into existing CI runner;
+- `5d93e1bd30df4b00b59193ccfdda1daf67383e94` — use portable row-count assertions instead of relying on `min(uuid)`.
+
+## Validation status
+
+- The prior route diagnostic-masking CI [#2337](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261531204) completed successfully on Verify, PostgreSQL 16, PostgreSQL 17.6, and CodeQL #2260.
+- The new membership RLS runner has been pushed. A new QIMA CI run and CodeQL run are expected from the latest code commit; results are **PENDING** until GitHub Actions completes.
+- No local PostgreSQL runtime was available in this environment. The new regression is not declared passed before CI.
+- All SQL uses the runner's disposable `qima_message_migration_test` database; no production connection is used.
+
+## Environment blocker and risk classification
+
+The Supabase project QIMA (`yyulzlnrfcbaxovzjbnh`) remains `INACTIVE` in the connected project list. Therefore live table RLS, deployed migration history, grants, and policies cannot be independently inspected.
+
+- Confirmed: the repository contains the RLS-enabled table definition and a user-scoped SELECT policy.
+- Confirmed: the route's source filters memberships by the authenticated user ID.
+- Not confirmed: deployed Production RLS/ACL state or any exploitable Production vulnerability.
+- No vulnerability is declared from these synthetic tests.
+
+## Next step
+
+Wait for the new SECURITY CI run. Require both PostgreSQL versions to pass the new migration-backed membership RLS regression and the existing route tests. If successful, close this checkpoint as source-level plus disposable-runtime validation, while keeping live Production verification blocked until an authorized active staging environment is available.
+
+## Safety
+
+No Supabase Production data, migration, secret, grant, RLS policy, or configuration was modified. No Production deployment, PR merge, force-push, or branch-protection change was performed.
