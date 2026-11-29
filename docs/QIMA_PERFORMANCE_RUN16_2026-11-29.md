@@ -20,8 +20,7 @@ The benchmark now records `Local Hit Blocks` and `Local Read Blocks` alongside s
 ## Validation
 
 - Prior tenant-scoped benchmark: [CI #2318](https://github.com/meridane/QimaTrade-MVP/actions/runs/46244954826) passed 439 Playwright tests, the query-budget check, PostgreSQL 16 and 17.6, TypeScript, npm audit, build, CodeQL, and Vercel.
-- New validation: [CI #2323](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252830062) browser job: SUCCESS, **439 Playwright passed in 37.4 seconds**. The benchmark step (step 8) completed successfully on PostgreSQL 16 and 17.6. Both PostgreSQL jobs completed successfully, including the full runner write-privilege, RLS, wrapper-owner, explicit RPC ACL, legacy migration, and participant checks. CI #2323 is **SUCCESS** with **439 Playwright passed in 37.4 seconds**; CodeQL #2246: SUCCESS. No unexpected job failures remain.
-
+- New validation: [CI #2323](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252830062) browser job: SUCCESS, **439 Playwright passed in 37.4 seconds**. The benchmark step (step 8) completed successfully on PostgreSQL 16 and 17.6. Both PostgreSQL jobs completed successfully, including the full runner write-privilege, RLS, wrapper-owner, explicit RPC ACL, legacy migration, and participant checks. 
 ### Local-buffer measurements
 
 Both job logs confirm the temporary-table lookup uses local buffers, which the previous shared-only output omitted.
@@ -52,4 +51,4 @@ No new performance numbers are claimed until CI #2323 finishes and the actual lo
 
 ## Next step
 
-Confirm the local-buffer fields are emitted on PostgreSQL 16 and 17.6, record their values and plan shape, then close Run16 without optimizing SQL absent real measurements.
+QA486 now records local-buffer metrics on both PostgreSQL versions. Preserve these as disposable-runner baselines; do not optimize SQL from these numbers. The next performance step requires an authorized staging environment for real API latency, query plans, and I/O measurements.
