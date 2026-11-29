@@ -163,7 +163,13 @@ export default function NewOfferPage() {
     const createdId = getCreatedOfferId(window.location.search);
     if (createdId) setCreatedOfferId(createdId);
 
-    const region = new Intl.Locale(navigator.language).region;
+    let region: string | undefined;
+    try {
+      region = new Intl.Locale(navigator.language).region;
+    } catch {
+      // Browser locale metadata is external input; retain the safe market default.
+      region = undefined;
+    }
     setGeography(regionToCountry[region || ""] || "South Korea");
   }, []);
 
