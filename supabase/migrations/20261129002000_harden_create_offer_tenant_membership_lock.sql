@@ -55,7 +55,7 @@ BEGIN
 
   -- The server action already requires a non-blank offer name; enforce the same
   -- invariant at the authenticated RPC boundary so direct RPC calls cannot bypass it.
-  IF p_name IS NULL OR p_name ~ '^[[:space:]]*
+  IF p_name IS NULL OR p_name ~ '^[[:space:]]*$' THEN
     RAISE EXCEPTION 'OFFER_NAME_REQUIRED';
   END IF;
 
