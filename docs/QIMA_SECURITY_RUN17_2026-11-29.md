@@ -334,3 +334,16 @@ Keep the current authorization-order and membership-revocation tests as the regr
 ### Next SECURITY step
 
 Wait for CI #2364. Require the isolated QIMA security fixture to pass with the exact-blocker assertion and inspect its log marker. Keep all concurrency tests synthetic and disposable; live Supabase verification remains blocked by the inactive QIMA project.
+
+
+### QIMA CI #2364 progress — exact request-row blocker assertion (2026-11-30 07:42 KST)
+
+- Verify job 141522046849 has completed **SUCCESS** with **470 Playwright tests passed (38.7s)**. Its log explicitly reports PASS: membership revocation between request lookup and FOR KEY SHARE is rejected without a demand write, followed by PASS: local QIMA security-contract fixture assertions completed. This executes the updated exact-blocker check in commit 01077841.
+- CodeQL run 46318863683 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46318863683)) completed **SUCCESS**.
+- PostgreSQL 16 job 141522046755 and PostgreSQL 17.6 job 141522046495 remain **IN PROGRESS** at full CREATE_OFFER runner write-privilege characterization. The overall QIMA CI #2364 is therefore not yet closed.
+- Vercel on the latest SECURITY documentation HEAD is **SUCCESS**; the earlier build-rate-limit on code commit 812a035 is historical and no longer represents the current branch status.
+- No new application/RPC/migration or Production change was made. The race test remains a disposable synthetic regression, not evidence of a Production vulnerability.
+
+### Next SECURITY step
+
+Wait for both PostgreSQL jobs in #2364. If they succeed, close the run while retaining the distinction that the new security-specific race assertion ran in the Verify fixture, whereas the PG16/17 jobs cover the separate CREATE_OFFER integration suites.
