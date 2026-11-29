@@ -199,3 +199,18 @@ No application code or database behavior changed in this progress checkpoint. Aw
 ### Next TESTS step
 
 Wait for the new CI triggered by `f9688d5a`. Require the dedicated null-fallback test and the non-string rejection matrix to pass; then verify both PostgreSQL jobs. Keep the runtime's existing nullish fallback unchanged unless a separate product/runtime contract decision is made.
+
+
+### QIMA CI #2359 closeout — explicit null requestId fallback (2026-11-30 05:31 KST)
+
+- Current TESTS branch HEAD at this checkpoint: `9241d2c8d0b604fe3f7839ff17fee8ba3d988fe7`; PR #28 remains OPEN / DRAFT / not merged.
+- [QIMA CI #2359](https://github.com/meridane/QimaTrade-MVP/actions/runs/46301712249) completed **SUCCESS**. Verify job `141469141069` completed with **476 Playwright tests passed (36.4s)**; dependency audit, TypeScript, production build, Chromium and the isolated QIMA security-contract fixture all passed.
+- The dedicated regression `PUBLISH_PRODUCT_REQUEST runtime falls back to the trusted context object ID when requestId is null` is explicitly **PASS** (Playwright test 127). It verifies the successful result, context-derived object/request IDs, exact publish RPC payload, and no redirect. This confirms the existing nullish fallback in `lib/actions/runtime.ts`; no runtime/application code was changed.
+- PostgreSQL 16 job `141469141096` and PostgreSQL 17.6 job `141469141041` both completed **SUCCESS**. CodeQL #2281 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46301712209)) completed **SUCCESS**.
+- Vercel's status for this documentation HEAD is the provider `build-rate-limit` failure. This is separate from the successful GitHub Actions validation and is not an application build failure.
+- The expected prepared-transaction failure-injection jobs are FAILURE by design, their assertion jobs are SUCCESS, and the skipped harness is SKIPPED as designed with its assertion SUCCESS. No unexpected failing job remains.
+- The earlier #2353 assertion failure (433 passed, 1 failed, 41 not run) remains a genuine historical failure and is not erased; #2359 validates the corrected test expectation. All inputs are synthetic; no Production data/schema, migration, secret, grant, RLS policy or persistent configuration changed.
+
+### Next TESTS step
+
+Keep the runtime contract unchanged. Review the missing-property (`requestId` omitted) case against the explicit-null fallback test before adding anything; avoid duplicate fallback coverage. Keep QA340 blocked on the product decision about idempotency-key reuse after a lost POST response.
