@@ -198,9 +198,10 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.product_masters WHERE id=p_product_master_id) THEN RAISE EXCEPTION 'PRODUCT_MASTER_NOT_FOUND'; END IF;
   IF NOT EXISTS (SELECT 1 FROM public.demands WHERE id=p_demand_id) THEN RAISE EXCEPTION 'DEMAND_NOT_FOUND'; END IF;
   -- Test-only delays widen the overlap window for concurrency assertions.
-  -- The inter-tenant case needs enough time to observe both independent
-  -- transaction-scoped advisory locks while both calls are inside this RPC.
-  IF p_name LIKE 'Concurrent Intertenant Offer %' THEN
+  -- Inter-tenant and QA429 cases need enough time for a second psql client to
+  -- connect and expose its queued transaction-scoped advisory lock on slower CI.
+  IF p_name LIKE 'Concurrent Intertenant Offer %'
+     OR p_name = 'QA429 Concurrent Identical Offer' THEN
     PERFORM pg_sleep(1.5);
   ELSE
     PERFORM pg_sleep(0.5);
