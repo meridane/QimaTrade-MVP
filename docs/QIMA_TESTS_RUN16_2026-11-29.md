@@ -93,3 +93,13 @@ The current tests deliberately characterize the ambiguous legacy INSERT without 
 - The sole failure was the new test at tests/e2e/action-runtime-publish-product-request.spec.ts:280; the received result showed literal backslash+t/backslash+n characters in requestId, confirming the pre-correction test supplied a non-whitespace string.
 - TypeScript check, production build, dependency audit, and isolated QIMA security-contract fixture all succeeded in that job. PostgreSQL 16 and 17.6 jobs were still in progress at their final runner write-privilege characterization when last checked.
 - Corrected commit 70303adbb25f6f9b13a0f0d021cf73f70184a97a has the proper single-backslash TypeScript escape. Its CI #2341 remains PENDING with no jobs published, queued behind the earlier pull-request run.
+
+
+## Corrected runtime-order assertion — 2026-11-29
+
+- QIMA CI #2341 did start and Verify **FAILED** (432 passed, 1 failed, 41 did not run). The corrected TypeScript literal now contains actual tab/newline characters, so the runtime rejected the blank request ID as intended.
+- The remaining failure was the test's overly broad expectation that *no* RPC would occur. Inspection of `lib/actions/engine.ts` confirms `executeAction` resolves the published action definition before invoking the handler. Therefore one `get_action_definition_v1` lookup is part of the established engine contract; the blank-ID guard correctly prevents only `dt_publish_product_request`.
+- The regression was corrected in commit [5e0a398e](https://github.com/meridane/QimaTrade-MVP/commit/5e0a398e7d0cffde8c95fd2b8b58499cb54ed91d): the test is now named “before the publish RPC”, expects exactly one definition lookup, and asserts zero publish RPC calls and zero redirects. No runtime code was changed in this correction.
+- The earlier #2340 fixture-escape diagnosis remains accurate for that first run; #2341 exposed this separate assertion-order issue. Both failures are now distinguished rather than conflated.
+- A new workflow run for commit 5e0a398e was not yet returned by the commit workflow/status endpoints at this checkpoint. The new assertion is **not yet CI-validated**. The prior PostgreSQL 16/17.6 jobs from #2341 completed successfully; only Verify failed.
+- No Supabase Production data/schema, migration, secret, grant, RLS policy, deployment, merge, force-push, or protection setting was changed.
