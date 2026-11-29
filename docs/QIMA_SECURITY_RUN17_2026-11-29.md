@@ -225,3 +225,10 @@ Inspect the new CI run for the membership-contract fixture and confirm the NULL 
 - CodeQL #2274 is **IN PROGRESS**. Vercel Preview reports the provider `build-rate-limit` quota failure; this is separate from GitHub Actions.
 - Verify job `141446176441` is installing Playwright Chromium; no failed step was present at this read. PostgreSQL 16 job `141446176193` and PostgreSQL 17.6 job `141446176381` are in their initial CREATE_OFFER integration/concurrency suites; no failed step was present.
 - The new NULL caller-ID fixture assertion has not yet run. No result is claimed until the PostgreSQL 16 job reaches the product-request membership-contract fixture.
+
+
+### CI wiring clarification — product-request membership fixture (2026-11-30 03:18 KST)
+
+- The new `p_user_id = NULL` regression is not part of the PostgreSQL 16 legacy migration runner. The workflow invokes it through Verify job step 70, `Run isolated QIMA security-contract fixture`, which executes `scripts/test-qima-security-fixture.sh`.
+- That script applies the disposable `qima_product_request_publish_rpc.sql` fixture, the versioned publish hardening migration, and `qima_product_request_publish_rpc_tests.sql`, then runs `test-product-request-publish-membership-contract.sh` and the membership-lock regression.
+- Therefore the authoritative check for commit `98381697` is Verify job `141446176441` reaching step 70 and completing successfully. PostgreSQL 16/17.6 integration jobs are separate CREATE_OFFER suites. The earlier progress note's reference to the PostgreSQL 16 job for this particular assertion is superseded by this wiring clarification.
