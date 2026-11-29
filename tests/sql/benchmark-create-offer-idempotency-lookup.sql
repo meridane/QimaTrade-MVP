@@ -132,6 +132,16 @@ BEGIN
       v_node_type := v_scan_plan->>'Node Type';
       v_index_name := v_scan_plan->>'Index Name';
       v_actual_rows := v_scan_plan->>'Actual Rows';
+      IF v_node_type IS DISTINCT FROM 'Index Scan'
+         OR v_index_name IS DISTINCT FROM 'qima_idempotency_bench_tenant_key'
+         OR v_actual_rows::integer IS DISTINCT FROM 1
+      THEN
+        RAISE EXCEPTION
+          'QA486 expected one-row composite index scan; node=% index=% rows=%',
+          coalesce(v_node_type, '<none>'),
+          coalesce(v_index_name, '<none>'),
+          coalesce(v_actual_rows, '<unknown>');
+      END IF;
       v_shared_hits := coalesce(v_plan->0->'Plan'->>'Shared Hit Blocks', v_scan_plan->>'Shared Hit Blocks');
       v_shared_reads := coalesce(v_plan->0->'Plan'->>'Shared Read Blocks', v_scan_plan->>'Shared Read Blocks');
       -- The benchmark table is temporary, so local-buffer activity is material too.
@@ -152,7 +162,7 @@ BEGIN
     FROM unnest(v_planning_times) AS samples(sample_ms);
 
     RAISE NOTICE
-      'QA486 rows=% samples=30 execution_p50_ms=% execution_p95_ms=% planning_p50_ms=% planning_p95_ms=% scan_node=% index=% actual_rows=% shared_hits=% shared_reads=% local_hits=% local_reads=%',
+      'QA486 rows=% samples=30 execution_p50_ms=% execution_p95_ms=% planning_p50_ms=% planning_p95_ms=% scan_node=% index=% actual_rows=% shared_hits=% shared_reads=% local_hits=% local_reads=% plan_guard=PASS',
       v_rows,
       round(v_execution_p50, 4),
       round(v_execution_p95, 4),
