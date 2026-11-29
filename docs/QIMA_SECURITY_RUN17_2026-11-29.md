@@ -84,6 +84,12 @@ Commits:
 - No local PostgreSQL runtime was available in this environment. The new regression is not declared passed before CI.
 - All SQL uses the runner's disposable `qima_message_migration_test` database; no production connection is used.
 
+## CI startup — membership RLS regression pending
+
+- The new code commit `5d93e1bd30df4b00b59193ccfdda1daf67383e94` triggered QIMA CI run `46275144319` and CodeQL run `46275144205`.
+- QIMA CI is still **PENDING** with no jobs published at the latest read; CodeQL is **IN PROGRESS**.
+- The current PR #27 HEAD is the subsequent documentation-only `[skip ci]` commit `1182a693`. No result is attributed to the new migration-backed RLS test until the code-commit workflow completes.
+
 ## Environment blocker and risk classification
 
 The Supabase project QIMA (`yyulzlnrfcbaxovzjbnh`) remains `INACTIVE` in the connected project list. Therefore live table RLS, deployed migration history, grants, and policies cannot be independently inspected.
