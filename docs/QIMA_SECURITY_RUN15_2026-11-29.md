@@ -35,4 +35,4 @@ QA489 is synthetic regression coverage only. It does not establish exploitation 
 
 ## Next step
 
-Wait for CI #2326 to finish the final PostgreSQL 16 and 17.6 runner write-privilege characterization. QA489 itself has already passed in the integration runner on both versions. If the remaining characterization fails, inspect its exact evidence before changing anything.
+QA489 is closed on PostgreSQL 16 and 17.6. The next defensive review should inspect the product-request publish route's network-exception boundary and verify raw transport/PostgREST diagnostics remain masked at the HTTP response layer; add a route-level synthetic test only if the current contract suite lacks that case.
