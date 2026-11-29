@@ -45,8 +45,20 @@ test("missing target market is announced and blocks API submission until selecte
     .click();
 
   let apiRequests = 0;
+  let notifySecondRequest!: () => void;
+  let releaseSecondResponse!: () => void;
+  const secondRequestStarted = new Promise<void>((resolve) => {
+    notifySecondRequest = resolve;
+  });
+  const secondResponseGate = new Promise<void>((resolve) => {
+    releaseSecondResponse = resolve;
+  });
   await page.route("**/api/offers", async (route) => {
     apiRequests += 1;
+    if (apiRequests === 2) {
+      notifySecondRequest();
+      await secondResponseGate;
+    }
     await route.fulfill({ status: 500, body: "Synthetic server failure" });
   });
 
@@ -78,7 +90,22 @@ test("missing target market is announced and blocks API submission until selecte
     "We couldn't submit your offer. Please try again.",
   );
   await expect(submissionAlert).toHaveAttribute("aria-live", "assertive");
-  expect(apiRequests).toBe(1);
+
+  try {
+    await submit.click();
+    await secondRequestStarted;
+    await expect(form).toHaveAttribute("aria-busy", "true");
+    await expect(submissionAlert).toHaveCount(0);
+    releaseSecondResponse();
+    await expect(submissionAlert).toHaveText(
+      "We couldn't submit your offer. Please try again.",
+    );
+    await expect(submissionAlert).toHaveAttribute("aria-live", "assertive");
+    await expect(form).toHaveAttribute("aria-busy", "false");
+    expect(apiRequests).toBe(2);
+  } finally {
+    releaseSecondResponse();
+  }
 });
 
 
