@@ -5,7 +5,7 @@
 - SECURITY branch: `work/qima-security-error-boundary-20261127-0441`.
 - Mission PR: #27, OPEN / DRAFT / mergeable.
 - Current code HEAD: `c7093cfb8984a607a479466826e7e9768db4df3b`.
-- Follow-up code HEAD after QA94 and whitespace-regex corrections: `77c51bb518119feef5abfc9e5c0c9b9942e0b6ca`.
+- Follow-up code HEAD after QA94 and regex-literal correction: `1b69dd70ba944eca982fb244bfa2740c8010c6ec`.
 
 ## QA430 — required offer name at the authenticated RPC boundary
 - Source review confirmed `execute_create_offer_v1` is executable by `authenticated` through the supported RPC wrapper, while the SQL function previously checked quantity, price and currency but did not reject a NULL/blank `p_name`.
@@ -24,10 +24,12 @@
 - `bb52950c` — update QA94's NULL-name atomicity expectation.
 - `c9b5e87b` — reject all POSIX whitespace-only names.
 - `77c51bb5` — extend QA430 to spaces, tabs and newlines.
+- `1b69dd70` — restore the complete PostgreSQL POSIX-whitespace regex literal after the next CI exposed a truncated string.
 
 ## Validation state
-- QIMA CI #2309 Verify: SUCCESS, **467 Playwright tests passed (36.0s)**. Its PostgreSQL 16 and 17.6 jobs failed only because existing QA94 still expected a table NOT NULL violation (SQLSTATE 23502) for a NULL name. The new guard correctly returned `OFFER_NAME_REQUIRED`; the new QA430 whitespace-only test passed on both versions. QA94 was updated to assert the earlier validation and retain its no-write checks.
-- Follow-up QIMA CI #2311: IN PROGRESS; Verify and PostgreSQL jobs have initialized, with no unexpected failures observed at the latest read. CodeQL #2234: IN PROGRESS. CodeQL #2232 on the preceding code snapshot: SUCCESS.
+- QIMA CI #2309 Verify: SUCCESS, **467 Playwright tests passed (36.0s)**. Its PostgreSQL 16 and 17.6 jobs first passed QA430, then failed because existing QA94 still expected a table NOT NULL violation (SQLSTATE 23502) for a NULL name. The new guard correctly returned `OFFER_NAME_REQUIRED`; QA94 was updated to assert the earlier validation and retain its no-write checks.
+- QIMA CI #2311: both PostgreSQL jobs failed before the SQL assertions because the regex literal in the migration was truncated, producing `unterminated quoted string` at the end of the function. This was a source-generation/replacement defect, not a PostgreSQL behavior or data failure. The literal is now corrected in commit `1b69dd70`; no CI run for that corrected HEAD was published at the latest read. Verify for #2311 was still running.
+- CodeQL #2234 on the pre-literal-fix code snapshot: SUCCESS. CodeQL #2232 on the preceding snapshot: SUCCESS.
 - Vercel: FAILURE with external `build-rate-limit`; not an application test result.
 - No QA430 PostgreSQL pass is claimed until CI #2309 completes.
 - Existing security validation CI #2298 remains successful (467 Playwright; PostgreSQL 16/17.6; CodeQL).
