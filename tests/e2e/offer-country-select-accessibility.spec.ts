@@ -32,6 +32,28 @@ test("offer market selector has a field name and exposes its choices as buttons"
   await expect(choices.getByRole("button", { name: "South Korea" })).toBeVisible();
   await expect(page.getByRole("listbox")).toHaveCount(0);
 });
+test("offer country selector keeps aria-controls synchronized with its mounted options group", async ({ page, request }) => {
+  await authenticatePage(page, request, `/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+  await page.goto(`/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+
+  const marketTrigger = page.getByRole("button", { name: /^Target market: / });
+  await expect(marketTrigger).toHaveAttribute("aria-expanded", "false");
+  await expect(marketTrigger).not.toHaveAttribute("aria-controls");
+
+  await marketTrigger.click();
+
+  const options = page.getByRole("group", { name: "Target market options" });
+  await expect(marketTrigger).toHaveAttribute("aria-expanded", "true");
+  await expect(marketTrigger).toHaveAttribute("aria-controls", "market-options");
+  await expect(options).toHaveAttribute("id", "market-options");
+
+  await marketTrigger.click();
+
+  await expect(marketTrigger).toHaveAttribute("aria-expanded", "false");
+  await expect(marketTrigger).not.toHaveAttribute("aria-controls");
+  await expect(options).toHaveCount(0);
+});
+
 test("target market can select International Market while supplier geography cannot", async ({ page, request }) => {
   await authenticatePage(page, request, `/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
   await page.goto(`/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
