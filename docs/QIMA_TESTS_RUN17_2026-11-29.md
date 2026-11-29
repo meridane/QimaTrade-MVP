@@ -52,6 +52,14 @@ Commit:
 - No local PostgreSQL test was run in this environment.
 - Do not treat the QA429 timing diagnosis as confirmed root cause until the adjusted runner passes on both PostgreSQL versions. The observed missed lock window is confirmed; process-startup timing is the working hypothesis.
 
+## CI #2343 progress — 2026-11-29
+
+- Code/test commit `c39458f0e5c538293376f252e46fdc4661ba2d8f` triggered [QIMA CI #2343](https://github.com/meridane/QimaTrade-MVP/actions/runs/46274814221) and [CodeQL #2265](https://github.com/meridane/QimaTrade-MVP/actions/runs/46274814130).
+- Verify completed **SUCCESS** with **474 Playwright tests passed**; dependency audit, TypeScript, production build and browser smoke checks succeeded.
+- CodeQL #2265 is **SUCCESS**.
+- PostgreSQL 16 and PostgreSQL 17.6 jobs remain **IN PROGRESS** at the full CREATE_OFFER runner write-privilege characterization (step 26). Earlier bootstrap/catalog steps are successful on both versions. The QA429 adjusted runner has not yet completed, so the overall CI is not declared successful.
+- The current PR #28 HEAD is a documentation-only `[skip ci]` commit after the code commit. The Verify result applies to code/test commit `c39458f0`; the PostgreSQL jobs are still pending.
+
 ## Blockers and next step
 
 - QA340 remains blocked on the product owner's decision about reusing the same idempotency key after an ambiguous POST outcome versus creating a new draft.
