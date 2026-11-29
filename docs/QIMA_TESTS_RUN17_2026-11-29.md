@@ -102,3 +102,29 @@ No Supabase Production data/schema, migration, secret, grant, RLS policy, or per
 - TypeScript, dependency audit, production build, Chromium/browser tests and the isolated QIMA security fixture completed successfully.
 - CodeQL #2271 completed **SUCCESS**.
 - PostgreSQL 16 job `141435825623` and PostgreSQL 17.6 job `141435825278` remain **IN PROGRESS** at the CREATE_OFFER runner write-privilege characterization (step 26). No failed step was present at this read. Overall CI #2348 is not yet closed.
+
+
+---
+
+## QA TESTS closeout — CI #2348 final result (2026-11-30 03:18 KST)
+
+- [QIMA CI #2348](https://github.com/meridane/QimaTrade-MVP/actions/runs/46291475344) completed **SUCCESS** on test commit [`046bf0a7`](https://github.com/meridane/QimaTrade-MVP/commit/046bf0a77b14041ee5314102928602b3bbe150b8).
+- Verify job `141435825571`: **SUCCESS**, **474 Playwright passed (35.8s)**. The log explicitly marks test 119, `PUBLISH_PRODUCT_REQUEST runtime rejects ASCII and Unicode blank request IDs before the publish RPC`, **PASS**.
+- PostgreSQL 16 job `141435825623`: **SUCCESS**. PostgreSQL 17.6 job `141435825278`: **SUCCESS**. Both logs include **QA429 PASS** for two concurrent identical same-key requests and the single persisted idempotency row, execution, offer, and success event.
+- CodeQL #2271: **SUCCESS**. The expected prepared-transaction failure-injection jobs are failures by design and their assertion jobs passed; the skipped-result harness is intentionally skipped and its assertion passed. Overall QIMA CI #2348 is **SUCCESS**.
+
+## QA TESTS follow-up — non-string request IDs (2026-11-30 03:18 KST)
+
+- New test-only commit: [`c8e46539`](https://github.com/meridane/QimaTrade-MVP/commit/c8e46539cf21f0ed19d77d6aca915992f2325b81).
+- File changed: `tests/e2e/action-runtime-publish-product-request.spec.ts`.
+- The fixture override now accepts the exported `ActionInputValue` type. A new regression exercises numeric, boolean, object, and array requestId values.
+- Each case must return `PRODUCT_REQUEST_ID_REQUIRED`, perform only the action-definition lookup, make zero `dt_publish_product_request` calls, and trigger no redirect. The runtime/application code is unchanged.
+- At this checkpoint, no QIMA CI run has yet been published for `c8e46539`; Vercel is **PENDING**. The new non-string cases remain **PENDING CI** and are not covered by the #2348 result above.
+
+### Next step
+
+Inspect the workflow associated with `c8e46539`, then verify the new test in Verify and the PostgreSQL compatibility jobs. Preserve the current runtime behavior unless the test demonstrates a real contract defect.
+
+### Safety
+
+All test inputs are synthetic. No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
