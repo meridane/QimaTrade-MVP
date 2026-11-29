@@ -51,3 +51,13 @@ The current tests deliberately characterize the ambiguous legacy INSERT without 
 - This journal records why the existing coverage is sufficient for the reviewed transport/response cases and why QA340 remains blocked.
 - Next: obtain the product owner's explicit idempotency/retry decision, then add a narrowly scoped regression for that selected contract. Until then, keep both behaviors unasserted.
 - No Supabase Production data, schema, migration, secret, grant, RLS policy, or persistent configuration was modified. No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+## Follow-up verification — current TESTS branch HEAD
+
+- Current branch HEAD before this documentation-only update: `e7789da6ce91c7a5b0d20b41d93edf848b158d60`.
+- [QIMA CI #2335](https://github.com/meridane/QimaTrade-MVP/actions/runs/46258270959): **SUCCESS**. The Verify job, PostgreSQL 16 integration job, and PostgreSQL 17.6 compatibility job all completed successfully.
+- [CodeQL #2258](https://github.com/meridane/QimaTrade-MVP/actions/runs/46258270985): **SUCCESS**.
+- The two prepared-transaction harness jobs report their deliberately injected failures; their separate assertion jobs succeeded. The skipped-result harness is expected to be skipped and its assertion job succeeded.
+- The current review still finds no distinct runtime case that can be added safely without duplicating existing redirect, timeout, connection-reset, malformed/truncated response, or retry assertions.
+- QA340 remains blocked on the product decision about reusing an idempotency key after an ambiguous POST outcome. No behavior was selected or changed.
+- This is a documentation-only checkpoint. No Supabase Production data/schema, migrations, secrets, grants, RLS policies, Production deployment, merge, force-push, or branch-protection settings were changed.
