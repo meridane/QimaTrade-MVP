@@ -122,3 +122,13 @@
 ### Scope and safety
 - The regression executes only in the disposable \`qima_test\` fixture and is covered by the existing PostgreSQL 16/17.6 integration jobs.
 - No Production schema/data, migration application, secret, grant or RLS policy was changed. No Production deployment, PR merge, force-push or protection change was made.
+
+
+### QA488 diagnostic and CI progress checkpoint — 2026-11-29 18:20 KST
+
+- Corrected the QA91 summary notice from \`4 cases\` to \`7 cases\` to match the expanded table-driven matrix (NULL tenant, NULL key, empty key, space-only key, tab-only key, newline-only key, mixed whitespace key). This is a diagnostic-label-only correction; the seven assertions and SQL guard are unchanged from the code snapshot currently under CI.
+- QIMA CI [#2320](https://github.com/meridane/QimaTrade-MVP/actions/runs/46247479849) on code/test commit \`7f3fbfac7792f046865bfe01eddd38e1e4b52893\`: Verify is **SUCCESS**, **467 Playwright tests passed (38.0s)**; npm audit, TypeScript, Next.js production build, Chromium and browser smoke tests passed.
+- In #2320, the full CREATE_OFFER integration/concurrency step passed on PostgreSQL 16 and PostgreSQL 17.6, including the extended QA91 matrix. Both jobs then passed their subsequent pre-persistence, currency, replay, concurrency and catalog-characterization steps. The final full-runner write-privilege characterization is still **IN PROGRESS** on both versions; no overall CI success is claimed.
+- CodeQL [#2243](https://github.com/meridane/QimaTrade-MVP/actions/runs/46247479856) completed **SUCCESS**. Vercel for the code/test HEAD reports the external \`build-rate-limit\` failure.
+- The label-only follow-up is not attributed to #2320; the run validates the unchanged seven-case logic from parent commit \`7f3fbfac\`. Static verification confirms the summary now says \`7 cases\` and the QA91 VALUES matrix contains seven entries.
+- No Production data/schema, migration application, secret, grant, RLS policy, deployment, PR merge, force-push or branch-protection change was made.

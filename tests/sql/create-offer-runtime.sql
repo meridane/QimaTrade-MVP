@@ -11093,7 +11093,7 @@ $qa91_integrity$;
 
 COMMIT;
 
-SELECT 'CREATE_OFFER null tenant and null/empty/whitespace idempotency-key preconditions rejected before writes (4 cases); row counts unchanged' AS result;
+SELECT 'CREATE_OFFER null tenant and null/empty/whitespace idempotency-key preconditions rejected before writes (7 cases); row counts unchanged' AS result;
 
 -- OFFER-QA-92: a profile without an actor must be rejected before idempotency handling.
 -- Keep the profile row and tenant membership; only actor_id is temporarily NULL.
