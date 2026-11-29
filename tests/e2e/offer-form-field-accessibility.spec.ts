@@ -73,9 +73,11 @@ test("missing target market is announced and blocks API submission until selecte
   await expect(marketError).toHaveCount(0);
 
   await submit.click();
-  await expect(form.locator('p[role="alert"]')).toHaveText(
+  const submissionAlert = form.locator('p[role="alert"]');
+  await expect(submissionAlert).toHaveText(
     "We couldn't submit your offer. Please try again.",
   );
+  await expect(submissionAlert).toHaveAttribute("aria-live", "assertive");
   expect(apiRequests).toBe(1);
 });
 
