@@ -31,31 +31,35 @@ async function getCurrentProfile() {
 }
 
 export async function getOfferContext(demandId: string): Promise<{ ok: true; data: OfferContext } | { ok: false; error: string }> {
-  const { supabase, profile, error } = await getCurrentProfile();
-  if (!profile) return { ok: false, error: error ?? "Authentication failed." };
-  const { data: demand, error: demandError } = await supabase.from("demands").select("scope").eq("id", demandId.trim()).single();
-  if (demandError || !demand) return { ok: false, error: "Demand not found or unavailable." };
-  const productMasterId = getProductMasterId(demand.scope);
-  if (!productMasterId) return { ok: false, error: "This demand is not linked to a canonical Product Master yet." };
-  const [{ data: product, error: productError }, { data: rows, error: rowsError }] = await Promise.all([
-    supabase.from("product_masters").select("id, code, name, canonical_name").eq("id", productMasterId).single(),
-    supabase.from("product_master_attributes").select("attribute_key, attribute_value, value_type, is_required, attribute_definition_id, unit_id").eq("product_master_id", productMasterId).order("attribute_key", { ascending: true }),
-  ]);
-  if (productError || !product) return { ok: false, error: "Product Master not found." };
-  if (rowsError) return { ok: false, error: toPublicOfferContextError(rowsError) };
-  const definitionIds = (rows ?? []).map((row) => row.attribute_definition_id).filter((id): id is string => typeof id === "string");
-  const unitIds = (rows ?? []).map((row) => row.unit_id).filter((id): id is string => typeof id === "string");
-  const [definitionsResult, optionsResult, unitsResult] = await Promise.all([
-    definitionIds.length ? supabase.from("attribute_definitions").select("id, name, value_type").in("id", definitionIds) : Promise.resolve({ data: [], error: null }),
-    definitionIds.length ? supabase.from("attribute_options").select("attribute_definition_id, label, code, sort_order").in("attribute_definition_id", definitionIds).eq("is_active", true).order("sort_order", { ascending: true }) : Promise.resolve({ data: [], error: null }),
-    unitIds.length ? supabase.from("attribute_units").select("id, symbol, name").in("id", unitIds) : Promise.resolve({ data: [], error: null }),
-  ]);
-  if (definitionsResult.error || optionsResult.error || unitsResult.error) return { ok: false, error: toPublicOfferContextError(definitionsResult.error ?? optionsResult.error ?? unitsResult.error) };
-  const definitions = new Map((definitionsResult.data ?? []).map((row) => [row.id, row]));
-  const optionsByDefinition = new Map<string, string[]>();
-  for (const option of optionsResult.data ?? []) { const list = optionsByDefinition.get(option.attribute_definition_id) ?? []; list.push(option.label || option.code); optionsByDefinition.set(option.attribute_definition_id, list); }
-  const units = new Map((unitsResult.data ?? []).map((row) => [row.id, row.symbol || row.name]));
-  return { ok: true, data: { product: { id: product.id, code: product.code, name: product.name, canonicalName: product.canonical_name }, attributes: (rows ?? []).map((row) => { const definition = definitions.get(row.attribute_definition_id); const valueType = definition?.value_type === "number" || definition?.value_type === "boolean" || definition?.value_type === "select" ? definition.value_type : "text"; return { key: row.attribute_key, name: definition?.name || row.attribute_key, valueType, unit: row.unit_id ? units.get(row.unit_id) ?? null : null, required: Boolean(row.is_required), options: row.attribute_definition_id ? optionsByDefinition.get(row.attribute_definition_id) ?? [] : [] } satisfies OfferAttribute; }) } };
+  try {
+    const { supabase, profile, error } = await getCurrentProfile();
+    if (!profile) return { ok: false, error: error ?? "Authentication failed." };
+    const { data: demand, error: demandError } = await supabase.from("demands").select("scope").eq("id", demandId.trim()).single();
+    if (demandError || !demand) return { ok: false, error: "Demand not found or unavailable." };
+    const productMasterId = getProductMasterId(demand.scope);
+    if (!productMasterId) return { ok: false, error: "This demand is not linked to a canonical Product Master yet." };
+    const [{ data: product, error: productError }, { data: rows, error: rowsError }] = await Promise.all([
+      supabase.from("product_masters").select("id, code, name, canonical_name").eq("id", productMasterId).single(),
+      supabase.from("product_master_attributes").select("attribute_key, attribute_value, value_type, is_required, attribute_definition_id, unit_id").eq("product_master_id", productMasterId).order("attribute_key", { ascending: true }),
+    ]);
+    if (productError || !product) return { ok: false, error: "Product Master not found." };
+    if (rowsError) return { ok: false, error: toPublicOfferContextError(rowsError) };
+    const definitionIds = (rows ?? []).map((row) => row.attribute_definition_id).filter((id): id is string => typeof id === "string");
+    const unitIds = (rows ?? []).map((row) => row.unit_id).filter((id): id is string => typeof id === "string");
+    const [definitionsResult, optionsResult, unitsResult] = await Promise.all([
+      definitionIds.length ? supabase.from("attribute_definitions").select("id, name, value_type").in("id", definitionIds) : Promise.resolve({ data: [], error: null }),
+      definitionIds.length ? supabase.from("attribute_options").select("attribute_definition_id, label, code, sort_order").in("attribute_definition_id", definitionIds).eq("is_active", true).order("sort_order", { ascending: true }) : Promise.resolve({ data: [], error: null }),
+      unitIds.length ? supabase.from("attribute_units").select("id, symbol, name").in("id", unitIds) : Promise.resolve({ data: [], error: null }),
+    ]);
+    if (definitionsResult.error || optionsResult.error || unitsResult.error) return { ok: false, error: toPublicOfferContextError(definitionsResult.error ?? optionsResult.error ?? unitsResult.error) };
+    const definitions = new Map((definitionsResult.data ?? []).map((row) => [row.id, row]));
+    const optionsByDefinition = new Map<string, string[]>();
+    for (const option of optionsResult.data ?? []) { const list = optionsByDefinition.get(option.attribute_definition_id) ?? []; list.push(option.label || option.code); optionsByDefinition.set(option.attribute_definition_id, list); }
+    const units = new Map((unitsResult.data ?? []).map((row) => [row.id, row.symbol || row.name]));
+    return { ok: true, data: { product: { id: product.id, code: product.code, name: product.name, canonicalName: product.canonical_name }, attributes: (rows ?? []).map((row) => { const definition = definitions.get(row.attribute_definition_id); const valueType = definition?.value_type === "number" || definition?.value_type === "boolean" || definition?.value_type === "select" ? definition.value_type : "text"; return { key: row.attribute_key, name: definition?.name || row.attribute_key, valueType, unit: row.unit_id ? units.get(row.unit_id) ?? null : null, required: Boolean(row.is_required), options: row.attribute_definition_id ? optionsByDefinition.get(row.attribute_definition_id) ?? [] : [] } satisfies OfferAttribute; }) } };
+  } catch (error) {
+    return { ok: false, error: toPublicOfferContextError(error) };
+  }
 }
 
 export async function createOffer(input: CreateOfferInput): Promise<CreateOfferResult> {

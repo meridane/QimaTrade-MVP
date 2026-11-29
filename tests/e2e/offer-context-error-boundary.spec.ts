@@ -48,6 +48,23 @@ test("getOfferContext routes every attribute lookup failure through the public e
   );
 });
 
+
+
+test("getOfferContext converts thrown runtime failures into a stable public error", async () => {
+  const source = await readFile(resolve(process.cwd(), "app/offers/actions.ts"), "utf8");
+  const start = source.indexOf("export async function getOfferContext");
+  const end = source.indexOf("export async function createOffer", start);
+
+  expect(start).toBeGreaterThanOrEqual(0);
+  expect(end).toBeGreaterThan(start);
+
+  const getOfferContextSource = source.slice(start, end);
+  expect(getOfferContextSource).toContain("try {");
+  expect(getOfferContextSource).toMatch(
+    /catch\\s*\\(error\\)\\s*\\{\\s*return\\s*\\{\\s*ok:\\s*false,\\s*error:\\s*toPublicOfferContextError\\(error\\)\\s*\\};\\s*\\}/s,
+  );
+});
+
 test("create-offer server-action errors expose only allowlisted domain codes", () => {
   expect(toPublicCreateOfferError(new Error("ACTION_ALREADY_RUNNING"))).toBe("ACTION_ALREADY_RUNNING");
   expect(toPublicCreateOfferError(new Error("INVALID_CURRENCY"))).toBe("INVALID_CURRENCY");

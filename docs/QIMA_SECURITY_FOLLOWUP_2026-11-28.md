@@ -333,3 +333,12 @@ Wait for the final-head Verify and CodeQL workflows to complete; inspect the exa
 - CodeQL [#2209](https://github.com/meridane/QimaTrade-MVP/actions/runs/46207718099) completed **SUCCESS**. The Vercel status on SECURITY HEAD `c0a14f6f` is **FAILURE** solely with the provider target `build-rate-limit`; this is a Preview quota issue, not a failed GitHub Actions build or a Production deployment.
 - Prepared-transaction setup/cleanup harness jobs retain their intentionally injected FAILURE conclusions; their independent assertion jobs completed SUCCESS. The skipped-result harness is SKIPPED as designed and its assertion completed SUCCESS. No unexpected failing job remains in QIMA CI #2286.
 - This closes the synthetic membership-revocation regression for PostgreSQL 16 and 17.6. It does not establish that a Production request exploited the source-level race, nor does it verify the live Supabase ACL/RLS catalog. The QIMA Supabase project remains INACTIVE; no live connection, migration application, data/schema change, secret, grant, persistent RLS policy, Production deployment, merge, force-push or branch-protection change was performed.
+
+
+## Catch unexpected offer-context runtime failures — 2026-11-29
+
+- Source review found that `getOfferContext` already converted returned Supabase/PostgREST error objects to the stable public message, but did not catch an exception thrown by server-client initialization or an awaited lookup before the function returned its result.
+- Updated `app/offers/actions.ts` so the full `getOfferContext` operation is inside a `try/catch`; unexpected thrown values now pass through `toPublicOfferContextError` and return `{ ok: false, error: "Unable to load product attributes." }` rather than escaping the server-action result contract.
+- Added a source-contract regression to `tests/e2e/offer-context-error-boundary.spec.ts` requiring the catch path to use the same public mapper. Existing mapper tests continue to cover Error instances and PostgREST-shaped objects with private message/details/hint/code sentinels.
+- This is defensive error-boundary hardening. The new source-contract test does not simulate a live Supabase outage and does not establish a Production information disclosure. No SQL, schema, RLS, grants, secrets, data, or business contract changed.
+- Validation for the new commit is pending GitHub Actions; record the exact Verify, PostgreSQL, and CodeQL outcomes only after the new run completes.
