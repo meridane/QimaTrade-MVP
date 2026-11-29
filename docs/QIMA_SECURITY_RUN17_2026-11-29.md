@@ -293,3 +293,10 @@ Wait for the QIMA CI Verify step `Run isolated QIMA security-contract fixture` a
 - The Verify job is still at production build; PostgreSQL 16 and 17.6 jobs are still in their initial CREATE_OFFER integration/concurrency step. The new `p_request_id = NULL` fixture assertion has not run yet.
 - Vercel reports provider `build-rate-limit` for this SECURITY commit. This is separate from GitHub Actions.
 - No pass is claimed for the new NULL request-ID case. The expected prepared-transaction failure-injection jobs are paired with successful assertion jobs; the skipped harness is also paired with its successful assertion.
+
+### QIMA CI #2361 progress — CodeQL completed (2026-11-30 05:31 KST)
+
+- CodeQL #2283 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46307327810)) has now completed **SUCCESS**.
+- QIMA CI #2361 remains **IN PROGRESS**. Verify job `141485559946` is at browser smoke tests; PostgreSQL 16 job `141485559634` and PostgreSQL 17.6 job `141485559935` remain in their initial CREATE_OFFER integration/concurrency step.
+- The new `p_request_id = NULL` RPC fixture assertion is still pending; Verify step 70 must complete the isolated QIMA security-contract fixture before it can be reported as passed. Vercel for this SECURITY code commit remains blocked by provider `build-rate-limit`.
+- The expected prepared-transaction failure-injection and skipped harness outcomes are paired with successful assertions; no unexpected failure has been observed.
