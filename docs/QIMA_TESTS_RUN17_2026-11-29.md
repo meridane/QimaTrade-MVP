@@ -128,3 +128,13 @@ Inspect the workflow associated with `c8e46539`, then verify the new test in Ver
 ### Safety
 
 All test inputs are synthetic. No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+
+### QIMA CI #2350 progress — non-string requestId follow-up (2026-11-30 03:18 KST)
+
+- [QIMA CI #2350](https://github.com/meridane/QimaTrade-MVP/actions/runs/46294685392) is **IN PROGRESS** on code/test commit [`c8e46539`](https://github.com/meridane/QimaTrade-MVP/commit/c8e46539cf21f0ed19d77d6aca915992f2325b81).
+- CodeQL #2273: **SUCCESS**.
+- Verify job `141445866758`: dependency audit, TypeScript and production build have completed without failure; Chromium installation is in progress.
+- PostgreSQL 16 job `141445866837` is running the initial CREATE_OFFER integration/concurrency tests. PostgreSQL 17.6 job `141445866801` is running its initial integration/concurrency tests. No unexpected failure was present at this read.
+- The new numeric/boolean/object/array requestId assertions have not yet completed Playwright. No pass is claimed until the Verify job publishes its result.
+- Vercel Preview is **SUCCESS** for this code commit.
