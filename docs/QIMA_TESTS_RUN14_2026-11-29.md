@@ -17,7 +17,7 @@
 - `396322a3` — revert; preserve the existing non-duplicative regression.
 
 ## Validation state
-- QIMA CI #2308: PENDING with no jobs published at the latest read.
+- QIMA CI #2308: IN PROGRESS; Verify, PostgreSQL 16 and PostgreSQL 17.6 jobs have started, with no unexpected failure observed at the latest read.
 - CodeQL #2231: SUCCESS.
 - Previous CI #2295 on the identical test-file content: SUCCESS, 471 Playwright; PostgreSQL 16/17.6; CodeQL.
 - No new test count or new coverage is claimed for the current HEAD until CI #2308 completes.
