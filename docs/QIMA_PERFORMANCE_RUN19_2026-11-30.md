@@ -78,3 +78,33 @@ Next:
 ## Safety
 
 No Supabase Production data, schema, migration, index, secret, grant, RLS policy or persistent configuration was changed. No Production deployment or PR merge was performed.
+
+
+---
+
+## QA PERFORMANCE Run20 — captured QA486 disposable benchmark baseline (2026-11-30)
+
+- Captured from [QIMA CI #2338](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261628566), PostgreSQL 16 job `141342411387` and PostgreSQL 17.6 job `141342411134`. These are completed GitHub Actions job logs, not inferred values.
+- The benchmark uses a temporary table, 1,000 / 10,000 / 100,000 rows, 100 tenants, five warm-up executions and 30 measured `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` samples per row count. The target tenant/key pair returns exactly one row while the same key exists in 100 tenants.
+- Both environments report: PostgreSQL 16.16 / 17.6; block size 8192; shared_buffers 128MB; work_mem 4MB; effective_cache_size 4GB; random_page_cost 4; seq_page_cost 1; effective_io_concurrency 1; JIT on; track_io_timing off.
+
+| PostgreSQL | Rows | Execution p50 (ms) | Execution p95 (ms) | Planning p50 (ms) | Planning p95 (ms) | Local hits | Plan guard |
+|---|---:|---:|---:|---:|---:|---:|---|
+| 16.16 | 1,000 | 0.0060 | 0.0080 | 0.0110 | 0.0136 | 4 | PASS |
+| 16.16 | 10,000 | 0.0070 | 0.0096 | 0.0130 | 0.0206 | 4 | PASS |
+| 16.16 | 100,000 | 0.0070 | 0.0086 | 0.0110 | 0.0126 | 5 | PASS |
+| 17.6 | 1,000 | 0.0030 | 0.0082 | 0.0070 | 0.0106 | 4 | PASS |
+| 17.6 | 10,000 | 0.0030 | 0.0050 | 0.0070 | 0.0116 | 4 | PASS |
+| 17.6 | 100,000 | 0.0040 | 0.0056 | 0.0070 | 0.0101 | 5 | PASS |
+
+- All six measurements used `Index Scan` on `qima_idempotency_bench_tenant_key`, exactly one actual row, zero shared hits/reads, and zero local reads. The temporary table accounts for the reported local-buffer hits.
+- Interpretation: this is a repeatable **disposable PostgreSQL query-shape microbenchmark** under the stated GitHub runner settings. It is not CREATE_OFFER request latency, PostgREST latency, production performance, or evidence that PostgreSQL 17 is generally faster than PostgreSQL 16. Separate runner scheduling/cache state can affect these small sub-millisecond values.
+- No query, index, schema, application code, or business contract was changed. No optimization is justified from this microbenchmark alone.
+
+### Next step
+
+Use an explicitly authorized staging database and representative request traces before making any latency or capacity claim. Keep the QA486 disposable baseline separate from application-level p50/p95.
+
+### Safety
+
+No Supabase Production data/schema, migration, index, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment or PR merge was performed.
