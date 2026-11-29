@@ -152,3 +152,19 @@ A third synthetic auth user is inserted into the disposable fixture but is not a
 - Confirmed: the versioned migrations, route source, and PostgreSQL 16 disposable regression agree on user-scoped membership visibility and fail-closed behavior for a user without membership or a session without a JWT subject.
 - Not established: live Production policies, grants, data state, or any Production exploit.
 - No Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+
+---
+
+## QA SECURITY follow-up — NULL tenant argument (2026-11-30 02:44 KST)
+
+- New test-only commit: [`22aaf1aa`](https://github.com/meridane/QimaTrade-MVP/commit/22aaf1aa298f1dee00238f4cc407651fb99703d4).
+- File changed: `tests/sql/dt-memberships-rls-regression.sql`.
+- Added a boundary assertion for an authenticated user with a valid tenant membership: `dt_has_tenant_access(NULL::uuid)` must return `false`, not NULL or true. This complements the existing cross-tenant, no-membership, missing-JWT-subject, denied-write and anon cases.
+- No migration, policy, grant, application RPC, or Production database was changed.
+- The commit has no QIMA CI run published yet at this checkpoint; Vercel Preview is **PENDING**. The NULL-argument assertion remains **PENDING CI**. The completed #2347 RLS result applies to the earlier code commit `f641d3bb`, not this new assertion.
+- Next: inspect the new PostgreSQL 16 runner result and ensure the migration-backed RLS script still completes with the added NULL case.
+
+### Safety
+
+The assertion is synthetic and runs only in the disposable migration test database. It does not prove the live Production policy or establish an exploitable vulnerability. No Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed; no Production deployment, merge, force-push, or branch-protection change was performed.
