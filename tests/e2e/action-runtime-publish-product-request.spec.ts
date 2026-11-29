@@ -277,29 +277,35 @@ async function executePublishProductRequestRuntime(
   }
 }
 
-test("PUBLISH_PRODUCT_REQUEST runtime rejects blank request IDs before the publish RPC", async () => {
-  const outcome = await executePublishProductRequestRuntime(
-    null,
-    "publish",
-    200,
-    undefined,
-    null,
-    null,
-    null,
-    200,
-    undefined,
-    { requestId: " \t\n " },
-  );
+test("PUBLISH_PRODUCT_REQUEST runtime rejects ASCII and Unicode blank request IDs before the publish RPC", async () => {
+  for (const blankRequestId of [" \t\n ", "\u00a0\u2003\u3000"]) {
+    const outcome = await executePublishProductRequestRuntime(
+      null,
+      "publish",
+      200,
+      undefined,
+      null,
+      null,
+      null,
+      200,
+      undefined,
+      { requestId: blankRequestId },
+    );
 
-  expect(outcome.result).toBeNull();
-  expect(outcome.errorMessage).toBe("PRODUCT_REQUEST_ID_REQUIRED");
-  expect(outcome.requests.map(({ path, method }) => ({ path, method }))).toEqual([
-    { path: "/rest/v1/rpc/get_action_definition_v1", method: "POST" },
-  ]);
-  expect(
-    outcome.requests.some(({ path }) => path === "/rest/v1/rpc/dt_publish_product_request"),
-  ).toBe(false);
-  expect(outcome.redirectTargetHits).toBe(0);
+    expect(outcome.result, JSON.stringify(blankRequestId)).toBeNull();
+    expect(outcome.errorMessage, JSON.stringify(blankRequestId)).toBe("PRODUCT_REQUEST_ID_REQUIRED");
+    expect(
+      outcome.requests.map(({ path, method }) => ({ path, method })),
+      JSON.stringify(blankRequestId),
+    ).toEqual([
+      { path: "/rest/v1/rpc/get_action_definition_v1", method: "POST" },
+    ]);
+    expect(
+      outcome.requests.some(({ path }) => path === "/rest/v1/rpc/dt_publish_product_request"),
+      JSON.stringify(blankRequestId),
+    ).toBe(false);
+    expect(outcome.redirectTargetHits, JSON.stringify(blankRequestId)).toBe(0);
+  }
 });
 
 test("PUBLISH_PRODUCT_REQUEST runtime does not follow action-definition RPC redirects", async () => {
