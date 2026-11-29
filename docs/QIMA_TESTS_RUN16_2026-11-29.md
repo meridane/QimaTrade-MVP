@@ -103,3 +103,10 @@ The current tests deliberately characterize the ambiguous legacy INSERT without 
 - The earlier #2340 fixture-escape diagnosis remains accurate for that first run; #2341 exposed this separate assertion-order issue. Both failures are now distinguished rather than conflated.
 - A new workflow run for commit 5e0a398e was not yet returned by the commit workflow/status endpoints at this checkpoint. The new assertion is **not yet CI-validated**. The prior PostgreSQL 16/17.6 jobs from #2341 completed successfully; only Verify failed.
 - No Supabase Production data/schema, migration, secret, grant, RLS policy, deployment, merge, force-push, or protection setting was changed.
+
+
+## CI #2342 progress — 2026-11-29
+
+- The corrected test commit [5e0a398e](https://github.com/meridane/QimaTrade-MVP/commit/5e0a398e7d0cffde8c95fd2b8b58499cb54ed91d) triggered QIMA CI [#2342](https://github.com/meridane/QimaTrade-MVP/actions/runs/46269829376) and CodeQL [#2265](https://github.com/meridane/QimaTrade-MVP/actions/runs/46269829266). Both were **IN PROGRESS** at the latest status read.
+- Verify job 141368010002 had completed dependency audit and all source/static contract checks; TypeScript was **IN PROGRESS**, with build and browser tests pending. PostgreSQL 16 job 141368010028 was installing its client; PostgreSQL 17.6 job 141368010050 was running the main integration/concurrency step. No result is attributed to the corrected browser assertion yet.
+- Vercel Preview for this commit was **PENDING**. The run is not declared successful or failed at this checkpoint.
