@@ -177,3 +177,11 @@ The assertion is synthetic and runs only in the disposable migration test databa
 - PostgreSQL 16 integration is at its initial CREATE_OFFER integration/concurrency step. PostgreSQL 17.6 is installing its client. No failed step was present in either job at this read.
 - CodeQL #2272: **IN PROGRESS**. Vercel Preview: **PENDING**.
 - The new `dt_has_tenant_access(NULL::uuid)` assertion is not yet validated; the migration-backed RLS runner has not yet been reached in PostgreSQL 16.
+
+
+### CI #2349 progress update (2026-11-30 02:48 KST)
+
+- CodeQL #2272 completed **SUCCESS**.
+- Verify job is still **IN PROGRESS** at browser smoke tests. Dependency audit, TypeScript and production build have completed without a failed step.
+- PostgreSQL 16 is at the supported-currency/replay integration sequence; PostgreSQL 17.6 is running the initial CREATE_OFFER integration/concurrency suite. No failed step was present at this read.
+- The migration-backed RLS runner is a later PostgreSQL 16 step and has not yet reached the new `NULL::uuid` assertion. The overall QIMA CI #2349 remains **IN PROGRESS**.
