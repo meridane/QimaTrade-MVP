@@ -45,3 +45,9 @@ No Supabase Production data, schema, migration, secret, grant, RLS policy or per
 - New validation [QIMA CI #2339](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261631511): IN PROGRESS at checkpoint; Chromium and both PostgreSQL jobs were still running. CodeQL #2262: IN PROGRESS.
 - This validates DOM/live-region state transitions in Chromium only; it is not NVDA/VoiceOver certification.
 - No application component or business behavior was changed. No Supabase Production data/schema, migration, secret, grant, RLS policy, deployment, merge, force-push, or protection setting was changed.
+
+## CI progress update — QIMA CI #2339
+
+- Verify job is now **SUCCESS**: TypeScript, dependency audit, Next.js production build, Chromium/browser suite, and the isolated QIMA security-contract fixture all completed successfully on the repeated-alert test HEAD.
+- PostgreSQL 16 and PostgreSQL 17.6 jobs remain **IN PROGRESS**, both at the final full CREATE_OFFER runner write-privilege characterization.
+- CodeQL #2262 remains **IN PROGRESS**. The overall QIMA CI run is not yet declared successful.
