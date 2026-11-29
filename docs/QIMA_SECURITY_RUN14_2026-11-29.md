@@ -100,3 +100,25 @@
 - The failed historical runs #2311 and #2312 remain recorded as corrected attempts: #2311 exposed the malformed regex literal, and #2312 exposed the orphaned SQL fragment. The corrected migration and exact whitespace/tab/newline assertion are included in #2317.
 - QA430 remains a disposable PostgreSQL regression. It does not prove a Production exploit or establish the live Supabase schema. The QIMA project remains inactive; no live database connection or migration application was performed.
 - No Production data/schema, secret, grant, RLS policy, persistent setting, deployment, PR merge, force-push or branch-protection change was made.
+
+
+## QA488 — reject tab/newline-only idempotency keys at the authenticated RPC boundary
+
+### Source finding
+- The RPC previously used \`nullif(trim(p_idempotency_key), '') IS NULL\`. PostgreSQL \`trim(text)\` without an explicit character set removes ordinary spaces, not every POSIX whitespace character.
+- The existing QA91 matrix covered NULL, empty and space-only keys, but not tab, newline or mixed whitespace. A direct authenticated RPC caller could therefore supply a non-empty control-character-only key even though the input is intended to be non-blank.
+- This is a confirmed validation-contract gap in the versioned SQL and test matrix, not evidence of a Production exploit.
+
+### Change
+- The branch-only migration now rejects NULL or any key matching \`^[[:space:]]*$\` before membership/idempotency writes.
+- Extended the existing QA91 table-driven cases with tab-only, newline-only and mixed space/tab/newline keys. No duplicate test harness was introduced; the established required-tenant/key matrix is extended.
+- The guard remains before advisory locking and all persistence operations.
+
+### Validation
+- Static source-anchor checks: PASS; exactly one migration guard and one QA91 values block were replaced.
+- PostgreSQL 16/17.6 and the full CI are **PENDING** for the new code/test commit. No test result is claimed yet.
+- The previous QA430 validation remains CI #2317 SUCCESS on its earlier code snapshot; it does not validate this QA488 change.
+
+### Scope and safety
+- The regression executes only in the disposable \`qima_test\` fixture and is covered by the existing PostgreSQL 16/17.6 integration jobs.
+- No Production schema/data, migration application, secret, grant or RLS policy was changed. No Production deployment, PR merge, force-push or protection change was made.

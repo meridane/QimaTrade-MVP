@@ -11002,7 +11002,10 @@ BEGIN
       ('null tenant', NULL::uuid, 'fixture-qa91-null-tenant'::text, 'TENANT_REQUIRED'::text),
       ('null key', '10000000-0000-4000-8000-000000000001'::uuid, NULL::text, 'IDEMPOTENCY_KEY_REQUIRED'::text),
       ('empty key', '10000000-0000-4000-8000-000000000001'::uuid, ''::text, 'IDEMPOTENCY_KEY_REQUIRED'::text),
-      ('whitespace key', '10000000-0000-4000-8000-000000000001'::uuid, '   '::text, 'IDEMPOTENCY_KEY_REQUIRED'::text)
+      ('whitespace key', '10000000-0000-4000-8000-000000000001'::uuid, '   '::text, 'IDEMPOTENCY_KEY_REQUIRED'::text),
+      ('tab key', '10000000-0000-4000-8000-000000000001'::uuid, E'\t'::text, 'IDEMPOTENCY_KEY_REQUIRED'::text),
+      ('newline key', '10000000-0000-4000-8000-000000000001'::uuid, E'\n'::text, 'IDEMPOTENCY_KEY_REQUIRED'::text),
+      ('mixed whitespace key', '10000000-0000-4000-8000-000000000001'::uuid, E' \t\n'::text, 'IDEMPOTENCY_KEY_REQUIRED'::text)
     ) AS cases(case_name, tenant_id, idempotency_key, expected_error)
   LOOP
     v_error := NULL;

@@ -40,7 +40,7 @@ DECLARE
 BEGIN
   IF v_user_id IS NULL THEN RAISE EXCEPTION 'UNAUTHENTICATED'; END IF;
   IF p_tenant_id IS NULL THEN RAISE EXCEPTION 'TENANT_REQUIRED'; END IF;
-  IF nullif(trim(p_idempotency_key), '') IS NULL THEN RAISE EXCEPTION 'IDEMPOTENCY_KEY_REQUIRED'; END IF;
+  IF p_idempotency_key IS NULL OR p_idempotency_key ~ '^[[:space:]]*$' THEN RAISE EXCEPTION 'IDEMPOTENCY_KEY_REQUIRED'; END IF;
   IF p_input IS NULL THEN RAISE EXCEPTION 'ACTION_INPUT_REQUIRED'; END IF;
 
   -- Hold the exact membership row until this CREATE_OFFER transaction ends.
