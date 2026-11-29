@@ -217,3 +217,11 @@ No Production data/schema, migration, secret, grant, RLS policy, or persistent c
 ### Next step
 
 Inspect the new CI run for the membership-contract fixture and confirm the NULL caller case completes without writes in disposable PostgreSQL. Do not change the RPC error contract without a product decision.
+
+
+### QIMA CI #2351 progress — NULL caller user ID regression (2026-11-30 03:18 KST)
+
+- [QIMA CI #2351](https://github.com/meridane/QimaTrade-MVP/actions/runs/46294784229) is **IN PROGRESS** on test commit [`98381697`](https://github.com/meridane/QimaTrade-MVP/commit/98381697f4d749854d5f5489f7875244b051a05f).
+- CodeQL #2274 is **IN PROGRESS**. Vercel Preview reports the provider `build-rate-limit` quota failure; this is separate from GitHub Actions.
+- Verify job `141446176441` is installing Playwright Chromium; no failed step was present at this read. PostgreSQL 16 job `141446176193` and PostgreSQL 17.6 job `141446176381` are in their initial CREATE_OFFER integration/concurrency suites; no failed step was present.
+- The new NULL caller-ID fixture assertion has not yet run. No result is claimed until the PostgreSQL 16 job reaches the product-request membership-contract fixture.
