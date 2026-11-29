@@ -26,8 +26,8 @@
 - `77c51bb5` — extend QA430 to spaces, tabs and newlines.
 
 ## Validation state
-- QIMA CI #2309 exposed a test expectation mismatch: QA430 passed on PostgreSQL 16 and 17.6, but existing QA94 still expected a table NOT NULL violation (SQLSTATE 23502) for a NULL name. The new guard correctly returned `OFFER_NAME_REQUIRED`; QA94 was updated to assert that earlier validation and retain its no-write checks.
-- Follow-up QIMA CI #2311: PENDING at the latest read; no jobs published yet. CodeQL #2234: IN PROGRESS. CodeQL #2232 on the preceding code snapshot: SUCCESS.
+- QIMA CI #2309 Verify: SUCCESS, **467 Playwright tests passed (36.0s)**. Its PostgreSQL 16 and 17.6 jobs failed only because existing QA94 still expected a table NOT NULL violation (SQLSTATE 23502) for a NULL name. The new guard correctly returned `OFFER_NAME_REQUIRED`; the new QA430 whitespace-only test passed on both versions. QA94 was updated to assert the earlier validation and retain its no-write checks.
+- Follow-up QIMA CI #2311: IN PROGRESS; Verify and PostgreSQL jobs have initialized, with no unexpected failures observed at the latest read. CodeQL #2234: IN PROGRESS. CodeQL #2232 on the preceding code snapshot: SUCCESS.
 - Vercel: FAILURE with external `build-rate-limit`; not an application test result.
 - No QA430 PostgreSQL pass is claimed until CI #2309 completes.
 - Existing security validation CI #2298 remains successful (467 Playwright; PostgreSQL 16/17.6; CodeQL).
