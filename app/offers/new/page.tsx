@@ -39,6 +39,7 @@ function CountrySelect({
   onChange,
   placeholder,
   allowInternational = false,
+  error,
 }: {
   id: string;
   name: string;
@@ -47,6 +48,7 @@ function CountrySelect({
   onChange: (value: string) => void;
   placeholder: string;
   allowInternational?: boolean;
+  error?: string | null;
 }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -87,12 +89,19 @@ function CountrySelect({
         aria-label={`${label}: ${value || placeholder}`}
         aria-expanded={open}
         aria-controls={open ? `${id}-options` : undefined}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${id}-error` : undefined}
         onClick={() => (open ? close() : setOpen(true))}
         className="mt-2 flex w-full items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-left text-sm"
       >
         <span className={value ? "text-slate-800" : "text-slate-400"}>{value || placeholder}</span>
         <ChevronDown size={17} className="text-slate-400" />
       </button>
+      {error && (
+        <p id={`${id}-error`} role="alert" aria-live="assertive" className="mt-2 text-sm text-red-700">
+          {error}
+        </p>
+      )}
 
       {open && (
         <div className="absolute z-30 mt-2 w-full overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
@@ -144,6 +153,8 @@ export default function NewOfferPage() {
   const [documentationOther, setDocumentationOther] = useState("");
   const [market, setMarket] = useState("");
   const [geography, setGeography] = useState("");
+  const [marketError, setMarketError] = useState<string | null>(null);
+  const [geographyError, setGeographyError] = useState<string | null>(null);
   const [createdOfferId, setCreatedOfferId] = useState<string | null>(null);
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -166,8 +177,22 @@ export default function NewOfferPage() {
 
   async function submitForm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!market || !geography || isSubmitting) return;
+    if (isSubmitting) return;
+    if (!market) {
+      setMarketError("Select a target market.");
+      setGeographyError(null);
+      document.getElementById("market")?.focus();
+      return;
+    }
+    if (!geography) {
+      setMarketError(null);
+      setGeographyError("Select supplier geography.");
+      document.getElementById("geography")?.focus();
+      return;
+    }
 
+    setMarketError(null);
+    setGeographyError(null);
     setSubmissionError(null);
     setIsSubmitting(true);
 
@@ -254,8 +279,25 @@ export default function NewOfferPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <CountrySelect id="market" name="market" label="Target market" value={market} onChange={setMarket} placeholder="Select a target market" allowInternational />
-              <CountrySelect id="geography" name="geography" label="Supplier geography" value={geography} onChange={setGeography} placeholder="Select supplier geography" />
+              <CountrySelect
+                id="market"
+                name="market"
+                label="Target market"
+                value={market}
+                onChange={(value) => { setMarket(value); setMarketError(null); }}
+                placeholder="Select a target market"
+                allowInternational
+                error={marketError}
+              />
+              <CountrySelect
+                id="geography"
+                name="geography"
+                label="Supplier geography"
+                value={geography}
+                onChange={(value) => { setGeography(value); setGeographyError(null); }}
+                placeholder="Select supplier geography"
+                error={geographyError}
+              />
             </div>
 
             <fieldset className="min-w-0">

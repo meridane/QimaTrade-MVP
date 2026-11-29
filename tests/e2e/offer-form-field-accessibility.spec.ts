@@ -29,6 +29,57 @@ test("offer draft form exposes accessible field names and native validation cons
 });
 
 
+test("missing target market is announced and blocks API submission until selected", async ({ page, request }) => {
+  await authenticatePage(page, request, `/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+  await page.goto(`/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+
+  const form = page.locator('form[action="/api/offers"]');
+  await form.getByRole("textbox", { name: "Offer name" }).fill("QA offer missing target market");
+  await form.getByRole("spinbutton", { name: "Quantity" }).fill("2");
+
+  const geography = form.locator("#geography");
+  await geography.click();
+  await form
+    .getByRole("group", { name: "Supplier geography options" })
+    .getByRole("button", { name: "Morocco", exact: true })
+    .click();
+
+  let apiRequests = 0;
+  await page.route("**/api/offers", async (route) => {
+    apiRequests += 1;
+    await route.fulfill({ status: 500, body: "Synthetic server failure" });
+  });
+
+  const market = form.locator("#market");
+  const submit = form.getByRole("button", { name: "Create offer", exact: true });
+  await submit.click();
+
+  await expect(market).toBeFocused();
+  await expect(market).toHaveAttribute("aria-invalid", "true");
+  await expect(market).toHaveAttribute("aria-describedby", "market-error");
+  const marketError = form.locator("#market-error");
+  await expect(marketError).toHaveText("Select a target market.");
+  await expect(marketError).toHaveAttribute("aria-live", "assertive");
+  expect(apiRequests).toBe(0);
+
+  await market.click();
+  await form
+    .getByRole("group", { name: "Target market options" })
+    .getByRole("button", { name: "South Korea", exact: true })
+    .click();
+
+  await expect(market).toHaveAttribute("aria-invalid", "false");
+  await expect(market).not.toHaveAttribute("aria-describedby", "market-error");
+  await expect(marketError).toHaveCount(0);
+
+  await submit.click();
+  await expect(form.locator('p[role="alert"]')).toHaveText(
+    "We couldn't submit your offer. Please try again.",
+  );
+  expect(apiRequests).toBe(1);
+});
+
+
 test("native required and minimum constraints block offer API submission", async ({ page, request }) => {
   await authenticatePage(page, request, `/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
   await page.goto(`/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
