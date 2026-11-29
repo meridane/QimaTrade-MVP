@@ -141,6 +141,18 @@ for arg in "$@"; do
       printf '%s\n' assertions >> "$MOCK_PSQL_EVENTS"
       exit 0
       ;;
+    *20260829090000_create_decision_tree_v1.sql)
+      printf '%s\n' decision-tree-migration >> "$MOCK_PSQL_EVENTS"
+      exit 0
+      ;;
+    *20260901090000_security_gate_dt_v1.sql)
+      printf '%s\n' membership-security-migration >> "$MOCK_PSQL_EVENTS"
+      exit 0
+      ;;
+    *dt-memberships-rls-regression.sql)
+      printf '%s\n' membership-rls-assertions >> "$MOCK_PSQL_EVENTS"
+      exit 0
+      ;;
   esac
 done
 echo "ERROR: unexpected psql invocation: $*" >&2
@@ -177,7 +189,7 @@ run_cleanup_failure_scenario() {
 
   local expected_events
   if [[ "$migration_status" -eq 0 ]]; then
-    expected_events="$(printf '%s\n' legacy drop-pre create fixture migration assertions drop-exit)"
+    expected_events="$(printf '%s\n' legacy drop-pre create fixture migration assertions decision-tree-migration membership-security-migration membership-rls-assertions drop-exit)"
   else
     expected_events="$(printf '%s\n' legacy drop-pre create fixture migration drop-exit)"
   fi
