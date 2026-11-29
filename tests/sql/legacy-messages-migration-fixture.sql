@@ -4,6 +4,9 @@
 
 CREATE SCHEMA IF NOT EXISTS auth;
 
+-- Minimal auth.users table for the disposable Decision Tree membership RLS migration test.
+CREATE TABLE IF NOT EXISTS auth.users (id uuid PRIMARY KEY);
+
 DO $roles$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
