@@ -122,9 +122,10 @@ A third synthetic auth user is inserted into the disposable fixture but is not a
 ### CI #2347 — new cases not yet validated
 
 - [QIMA CI #2347](https://github.com/meridane/QimaTrade-MVP/actions/runs/46283797535) is **IN PROGRESS** on f641d3bb.
-- At the latest inspection, Verify was building, PostgreSQL 16 and PostgreSQL 17.6 were running their integration suites, and no result for the two new cases was yet available.
-- CodeQL #2270 is **IN PROGRESS**.
-- The new no-membership and missing-subject assertions must not be called passed until the PostgreSQL 16 runner reaches the RLS test and the job completes successfully.
+- Verify job 141411706842 is now **SUCCESS**, with **470 Playwright passed (36.1s)**; TypeScript, dependency audit, production build, Chromium and the isolated QIMA security fixture passed.
+- CodeQL #2270 completed **SUCCESS**.
+- PostgreSQL 16 job 141411706858 and PostgreSQL 17.6 job 141411706570 remain **IN PROGRESS** at the full CREATE_OFFER runner write-privilege characterization (step 26). The PostgreSQL 16 legacy migration runner and membership RLS regression steps have not yet been reached, so the two new no-membership/missing-subject assertions remain **PENDING**.
+- The current SECURITY PR HEAD is documentation-only commit 0e99fde5; CI #2347 validates code commit f641d3bb, its parent.
 
 ### Risk and safety boundary
 
