@@ -16,12 +16,12 @@ BEGIN
     SELECT *
     FROM (VALUES
       ('space-only'::text, '   '::text),
-      ('tab-only'::text, E'\\t'::text),
-      ('newline-only'::text, E'\\n'::text),
-      ('carriage-return-only'::text, E'\\r'::text),
-      ('vertical-tab-only'::text, E'\\013'::text),
-      ('form-feed-only'::text, E'\\014'::text),
-      ('mixed-ascii-whitespace'::text, E' \\t\\n\\r\\013\\014'::text)
+      ('tab-only'::text, E'\t'::text),
+      ('newline-only'::text, E'\n'::text),
+      ('carriage-return-only'::text, E'\r'::text),
+      ('vertical-tab-only'::text, E'\013'::text),
+      ('form-feed-only'::text, E'\014'::text),
+      ('mixed-ascii-whitespace'::text, E' \t\n\r\013\014'::text)
     ) AS cases(case_name, offer_name)
   LOOP
     v_key := 'fixture-qa489-' || v_case.case_name;
