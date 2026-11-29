@@ -315,3 +315,11 @@ Wait for the final-head Verify and CodeQL workflows to complete; inspect the exa
 - PostgreSQL 17.6 job `141172625555`: the `Run CREATE_OFFER integration and concurrency tests on PostgreSQL 17` step completed **SUCCESS**.
 - Both successful integration-runner steps include the branch migration and `test-create-offer-membership-revocation-lock.sh`, so the synthetic revocation-lock scenario executed on PostgreSQL 16 and 17.6. Later runner/catalog-privilege characterization steps in both jobs remain **IN PROGRESS**.
 - CodeQL #2207 and Vercel remain **SUCCESS**. Overall QIMA CI #2284 is not yet complete; no all-checks-green claim is made.
+
+
+## CREATE_OFFER fixture confidentiality boundary — 2026-11-29
+
+- Re-read `tests/sql/fixtures/create-offer-schema.sql`: it creates `public.idempotency_keys` and later executes `GRANT SELECT ON ALL TABLES IN SCHEMA public TO authenticated` (fixture line 219). This includes the idempotency table. The runtime SQL suite performs many assertions against that table while running as the synthetic `authenticated` role, so this broad grant is currently relied upon by the test harness.
+- This is a **test-fixture exposure**, not evidence of a Production grant or policy. It means the disposable CREATE_OFFER fixture is not a valid confidentiality model for the live idempotency table; passing fixture tests cannot establish that authenticated users are unable to read it in Production.
+- The 20-file migration chain still contains no initial `idempotency_keys` table declaration. The fixture's broad grant and table definition do not substitute for an approved live catalog check. The paused Supabase project prevents that comparison.
+- No fixture grants, RLS policies, schema, or data were changed in this follow-up. Recommended next check when an authorized non-Production environment is available: inspect table ownership, direct privileges for anon/authenticated, RLS enabled/forced state, and policies separately from SECURITY DEFINER function privileges.
