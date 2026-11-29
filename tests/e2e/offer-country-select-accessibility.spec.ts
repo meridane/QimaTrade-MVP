@@ -32,6 +32,32 @@ test("offer market selector has a field name and exposes its choices as buttons"
   await expect(choices.getByRole("button", { name: "South Korea" })).toBeVisible();
   await expect(page.getByRole("listbox")).toHaveCount(0);
 });
+test("target market can select International Market while supplier geography cannot", async ({ page, request }) => {
+  await authenticatePage(page, request, `/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+  await page.goto(`/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+
+  const marketTrigger = page.getByRole("button", { name: /^Target market: / });
+  await marketTrigger.click();
+  const marketOptions = page.getByRole("group", { name: "Target market options" });
+  const internationalMarket = marketOptions.getByRole("button", {
+    name: "International Market",
+    exact: true,
+  });
+  await expect(internationalMarket).toBeVisible();
+  await internationalMarket.click();
+
+  await expect(marketTrigger).toHaveAccessibleName("Target market: International Market");
+  await expect(marketTrigger).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator('input[type="hidden"][name="market"]')).toHaveValue("International Market");
+
+  const geographyTrigger = page.getByRole("button", { name: /^Supplier geography: / });
+  await geographyTrigger.click();
+  const geographyOptions = page.getByRole("group", { name: "Supplier geography options" });
+  await expect(
+    geographyOptions.getByRole("button", { name: "International Market", exact: true }),
+  ).toHaveCount(0);
+});
+
 test("offer country selector supports Escape and keyboard selection with focus restoration", async ({ page, request }) => {
   await authenticatePage(page, request, `/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
   await page.goto(`/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
