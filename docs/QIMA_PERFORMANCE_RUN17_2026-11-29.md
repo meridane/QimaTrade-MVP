@@ -40,3 +40,12 @@ This is a plan-regression guard for a controlled temporary-table fixture. It doe
 Complete CI #2333 on the new HEAD and inspect both PostgreSQL logs for the per-sample plan guard. Obtain an authorized staging environment before making any production-query performance claim or optimization.
 
 No Supabase Production data, schema, migration, secret, grant, RLS policy or persistent configuration was modified. No Production deployment, PR merge, force-push or branch-protection change was performed.
+ 
+## Follow-up — per-sample plan-guard placement
+
+- Added a static regression assertion proving the Index Scan / composite-index / one-row guard remains inside the 30-sample measured loop and runs after each sample's EXPLAIN.
+- Code/test commit: 1035b7469bc9cd290848c95dd7ebe1427271b1dd.
+- Prior benchmark plan-shape CI #2333: SUCCESS on PostgreSQL 16 and 17.6; CodeQL #2256: SUCCESS.
+- New validation [QIMA CI #2338](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261628566): IN PROGRESS at checkpoint. Verify was through dependency audit; TypeScript/build/browser and both PostgreSQL jobs were still running. CodeQL #2261: IN PROGRESS.
+- No new p50/p95 result is claimed for this static placement guard. No application query, index, or business contract was changed.
+- No Supabase Production data/schema, migration, secret, grant, RLS policy, deployment, merge, force-push, or protection setting was changed.
