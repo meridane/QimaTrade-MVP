@@ -53,6 +53,12 @@ BEGIN
     RAISE EXCEPTION 'TENANT_ACCESS_DENIED';
   END IF;
 
+  -- The server action already requires a non-blank offer name; enforce the same
+  -- invariant at the authenticated RPC boundary so direct RPC calls cannot bypass it.
+  IF nullif(trim(p_name), '') IS NULL THEN
+    RAISE EXCEPTION 'OFFER_NAME_REQUIRED';
+  END IF;
+
   SELECT actor_id INTO v_actor_id
   FROM public.profiles
   WHERE auth_user_id = v_user_id
