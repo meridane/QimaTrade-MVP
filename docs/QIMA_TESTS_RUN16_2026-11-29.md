@@ -78,3 +78,11 @@ The current tests deliberately characterize the ambiguous legacy INSERT without 
 - CodeQL #2263 is now **SUCCESS**.
 - QIMA CI #2340 remains **IN PROGRESS**. The Verify job was still running its browser suite; PostgreSQL 16 and PostgreSQL 17.6 jobs were still running their integration/compatibility sequences. No failed test step was observed at this checkpoint.
 - The new blank-request-ID regression is therefore not yet declared passing. The previous #2335 result remains the completed reference for the prior code snapshot.
+
+## Test correction — whitespace escape and rerun
+
+- [QIMA CI #2340](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261838569) failed only in the new blank-request-ID test. The test literal had been double-escaped, so it supplied literal backslash/t and backslash/n characters rather than actual tab/newline characters. The runtime correctly treated that non-whitespace string as non-empty; this was a test-fixture mistake, not a runtime regression.
+- Corrected the TypeScript literal to use actual tab/newline escape sequences in commit 70303adbb25f6f9b13a0f0d021cf73f70184a97a.
+- The corrected source was re-read and its source characters are exactly one backslash before t and one before n, which TypeScript interprets as tab and newline.
+- [QIMA CI #2341](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261856693) is now **PENDING** on the corrected code commit; CodeQL #2264 is **SUCCESS**.
+- No runtime behavior was changed in response to the test failure. The trim/type guard remains the intended defensive normalization. Final validation is pending #2341.
