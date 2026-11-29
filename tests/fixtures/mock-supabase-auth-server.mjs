@@ -125,6 +125,7 @@ const server = createServer(async (request, response) => {
       }
       membershipRows = body.rows;
       authUserStatus = 200;
+      publishRouteTransportFailureTarget = null;
       membershipRequests.length = 0;
       actionDefinitionRequests.length = 0;
       publishRequests.length = 0;
