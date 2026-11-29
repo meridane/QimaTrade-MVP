@@ -61,3 +61,14 @@ The current tests deliberately characterize the ambiguous legacy INSERT without 
 - The current review still finds no distinct runtime case that can be added safely without duplicating existing redirect, timeout, connection-reset, malformed/truncated response, or retry assertions.
 - QA340 remains blocked on the product decision about reusing an idempotency key after an ambiguous POST outcome. No behavior was selected or changed.
 - This is a documentation-only checkpoint. No Supabase Production data/schema, migrations, secrets, grants, RLS policies, Production deployment, merge, force-push, or branch-protection settings were changed.
+
+## Follow-up — blank request ID normalization at the runtime boundary
+
+- Review found that the HTTP route already trims and validates requestId, but the exported runtime helper only tested truthiness. A direct internal caller could pass a whitespace-only string through that narrower boundary.
+- Updated the PUBLISH_PRODUCT_REQUEST handler to accept only a string, trim it, and reject an empty result with PRODUCT_REQUEST_ID_REQUIRED before action-definition lookup or publication RPCs.
+- Added a runtime regression asserting whitespace-only input causes zero RPC requests and no redirect. The test uses actual tab and newline escapes.
+- Commits: 8b74dd189720ac771ed7a31b2964306cc942edad (runtime), a02ee551ffc2af80bcd95c785574f8397754f48d (test), 70303adbb25f6f9b13a0f0d021cf73f70184a97a (literal correction).
+- Prior [QIMA CI #2335](https://github.com/meridane/QimaTrade-MVP/actions/runs/46258270959) and CodeQL #2258 remain SUCCESS for the preceding snapshot.
+- New [QIMA CI #2340](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261838569) and [CodeQL #2263](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261838625) are IN PROGRESS at this checkpoint.
+- This is defensive input normalization. The HTTP route already rejected the whitespace-only value; no Production exploit or behavior change to the product's idempotency policy is claimed.
+- QA340 remains blocked on the product decision for an ambiguous POST outcome. No Supabase Production data/schema, migrations, secrets, grants, RLS policies, Production deployment, merge, force-push, or protection settings were changed.
