@@ -300,3 +300,16 @@ Wait for the QIMA CI Verify step `Run isolated QIMA security-contract fixture` a
 - QIMA CI #2361 remains **IN PROGRESS**. Verify job `141485559946` is at browser smoke tests; PostgreSQL 16 job `141485559634` and PostgreSQL 17.6 job `141485559935` remain in their initial CREATE_OFFER integration/concurrency step.
 - The new `p_request_id = NULL` RPC fixture assertion is still pending; Verify step 70 must complete the isolated QIMA security-contract fixture before it can be reported as passed. Vercel for this SECURITY code commit remains blocked by provider `build-rate-limit`.
 - The expected prepared-transaction failure-injection and skipped harness outcomes are paired with successful assertions; no unexpected failure has been observed.
+
+### QIMA CI #2361 closeout — NULL request-ID RPC regression (2026-11-30 06:18 KST)
+
+- Test-only commit [`ee6966b6`](https://github.com/meridane/QimaTrade-MVP/commit/ee6966b65b2b4a65d12add8eec10c2a342ebce81) completed [QIMA CI #2361](https://github.com/meridane/QimaTrade-MVP/actions/runs/46307327775) with overall **SUCCESS**. The run's actual head commit is `ee6966b6`; the current SECURITY branch head `fde39c95` adds only this journal update and prior documentation, so the code/test result is attributed to `ee6966b6`, not transferred as a fresh run on the documentation head.
+- Verify job `141485559946` completed **SUCCESS** with **470 Playwright tests passed (35.2s)**. Its log explicitly contains `PASS: local QIMA security-contract fixture assertions completed.` This executes the complete disposable RPC fixture, including the new authenticated `p_request_id = NULL::uuid` case expecting `PRODUCT_REQUEST_NOT_FOUND` and the post-call no-write/state-preservation assertions.
+- PostgreSQL 16 job `141485559634` and PostgreSQL 17.6 job `141485559935` both completed **SUCCESS**. PostgreSQL 16 explicitly reports `DT_MEMBERSHIPS synthetic RLS regression passed`; PostgreSQL 17.6 confirms the CREATE_OFFER compatibility suite and QA429 concurrency regression.
+- CodeQL #2283 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46307327810)) completed **SUCCESS**. Vercel for the SECURITY code commit remains blocked by provider `build-rate-limit`, independently of GitHub Actions.
+- Prepared-transaction failure-injection jobs report their expected injected **FAILURE** outcomes and the dedicated assertion jobs are **SUCCESS**; the skipped harness is **SKIPPED** by design with its assertion **SUCCESS**. No unexpected failed job remains.
+- This closes the synthetic fixture validation only. It does not prove a Production vulnerability or the live Supabase RLS/ACL state. No application RPC, migration, Production data/schema, secret, grant, persistent policy, Production deployment, merge, force-push, or protection-rule change was made.
+
+### Next SECURITY step
+
+Keep the current authorization-order and membership-revocation tests as the regression baseline. Do not add more NULL cases unless a distinct state transition or uncovered branch is identified. Live verification remains blocked by the inactive Supabase project.
