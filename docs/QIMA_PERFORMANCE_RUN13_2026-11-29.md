@@ -50,3 +50,9 @@
 - The benchmark runner rejects control characters and any DATABASE_URL outside loopback `qima_test`; the SQL still uses only a temporary table and rolls back.
 - Compared the performance branch workflow files with `ci/qima-mission-validation-base-20261127`: the base had only two workflow-filter changes relative to PR #26 (one in `ci.yml`, one in `codeql.yml`). Copied those exact base versions before adding the two benchmark steps. No other mission branch was merged or copied.
 - The prior CI run on `ce4bf862` remains in progress against the earlier repeated-run wiring and is superseded; only the fresh CI for this isolated workflow-step design will be used.
+
+
+## Runner source assertion simplification — 2026-11-29
+
+- The shell guard was manually checked with both `localhost` and `127.0.0.1` disposable URLs. The Playwright source assertion now checks the loopback alternative prefix and exact `qima_test` port suffix separately, avoiding an unnecessary second layer of backslash escaping.
+- The benchmark runner and workflow behavior are unchanged. The fresh CI run for this corrected source assertion will be the validation source.

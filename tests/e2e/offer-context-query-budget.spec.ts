@@ -261,7 +261,8 @@ test("CREATE_OFFER idempotency benchmark is isolated and runs once per PostgreSQ
 
   expect(runtime).not.toContain("benchmark-create-offer-idempotency-lookup.sql");
   expect(runner).toContain("DATABASE_URL must target qima_test on a loopback host");
-  expect(runner).toContain("localhost|127\\.0\\.0\\.1");
+  expect(runner).toContain("localhost|");
+  expect(runner).toContain("5432/qima_test$");
   expect(runner).toContain("ON_ERROR_STOP=1");
   expect(benchmark).toContain("CREATE TEMP TABLE qima_idempotency_bench");
   expect(benchmark).toContain("ON COMMIT DROP");
