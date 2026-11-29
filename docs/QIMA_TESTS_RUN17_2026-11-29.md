@@ -175,3 +175,14 @@ Wait for Verify and both PostgreSQL jobs in #2353. If the new null case passes, 
 ### Safety
 
 All new inputs are synthetic. No Supabase Production data/schema, migration, secret, grant, RLS policy or persistent configuration was changed. No Production deployment, PR merge, force-push or branch-protection change was performed.
+
+
+### QIMA CI #2353 progress update — explicit JSON null requestId (2026-11-30 04:33 KST)
+
+- Code/test commit [`3761a465`](https://github.com/meridane/QimaTrade-MVP/commit/3761a465e8e4651b14cac18c147e05494437660a) remains under [QIMA CI #2353](https://github.com/meridane/QimaTrade-MVP/actions/runs/46301392777); the run is **IN PROGRESS**.
+- Verify has completed dependency audit, TypeScript and production build; browser smoke tests are **IN PROGRESS**. The explicit null case is not marked PASS until the Playwright summary is available.
+- PostgreSQL 16 job `141466881749` is at bootstrap catalog visibility characterization; PostgreSQL 17.6 job `141466882089` is at extension-aware bootstrap catalog characterization. Both remain **IN PROGRESS**, with no unexpected failed step at this read.
+- CodeQL #2276 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46301392776)): **SUCCESS**. Vercel Preview for code commit `3761a465`: **SUCCESS**.
+- The intentional prepared-transaction failure harnesses and skipped harness remain paired with successful assertion jobs; these expected outcomes are not treated as unexpected failures.
+
+No application code or database behavior changed in this progress checkpoint. Await the final Verify and both PostgreSQL jobs before closing the null-ID regression.
