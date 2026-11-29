@@ -267,6 +267,21 @@ test("CREATE_OFFER idempotency benchmark is isolated and runs once per PostgreSQ
   expect(benchmark).toContain("CREATE TEMP TABLE qima_idempotency_bench");
   expect(benchmark).toContain("ON COMMIT DROP");
   expect(benchmark).toContain("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)");
+  expect(benchmark).toContain("QA486 environment");
+  for (const setting of [
+    "server_version",
+    "block_size",
+    "shared_buffers",
+    "work_mem",
+    "effective_cache_size",
+    "random_page_cost",
+    "seq_page_cost",
+    "effective_io_concurrency",
+    "jit",
+    "track_io_timing",
+  ]) {
+    expect(benchmark).toContain(`current_setting("${setting}")`);
+  }
   expect(benchmark).toContain("ARRAY[1000, 10000, 100000]");
   expect(benchmark).toContain("percentile_cont(0.50)");
   expect(benchmark).toContain("percentile_cont(0.95)");
