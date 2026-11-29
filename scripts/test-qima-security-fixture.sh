@@ -54,6 +54,9 @@ sh tests/sql/test-product-request-publish-membership-contract.sh
 QIMA_SECURITY_COMPOSE_PROJECT_NAME="$COMPOSE_PROJECT_NAME" \
   QIMA_SECURITY_COMPOSE_FILE="$COMPOSE_FILE" \
   sh tests/sql/test-product-request-publish-membership-lock.sh
+QIMA_SECURITY_COMPOSE_PROJECT_NAME="$COMPOSE_PROJECT_NAME" \
+  QIMA_SECURITY_COMPOSE_FILE="$COMPOSE_FILE" \
+  sh tests/sql/test-product-request-publish-revocation-before-membership-lock.sh
 
 echo "PASS: local QIMA security-contract fixture assertions completed."
 echo "The isolated Compose project and its named volume will be removed and checked automatically."
