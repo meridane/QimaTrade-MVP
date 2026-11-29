@@ -20,7 +20,7 @@ This is a narrow accessibility-contract assertion. No component, form behavior, 
 ## Validation status
 
 - Previous invalid-locale baseline [CI #2324](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252833451): **SUCCESS**, 453 Playwright passed; PostgreSQL 16 and 17.6 integration jobs passed.
-- New validation [CI #2334](https://github.com/meridane/QimaTrade-MVP/actions/runs/46258260096): **IN PROGRESS** at this checkpoint. TypeScript, npm audit and Next.js build have passed; browser tests and PostgreSQL 16/17.6 jobs were still running.
+- New validation [CI #2334](https://github.com/meridane/QimaTrade-MVP/actions/runs/46258260096): **IN PROGRESS** at this checkpoint. The browser job is **SUCCESS with 453/453 Playwright passed (35.9 s)**; TypeScript, npm audit and Next.js build passed. PostgreSQL 16 and 17.6 have passed integration/replay/default/catalog checks through step 25; both are still at step 26, full runner write-privilege characterization.
 - CodeQL #2257: **SUCCESS**.
 - Vercel Preview reports the provider's deployment-rate limit; this is separate from GitHub Actions.
 
