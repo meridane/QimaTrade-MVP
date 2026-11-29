@@ -311,7 +311,6 @@ test("PUBLISH_PRODUCT_REQUEST runtime rejects ASCII and Unicode blank request ID
 
 test("PUBLISH_PRODUCT_REQUEST runtime rejects non-string request IDs before the publish RPC", async () => {
   const invalidRequestIds: ActionInputValue[] = [
-    null,
     42,
     true,
     { unexpected: "request-id" },
@@ -347,6 +346,41 @@ test("PUBLISH_PRODUCT_REQUEST runtime rejects non-string request IDs before the 
     ).toBe(false);
     expect(outcome.redirectTargetHits, label).toBe(0);
   }
+});
+
+test("PUBLISH_PRODUCT_REQUEST runtime falls back to the trusted context object ID when requestId is null", async () => {
+  const outcome = await executePublishProductRequestRuntime(
+    null,
+    "publish",
+    200,
+    undefined,
+    null,
+    null,
+    null,
+    200,
+    undefined,
+    { requestId: null },
+  );
+
+  expect(outcome.errorMessage).toBeNull();
+  expect(outcome.result).toMatchObject({
+    status: "succeeded",
+    objectId: outcome.demandId,
+    result: {
+      requestId: outcome.requestId,
+      demandId: outcome.demandId,
+      source: "dt_publish_product_request",
+    },
+  });
+  expect(outcome.requests.map(({ path, method }) => ({ path, method }))).toEqual([
+    { path: "/rest/v1/rpc/get_action_definition_v1", method: "POST" },
+    { path: "/rest/v1/rpc/dt_publish_product_request", method: "POST" },
+  ]);
+  expect(outcome.requests[1].body).toEqual({
+    p_request_id: outcome.requestId,
+    p_user_id: outcome.userId,
+  });
+  expect(outcome.redirectTargetHits).toBe(0);
 });
 
 test("PUBLISH_PRODUCT_REQUEST runtime does not follow action-definition RPC redirects", async () => {
