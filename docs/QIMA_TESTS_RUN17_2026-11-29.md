@@ -67,3 +67,19 @@ The 1.5-second fixture delay is validated on both PostgreSQL CI versions. It rem
 - All SQL and concurrency checks use disposable PostgreSQL CI databases and synthetic fixture identities.
 - No Supabase Production data, schema, migration, secret, grant, RLS policy, or persistent configuration was changed.
 - No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+
+---
+
+## QA TESTS follow-up — Unicode whitespace request IDs (2026-11-30 02:44 KST)
+
+- Code/test commit: [`046bf0a7`](https://github.com/meridane/QimaTrade-MVP/commit/046bf0a77b14041ee5314102928602b3bbe150b8), changing only `tests/e2e/action-runtime-publish-product-request.spec.ts`.
+- The existing blank-request-ID regression now runs two inputs: ASCII tab/newline whitespace and a Unicode-only value containing NO-BREAK SPACE, EM SPACE, and IDEOGRAPHIC SPACE (`\u00a0\u2003\u3000`).
+- For each input, the test requires `PRODUCT_REQUEST_ID_REQUIRED`, exactly one action-definition lookup, zero `dt_publish_product_request` calls, no redirect target hit, and no successful ActionResult.
+- Runtime/application code is unchanged. The case characterizes the existing JavaScript `String.trim()` boundary rather than changing the business contract.
+- At this checkpoint, GitHub has not yet published a QIMA CI workflow run for commit `046bf0a7`; the combined Vercel status is **PENDING**. The new Unicode case is therefore **not yet validated**. Existing CI #2343 remains the last completed TESTS validation (474 Playwright; PostgreSQL 16/17.6; CodeQL #2266 all successful).
+- Next: wait for the workflow associated with `046bf0a7`, then inspect the Verify result and both PostgreSQL jobs. Do not attribute the previous #2343 success to this new case.
+
+### Safety
+
+No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
