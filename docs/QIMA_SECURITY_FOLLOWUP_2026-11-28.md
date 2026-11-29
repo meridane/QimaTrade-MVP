@@ -356,3 +356,15 @@ Wait for the final-head Verify and CodeQL workflows to complete; inspect the exa
 - Added `toPublicOfferContextRuntimeError` with the generic message `Unable to load offer context. Please try again.`; the existing `toPublicOfferContextError` remains specific to returned attribute-query failures.
 - Added synthetic Error/PostgREST-shaped sentinel coverage for the runtime mapper and updated the source-contract assertion to require that mapper in the catch path.
 - The earlier run for `cc4c9373` is superseded; the fresh CI for this head is the only validation source for this refinement.
+
+
+## Offer-context runtime error boundary — final CI closeout — 2026-11-29
+
+- SECURITY PR #27 remains OPEN / DRAFT / not merged and targets `ci/qima-mission-validation-base-20261127`. The tested application HEAD is `c6a30f31b0420aa399112c9e6f894cb64143fef4`; this closeout is documentation-only.
+- QIMA CI [#2292](https://github.com/meridane/QimaTrade-MVP/actions/runs/46218485095) completed **SUCCESS**. Verify job `141208584389` completed **SUCCESS** with **466 Playwright tests passed (36.7 s)**. TypeScript, dependency audit, Next.js production build, Chromium and the isolated QIMA security-contract fixture completed successfully.
+- PostgreSQL 16 job `141208584461` and PostgreSQL 17.6 job `141208584555` both completed **SUCCESS**. Their logs include the existing membership-revocation assertions: concurrent membership DELETE waits until the transaction releases `FOR KEY SHARE`, and revocation then succeeds while a subsequent replay is denied without additional writes.
+- CodeQL [#2215](https://github.com/meridane/QimaTrade-MVP/actions/runs/46218485157) completed **SUCCESS**. The combined Vercel status for tested SECURITY HEAD `c6a30f31` is **SUCCESS**.
+- The prepared-transaction setup/cleanup harness jobs retain their intentionally injected FAILURE conclusions; the separate assertion jobs are SUCCESS. The skipped-result harness is SKIPPED by design and its assertion is SUCCESS. No unexpected failing job remains in CI #2292.
+- The Verify log contains two `ECONNRESET: Auth network connection reset` diagnostics while the full 466-test suite completed successfully. They did not produce a failed test in this run; treat them as transient test-environment noise unless they recur or correlate with a failing assertion.
+- The runtime-specific mapper returns the generic public message for unexpected exceptions while keeping the attribute-query error contract distinct. The regression uses synthetic Error/PostgREST sentinels; it does not establish a Production information disclosure or a live Supabase outage.
+- No Supabase Production data/schema, migration, secret, grant, RLS policy or persistent configuration was changed. No Production deployment, PR merge, force-push or branch-protection change was performed. No new tests were run for this documentation-only closeout.
