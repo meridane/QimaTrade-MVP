@@ -230,3 +230,15 @@ Wait for CI #2360. If the omitted-property fallback passes, close the pair of ab
 - [QIMA CI #2360](https://github.com/meridane/QimaTrade-MVP/actions/runs/46307226519) is **IN PROGRESS** for test commit `6d1718e31ff8b1ccd03cea7a84cb972db887cdcc`. CodeQL #2282 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46307226513)) is **SUCCESS**; Vercel for the code commit is **SUCCESS**.
 - Verify has passed dependency audit, TypeScript and production build; browser smoke tests are currently running. The dedicated omitted-property fallback test has not yet appeared in the completed Playwright log.
 - PostgreSQL 16 is at database-local role settings/default ACL characterization; PostgreSQL 17.6 is at replication-slot catalog characterization. No unexpected failed step is present. The new omitted-property case remains unvalidated until Verify and both PostgreSQL jobs complete.
+
+### QIMA CI #2360 Verify closeout — omitted requestId fallback (2026-11-30 05:31 KST)
+
+- Verify job `141485235615` completed **SUCCESS** with **477 Playwright tests passed (38.1s)**. The new omitted-property regression is explicitly **PASS** as test 132: `PUBLISH_PRODUCT_REQUEST runtime falls back to the trusted context object ID when requestId is omitted`.
+- The Verify log also reports `PASS: local QIMA security-contract fixture assertions completed.` Dependency audit, TypeScript, production build, Chromium and browser tests completed successfully.
+- CodeQL #2282 is **SUCCESS** and Vercel Preview for the code commit is **SUCCESS**.
+- PostgreSQL 16 job `141485235672` and PostgreSQL 17.6 job `141485235377` are still **IN PROGRESS**, both at `Characterize full CREATE_OFFER runner write privileges`. The overall CI #2360 is therefore not yet closed.
+- Expected prepared-transaction failure-injection jobs remain FAILURE by design, with separate assertion jobs SUCCESS; the skipped harness is expected and its assertion succeeded. No unexpected failure is present.
+
+### Next TESTS step
+
+Wait for both PostgreSQL jobs in #2360. The absent-property and explicit-null fallback cases now have browser-level PASS evidence; do not change runtime behavior.
