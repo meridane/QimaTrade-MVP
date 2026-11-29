@@ -329,7 +329,7 @@ export default function NewOfferPage() {
               </>}
             </fieldset>
 
-            <button type="submit" disabled={!market || !geography || isSubmitting} className="rounded-xl bg-orange-500 px-6 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{isSubmitting ? "Creating..." : "Create offer"}</button>
+            <button type="submit" disabled={isSubmitting} className="rounded-xl bg-orange-500 px-6 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">{isSubmitting ? "Creating..." : "Create offer"}</button>
           </form>
           )}
         </section>
