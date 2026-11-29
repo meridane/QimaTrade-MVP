@@ -138,3 +138,10 @@ All test inputs are synthetic. No Supabase Production data/schema, migration, se
 - PostgreSQL 16 job `141445866837` is running the initial CREATE_OFFER integration/concurrency tests. PostgreSQL 17.6 job `141445866801` is running its initial integration/concurrency tests. No unexpected failure was present at this read.
 - The new numeric/boolean/object/array requestId assertions have not yet completed Playwright. No pass is claimed until the Verify job publishes its result.
 - Vercel Preview is **SUCCESS** for this code commit.
+
+
+### QIMA CI #2350 progress update — non-string request IDs (2026-11-30 03:18 KST)
+
+- [QIMA CI #2350](https://github.com/meridane/QimaTrade-MVP/actions/runs/46294685392) remains **IN PROGRESS** on test commit [`c8e46539`](https://github.com/meridane/QimaTrade-MVP/commit/c8e46539cf21f0ed19d77d6aca915992f2325b81); CodeQL #2273 is **SUCCESS** and Vercel Preview is **SUCCESS**.
+- Verify job `141445866758` has passed audit, TypeScript, build and browser smoke tests and is running the isolated QIMA security-contract fixture. PostgreSQL 16 job `141445866837` and PostgreSQL 17.6 job `141445866801` are at the full runner write-privilege characterization step. No unexpected failure is present at this read.
+- The new non-string requestId test has not yet been confirmed in the final Verify summary. The overall QIMA CI remains **IN PROGRESS**.
