@@ -22,9 +22,9 @@ No API, database, or business contract changed.
 ## Validation
 
 - Baseline: [CI #2305](https://github.com/meridane/QimaTrade-MVP/actions/runs/46234602273) passed 452 Playwright tests, PostgreSQL 16/17.6, TypeScript, npm audit, build, and CodeQL.
-- New run: [CI #2324](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252833451) was in progress at checkpoint time; browser smoke tests and PostgreSQL 16/17.6 jobs were still running.
+- New run: [CI #2324](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252833451) browser job: SUCCESS, **453 Playwright passed in 37.0 seconds**. The new invalid-locale fallback test passed in 207 ms. PostgreSQL 16 and 17.6 remained at final runner write-privilege characterization at the latest poll.
 - CodeQL #2247: SUCCESS.
-- Vercel Preview: FAILURE due provider `build-rate-limit`.
+- Vercel Preview on the current PR head: FAILURE due provider `build-rate-limit`.
 
 ## Interpretation
 
