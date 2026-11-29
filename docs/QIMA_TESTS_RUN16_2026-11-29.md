@@ -72,3 +72,9 @@ The current tests deliberately characterize the ambiguous legacy INSERT without 
 - New [QIMA CI #2340](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261838569) and [CodeQL #2263](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261838625) are IN PROGRESS at this checkpoint.
 - This is defensive input normalization. The HTTP route already rejected the whitespace-only value; no Production exploit or behavior change to the product's idempotency policy is claimed.
 - QA340 remains blocked on the product decision for an ambiguous POST outcome. No Supabase Production data/schema, migrations, secrets, grants, RLS policies, Production deployment, merge, force-push, or protection settings were changed.
+
+## CI progress update — QIMA CI #2340
+
+- CodeQL #2263 is now **SUCCESS**.
+- QIMA CI #2340 remains **IN PROGRESS**. The Verify job was still running its browser suite; PostgreSQL 16 and PostgreSQL 17.6 jobs were still running their integration/compatibility sequences. No failed test step was observed at this checkpoint.
+- The new blank-request-ID regression is therefore not yet declared passing. The previous #2335 result remains the completed reference for the prior code snapshot.
