@@ -280,7 +280,7 @@ test("CREATE_OFFER idempotency benchmark is isolated and runs once per PostgreSQ
     "jit",
     "track_io_timing",
   ]) {
-    expect(benchmark).toContain(`current_setting("${setting}")`);
+    expect(benchmark).toContain(`current_setting('${setting}')`);
   }
   expect(benchmark).toContain("ARRAY[1000, 10000, 100000]");
   expect(benchmark).toContain("percentile_cont(0.50)");
