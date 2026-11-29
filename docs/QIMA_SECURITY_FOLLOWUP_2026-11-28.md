@@ -306,3 +306,12 @@ Wait for the final-head Verify and CodeQL workflows to complete; inspect the exa
 - Therefore the synthetic concurrency scenario passed on both PostgreSQL versions: the runner completed without error while holding the authorized transaction, testing the concurrent membership DELETE timeout, post-commit revocation, and post-revocation denial/no-extra-write assertions.
 - The overall QIMA CI #2284 is **still IN PROGRESS**: Verify job `141172625633` is running browser smoke tests; the PostgreSQL jobs are continuing their later catalog/runner-privilege characterization steps. This is not an overall CI success claim.
 - CodeQL [#2207](https://github.com/meridane/QimaTrade-MVP/actions/runs/46207066118) is **SUCCESS** and Vercel for the code snapshot is **SUCCESS**. No Production environment was accessed or changed.
+
+
+## QIMA CI #2284 partial validation — 2026-11-29
+
+- Verify job `141172625633` completed **SUCCESS**. Playwright reported **464 passed in 36.4s**; dependency audit, TypeScript, production build, Chromium installation, and the isolated QIMA security-contract fixture all completed successfully.
+- PostgreSQL 16 job `141172625574`: the `Run isolated CREATE_OFFER integration and concurrency tests` step completed **SUCCESS**.
+- PostgreSQL 17.6 job `141172625555`: the `Run CREATE_OFFER integration and concurrency tests on PostgreSQL 17` step completed **SUCCESS**.
+- Both successful integration-runner steps include the branch migration and `test-create-offer-membership-revocation-lock.sh`, so the synthetic revocation-lock scenario executed on PostgreSQL 16 and 17.6. Later runner/catalog-privilege characterization steps in both jobs remain **IN PROGRESS**.
+- CodeQL #2207 and Vercel remain **SUCCESS**. Overall QIMA CI #2284 is not yet complete; no all-checks-green claim is made.
