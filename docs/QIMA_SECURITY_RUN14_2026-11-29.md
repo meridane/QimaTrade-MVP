@@ -87,3 +87,16 @@
 - QA430 and QA94 run only in the disposable PostgreSQL fixture and end with rollback. Their success does not establish a Production exploit or prove the live schema has the same shape.
 - QIMA Supabase project `yyulzlnrfcbaxovzjbnh` was re-read and remains **INACTIVE** (PostgreSQL 17.11.0.003, `ap-southeast-1`). No branch was created and no database call, reactivation or live schema inspection was attempted.
 - The new migration remains branch-only. No Production data/schema, migration application, secret, grant, RLS policy or persistent setting was changed. No Production deployment, PR merge, force-push or branch-protection change was performed.
+
+ 
+## QA430 final PostgreSQL and CI closeout — 2026-11-29 17:00 KST
+
+- QIMA CI [#2317](https://github.com/meridane/QimaTrade-MVP/actions/runs/46239754484) on HEAD `083243156a011289aa3c20cec294cc1c288b8b8e` completed **SUCCESS**.
+- Verify completed **467 Playwright tests passed (37.4s)**; dependency audit, TypeScript, Next.js production build, Chromium and the isolated QIMA security fixture all succeeded.
+- PostgreSQL 16 integration job `141274701591` and PostgreSQL 17.6 compatibility job `141274701663` both completed **SUCCESS**. Their logs explicitly report: `QA430 PASS: blank offer name rejected before idempotency, execution, offer, or event writes`.
+- Both PostgreSQL jobs completed the full runner write-privilege characterization, wrapper-owner/membership regressions, seven-function EXECUTE ACL regression and legacy RLS checks.
+- CodeQL [#2240](https://github.com/meridane/QimaTrade-MVP/actions/runs/46239754503) completed **SUCCESS**.
+- Vercel status for this HEAD is **FAILURE** with the external `build-rate-limit` quota response. This does not change the successful GitHub Actions, PostgreSQL or CodeQL conclusions.
+- The failed historical runs #2311 and #2312 remain recorded as corrected attempts: #2311 exposed the malformed regex literal, and #2312 exposed the orphaned SQL fragment. The corrected migration and exact whitespace/tab/newline assertion are included in #2317.
+- QA430 remains a disposable PostgreSQL regression. It does not prove a Production exploit or establish the live Supabase schema. The QIMA project remains inactive; no live database connection or migration application was performed.
+- No Production data/schema, secret, grant, RLS policy, persistent setting, deployment, PR merge, force-push or branch-protection change was made.
