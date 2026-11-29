@@ -214,3 +214,13 @@ Wait for the new CI triggered by `f9688d5a`. Require the dedicated null-fallback
 ### Next TESTS step
 
 Keep the runtime contract unchanged. Review the missing-property (`requestId` omitted) case against the explicit-null fallback test before adding anything; avoid duplicate fallback coverage. Keep QA340 blocked on the product decision about idempotency-key reuse after a lost POST response.
+
+### QA TESTS follow-up — omitted requestId fallback (2026-11-30 05:31 KST)
+
+- Test-only commit [`6d1718e3`](https://github.com/meridane/QimaTrade-MVP/commit/6d1718e31ff8b1ccd03cea7a84cb972db887cdcc) adds a distinct regression for an omitted `requestId` property, alongside the already validated explicit-JSON-null case. The helper now supports omitting the property entirely; the test asserts that the trusted context `objectId` supplies the publish RPC request ID and that the action succeeds without redirect.
+- No application/runtime code changed. This distinguishes an absent property from an explicit `null` at the input-construction boundary without changing the existing nullish-fallback contract.
+- [QIMA CI #2360](https://github.com/meridane/QimaTrade-MVP/actions/runs/46307226519) was **QUEUED** at the last read; CodeQL #2282 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46307226513)) was **IN PROGRESS**; Vercel Preview was **PENDING**. No pass is claimed for the new omitted-property test until Verify and both PostgreSQL jobs complete.
+
+### Next TESTS step
+
+Wait for CI #2360. If the omitted-property fallback passes, close the pair of absent/null fallback cases. Do not change the runtime contract unless an independent product/runtime decision requires it.
