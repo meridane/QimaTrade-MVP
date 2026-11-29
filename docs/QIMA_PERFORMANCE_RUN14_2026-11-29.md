@@ -17,7 +17,7 @@
 - `a9c3fea5` — corrected setting-literal assertions in the regression guard.
 
 ## Validation state
-- QIMA CI #2307: PENDING at the latest read; no jobs published yet.
+- QIMA CI #2307: IN PROGRESS; Verify and both PostgreSQL jobs have started. The environment-fingerprint benchmark has not yet produced a completed-run result.
 - CodeQL #2230: SUCCESS.
 - Vercel: FAILURE with external `build-rate-limit`; not a benchmark or CI failure.
 - Existing QA486 CI #2294 remains SUCCESS (439 Playwright; PostgreSQL 16/17.6; CodeQL).
