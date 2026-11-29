@@ -32,7 +32,7 @@ async function executePublishProductRequestRuntime(
     version: 1,
     status: "published",
   }],
-  publishInputOverrides: { userId?: string; tenantId?: string; requestId?: ActionInputValue } = {},
+  publishInputOverrides: { userId?: string; tenantId?: string; requestId?: ActionInputValue; omitRequestId?: boolean } = {},
 ) {
   const requestId = "60000000-0000-4000-8000-000000000001";
   const userId = "40000000-0000-4000-8000-000000000001";
@@ -258,7 +258,9 @@ async function executePublishProductRequestRuntime(
     let result: ActionResult | null = null;
     let errorMessage: string | null = null;
     try {
-      result = await executeUniversalAction(context, { requestId, ...publishInputOverrides }, accessToken);
+      const { omitRequestId, ...inputOverrides } = publishInputOverrides;
+      const actionInput = omitRequestId ? inputOverrides : { requestId, ...inputOverrides };
+      result = await executeUniversalAction(context, actionInput, accessToken);
     } catch (error) {
       errorMessage = error instanceof Error ? error.message : String(error);
     }
@@ -360,6 +362,41 @@ test("PUBLISH_PRODUCT_REQUEST runtime falls back to the trusted context object I
     200,
     undefined,
     { requestId: null },
+  );
+
+  expect(outcome.errorMessage).toBeNull();
+  expect(outcome.result).toMatchObject({
+    status: "succeeded",
+    objectId: outcome.demandId,
+    result: {
+      requestId: outcome.requestId,
+      demandId: outcome.demandId,
+      source: "dt_publish_product_request",
+    },
+  });
+  expect(outcome.requests.map(({ path, method }) => ({ path, method }))).toEqual([
+    { path: "/rest/v1/rpc/get_action_definition_v1", method: "POST" },
+    { path: "/rest/v1/rpc/dt_publish_product_request", method: "POST" },
+  ]);
+  expect(outcome.requests[1].body).toEqual({
+    p_request_id: outcome.requestId,
+    p_user_id: outcome.userId,
+  });
+  expect(outcome.redirectTargetHits).toBe(0);
+});
+
+test("PUBLISH_PRODUCT_REQUEST runtime falls back to the trusted context object ID when requestId is omitted", async () => {
+  const outcome = await executePublishProductRequestRuntime(
+    null,
+    "publish",
+    200,
+    undefined,
+    null,
+    null,
+    null,
+    200,
+    undefined,
+    { omitRequestId: true },
   );
 
   expect(outcome.errorMessage).toBeNull();
