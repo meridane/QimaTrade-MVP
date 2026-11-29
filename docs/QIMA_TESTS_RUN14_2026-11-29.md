@@ -4,7 +4,8 @@
 - Main PR #26 HEAD: `61002cb21aaa738a7f018794ab84bff41a2c6eb2`.
 - TESTS branch: `work/qima-tests-publish-runtime-20261127-0441`.
 - Mission PR #28: OPEN / DRAFT / mergeable.
-- Current branch HEAD: `396322a39052aea787400d5c374dea17954ada95`.
+- Current code/test HEAD before this journal: `396322a39052aea787400d5c374dea17954ada95`.
+- Journal commit: `811b414c412d28314aa160563540ddaa195372e7`.
 
 ## Duplicate-coverage review
 - An attempted additional HTTP 204 empty-publish-response regression was found to duplicate the existing test at `tests/e2e/action-runtime-publish-product-request.spec.ts` (existing test checks `PUBLISH_RESULT_INVALID`, exact definition/publish request sequence, request body and no redirect).
