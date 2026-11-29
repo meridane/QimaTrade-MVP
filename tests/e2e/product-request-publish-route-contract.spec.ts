@@ -468,3 +468,57 @@ for (const target of ["definition", "publish"] as const) {
     }
   });
 }
+
+
+test("product-request publish route masks structured upstream RPC diagnostics", async ({ page, request }) => {
+  const requestId = "60000000-0000-4000-8000-000000000001";
+  const userId = "00000000-0000-4000-8000-00000000251";
+  const tenantId = "10000000-0000-4000-8000-000000000001";
+
+  await authenticateSecurityTestPage(page, request);
+  await page.goto("/");
+
+  try {
+    const membershipConfigured = await request.post("http://127.0.0.1:54321/__test/membership-fixture", {
+      data: { rows: [{ tenant_id: tenantId }] },
+    });
+    expect(membershipConfigured.status()).toBe(200);
+
+    const failureConfigured = await request.post("http://127.0.0.1:54321/__test/publish-route-fixture", {
+      data: { transportFailureTarget: null, rpcErrorTarget: "publish" },
+    });
+    expect(failureConfigured.status()).toBe(200);
+
+    const response = await page.evaluate(async (id) => {
+      const result = await fetch("/api/product-requests/publish", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ requestId: id }),
+      });
+      return { status: result.status, body: await result.json() };
+    }, requestId);
+
+    expect(response).toEqual({
+      status: 500,
+      body: { error: "Unable to publish product request." },
+    });
+    expect(JSON.stringify(response)).not.toContain("SUPABASE_SERVICE_ROLE_KEY");
+    expect(JSON.stringify(response)).not.toContain("private SQL diagnostic");
+    expect(JSON.stringify(response)).not.toContain("private internal hint");
+
+    const observed = await request.get("http://127.0.0.1:54321/__test/publish-route-requests");
+    expect(observed.status()).toBe(200);
+    await expect(observed.json()).resolves.toEqual({
+      memberships: [{ select: "tenant_id", userId: `eq.${userId}` }],
+      definitions: [{ p_action_key: "PUBLISH_PRODUCT_REQUEST", p_version: 1 }],
+      publications: [{ p_request_id: requestId, p_user_id: userId }],
+    });
+  } finally {
+    await request.post("http://127.0.0.1:54321/__test/publish-route-fixture", {
+      data: { transportFailureTarget: null, rpcErrorTarget: null },
+    });
+    await request.post("http://127.0.0.1:54321/__test/membership-fixture", {
+      data: { rows: null },
+    });
+  }
+});
