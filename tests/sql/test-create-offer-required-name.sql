@@ -15,7 +15,7 @@ BEGIN
       p_tenant_id => v_tenant_id,
       p_idempotency_key => v_key,
       p_input => '{"case":"qa430-blank-offer-name"}'::jsonb,
-      p_name => '   ',
+      p_name => E' \t\n',
       p_demand_id => '50000000-0000-4000-8000-000000000001',
       p_product_master_id => '40000000-0000-4000-8000-000000000001',
       p_provider_actor_id => '30000000-0000-4000-8000-000000000001',
