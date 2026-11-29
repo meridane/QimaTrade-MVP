@@ -224,3 +224,9 @@ Keep the runtime contract unchanged. Review the missing-property (`requestId` om
 ### Next TESTS step
 
 Wait for CI #2360. If the omitted-property fallback passes, close the pair of absent/null fallback cases. Do not change the runtime contract unless an independent product/runtime decision requires it.
+
+### QIMA CI #2360 progress — omitted requestId fallback (2026-11-30 05:31 KST)
+
+- [QIMA CI #2360](https://github.com/meridane/QimaTrade-MVP/actions/runs/46307226519) is **IN PROGRESS** for test commit `6d1718e31ff8b1ccd03cea7a84cb972db887cdcc`. CodeQL #2282 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46307226513)) is **SUCCESS**; Vercel for the code commit is **SUCCESS**.
+- Verify has passed dependency audit, TypeScript and production build; browser smoke tests are currently running. The dedicated omitted-property fallback test has not yet appeared in the completed Playwright log.
+- PostgreSQL 16 is at database-local role settings/default ACL characterization; PostgreSQL 17.6 is at replication-slot catalog characterization. No unexpected failed step is present. The new omitted-property case remains unvalidated until Verify and both PostgreSQL jobs complete.
