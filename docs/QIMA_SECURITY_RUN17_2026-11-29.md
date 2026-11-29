@@ -9,7 +9,7 @@ Date: 2026-11-30 (Asia/Seoul)
 - SECURITY branch: `work/qima-security-error-boundary-20261127-0441`
 - Mission PR: [#27 SECURITY](https://github.com/meridane/QimaTrade-MVP/pull/27)
 - PR #26 HEAD: `61002cb21aaa738a7f018794ab84bff41a2c6eb2`, OPEN / DRAFT / not merged.
-- Current SECURITY branch HEAD at this checkpoint: `1edf6635d1fadb9fd8fd88a153bed8c0d823a296`.
+- Latest SECURITY code/test commit under CI validation: `7b05d5f171eee4de1bcaeb6bcc09d029ea0cbeaf`; later commits are documentation-only.
 - The canonical `docs/QIMA_V1_FUNCTION_REGISTER.md` was not rewritten; this focused audit and its CI results are recorded in this companion journal.
 
 ## Route-level authorization review
