@@ -22,7 +22,7 @@ No API, database, or business contract changed.
 ## Validation
 
 - Baseline: [CI #2305](https://github.com/meridane/QimaTrade-MVP/actions/runs/46234602273) passed 452 Playwright tests, PostgreSQL 16/17.6, TypeScript, npm audit, build, and CodeQL.
-- New run: [CI #2324](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252833451) browser job: SUCCESS, **453 Playwright passed in 37.0 seconds**. The new invalid-locale fallback test passed in 207 ms. CI #2324 is now **SUCCESS**. PostgreSQL 16 and 17.6 both completed the full CREATE_OFFER integration, replay/default/validation, write-privilege, RLS, wrapper-owner, and seven-function EXECUTE ACL checks. The browser job passed **453 Playwright tests in 37.0 seconds**; the invalid-locale fallback test passed in 207 ms. CodeQL #2247: SUCCESS. No unexpected job failures remain.
+- New run: [CI #2324](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252833451) is **SUCCESS**. Browser: **453 Playwright passed in 37.0 seconds**, including the invalid-locale fallback test (207 ms). PostgreSQL 16 and 17.6 completed the full CREATE_OFFER integration, replay/default/validation, write-privilege, RLS, wrapper-owner, and seven-function EXECUTE ACL checks. CodeQL #2247: SUCCESS. No unexpected job failures remain.
 - CodeQL #2247: SUCCESS.
 - Vercel Preview on the current PR head: FAILURE due provider `build-rate-limit`.
 
@@ -32,4 +32,4 @@ The invalid-locale scenario is a defensive browser robustness test. It does not 
 
 ## Next step
 
-Wait for CI #2324 and confirm the fallback test passes in Chromium, then retain the existing accessibility checklist and pursue real NVDA/VoiceOver validation separately.
+The invalid-locale regression is closed. The remaining QUALITY item is real NVDA/VoiceOver certification of the offer form; do not add duplicate Playwright coverage unless a distinct assistive-technology defect is observed.
