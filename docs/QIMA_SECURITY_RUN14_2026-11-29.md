@@ -5,6 +5,7 @@
 - SECURITY branch: `work/qima-security-error-boundary-20261127-0441`.
 - Mission PR: #27, OPEN / DRAFT / mergeable.
 - Current code HEAD: `c7093cfb8984a607a479466826e7e9768db4df3b`.
+- Follow-up code HEAD after QA94 and whitespace-regex corrections: `77c51bb518119feef5abfc9e5c0c9b9942e0b6ca`.
 
 ## QA430 — required offer name at the authenticated RPC boundary
 - Source review confirmed `execute_create_offer_v1` is executable by `authenticated` through the supported RPC wrapper, while the SQL function previously checked quantity, price and currency but did not reject a NULL/blank `p_name`.
