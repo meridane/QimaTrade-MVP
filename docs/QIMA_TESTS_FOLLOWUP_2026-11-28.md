@@ -161,3 +161,14 @@ Inspect the new test in the Verify log, then wait for PostgreSQL 16/17.6 and Cod
 - Confirmed conclusion: the repository's 20-file migration chain does not establish the initial table definition even though the CREATE_OFFER migration consumes it. This is a **migration-provenance gap**, not proof that the live Supabase table is missing or has an incompatible schema; the table may be managed by an external baseline or prior deployment process.
 - The paused Supabase project still prevents an approved non-Production catalog comparison. No SQL connection, live catalog read, data/schema change, migration application, grant/policy change, or Production operation was attempted.
 - Documentation-only TESTS follow-up. No new application or SQL test result is claimed by this note.
+
+
+## Publish upstream 5xx matrix — final CI closeout — 2026-11-29
+
+- TESTS PR #28 remains OPEN / DRAFT / not merged and targets `ci/qima-mission-validation-base-20261127`. Current documentation HEAD before this closeout was `9f24c0985f4e0568a5bfaa1a918519f9d46ebf0c`; the tested code/test snapshot is associated with `8dcd02f52d66b3e979375d2fd8572088ad4970b5`.
+- QIMA CI [#2125](https://github.com/meridane/QimaTrade-MVP/actions/runs/45968550954) completed **SUCCESS**. Verify job `140405930823` completed **SUCCESS** with **440 Playwright tests passed (38.4 s)**. The expanded PUBLISH_PRODUCT_REQUEST upstream HTTP 500/502/503/504 no-retry/no-redirect cases are included in this passing suite.
+- PostgreSQL 16 job `140405931007` and PostgreSQL 17.6 job `140405930511` both completed **SUCCESS**, including the CREATE_OFFER integration/concurrency, replay, runner-safety, and legacy RLS/ACL checks. CodeQL [#2050](https://github.com/meridane/QimaTrade-MVP/actions/runs/45968550995) completed **SUCCESS**.
+- Vercel's combined status for tested code HEAD `8dcd02f5` is **FAILURE** with the external `build-rate-limit` target. This is a Preview provider quota failure, not a GitHub Actions or application-test failure. The current documentation HEAD `9f24c098` has a separate Vercel SUCCESS status; it is a `[skip ci]` documentation-only commit and is not presented as a new application test run.
+- The migration-provenance inventory remains unchanged: the 20-file PR #26 migration tree does not create `public.idempotency_keys`; one migration consumes it and the disposable fixture defines it. This is a repository provenance gap, not proof that the live table is absent or incompatible. No duplicate fixture-only schema test was added.
+- QA340 remains blocked on the product decision for retry/idempotency semantics after a lost response. No behavior change is inferred or made.
+- No Supabase Production data/schema, migration, secret, grant, RLS policy, persistent configuration, Production deployment, merge, force-push or branch-protection change was made. This closeout is documentation-only; the test evidence belongs to CI #2125.
