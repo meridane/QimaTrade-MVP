@@ -261,3 +261,17 @@ Inspect the new CI run for the membership-contract fixture and confirm the NULL 
 ### Next SECURITY step
 
 Review the exact RPC authorization and RLS source against the fixture after future contract changes; do not expand the fixture with redundant cases unless a distinct branch or state transition is identified. Production verification remains blocked by the inactive Supabase project.
+
+
+### QIMA CI #2355 closeout — security fixture and membership RLS (2026-11-30 05:31 KST)
+
+- Current SECURITY branch HEAD at this checkpoint: `cdf18975340ebf129ba055057478c70cb3c0eec2`; PR #27 remains OPEN / DRAFT / not merged.
+- [QIMA CI #2355](https://github.com/meridane/QimaTrade-MVP/actions/runs/46301432133) completed **SUCCESS**. Verify job `141467002647` completed with **470 Playwright tests passed (38.0s)**; dependency audit, TypeScript, production build, Chromium and the isolated QIMA security-contract fixture all passed. The Verify log explicitly reports `PASS: local QIMA security-contract fixture assertions completed.`
+- PostgreSQL 16 job `141467002646` and PostgreSQL 17.6 job `141467002823` both completed **SUCCESS**. The PostgreSQL 16 log explicitly reports `DT_MEMBERSHIPS synthetic RLS regression passed`; it also completed the legacy-message migration cleanup and participant self-enrollment RLS regressions. PostgreSQL 17.6 is counted for its CREATE_OFFER compatibility suite, not as a second execution of the PG16-specific membership runner.
+- CodeQL #2277 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46301432175)) completed **SUCCESS**. Vercel Preview for this HEAD is **SUCCESS**.
+- The two prepared-transaction failure-injection jobs report their expected injected FAILURE outcomes; the separate assertion jobs are SUCCESS. The skipped harness is SKIPPED as designed, with its assertion SUCCESS. No unexpected failing job remains.
+- This closes the already-added synthetic RLS and RPC fixture coverage for this HEAD. It does not establish the live Supabase Production policy state or a Production vulnerability. No application RPC, migration, Production data/schema, secret, grant, or persistent policy was changed.
+
+### Next SECURITY step
+
+Avoid adding duplicate NULL/membership assertions. Continue with a source-to-test review of the publish RPC's authorization order and its membership-revocation lock, only adding a regression if a distinct uncovered interleaving is demonstrated. Live verification remains blocked by the inactive Supabase project.
