@@ -153,3 +153,25 @@ All test inputs are synthetic. No Supabase Production data/schema, migration, se
 - Dependency security audit, TypeScript, production build, Chromium/browser tests, and the isolated QIMA security-contract fixture all completed **SUCCESS**.
 - CodeQL #2273: **SUCCESS**. Vercel Preview: **SUCCESS**.
 - PostgreSQL 16 job `141445866837` and PostgreSQL 17.6 job `141445866801` are still **IN PROGRESS**, both at full CREATE_OFFER runner write-privilege characterization. Overall QIMA CI #2350 remains **IN PROGRESS**; no final PostgreSQL result is claimed.
+
+
+### QIMA CI #2350 final closeout — non-string request IDs (2026-11-30 03:37 KST)
+
+- [QIMA CI #2350](https://github.com/meridane/QimaTrade-MVP/actions/runs/46294685392) completed **SUCCESS** on code/test commit [`c8e46539`](https://github.com/meridane/QimaTrade-MVP/commit/c8e46539cf21f0ed19d77d6aca915992f2325b81).
+- Verify job `141445866758`: **SUCCESS**, **475 Playwright passed (37.6s)**; test 125 explicitly passed for numeric, boolean, object and array request IDs. Audit, TypeScript, production build, Chromium and isolated security-contract fixture passed.
+- PostgreSQL 16 job `141445866837`: **SUCCESS**; PostgreSQL 17.6 job `141445866801`: **SUCCESS**. CodeQL #2273: **SUCCESS**. Vercel Preview for the code/test commit: **SUCCESS**.
+- The earlier progress entries in this journal are historical snapshots; this section is the final result for #2350.
+
+### QA TESTS follow-up — explicit JSON null requestId (2026-11-30 04:30 KST)
+
+- New test-only commit [`3761a465`](https://github.com/meridane/QimaTrade-MVP/commit/3761a465e8e4651b14cac18c147e05494437660a) adds `null` to the existing `ActionInputValue[]` invalid requestId matrix in `tests/e2e/action-runtime-publish-product-request.spec.ts`.
+- This is a distinct JSON-representable boundary case (the shared `ActionInputValue` union explicitly includes `null`). The test expects `PRODUCT_REQUEST_ID_REQUIRED`, exactly one action-definition lookup, zero publish RPC calls, and no redirect. No runtime/application code changed.
+- [QIMA CI #2353](https://github.com/meridane/QimaTrade-MVP/actions/runs/46301392777) and [CodeQL #2276](https://github.com/meridane/QimaTrade-MVP/actions/runs/46301392776) were queued for commit `3761a465`; no result is claimed yet. Vercel Preview was pending at the first status read.
+
+### Next TESTS step
+
+Wait for Verify and both PostgreSQL jobs in #2353. If the new null case passes, close it with the exact test result; do not alter the runtime contract based only on a synthetic case.
+
+### Safety
+
+All new inputs are synthetic. No Supabase Production data/schema, migration, secret, grant, RLS policy or persistent configuration was changed. No Production deployment, PR merge, force-push or branch-protection change was performed.
