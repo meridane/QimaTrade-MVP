@@ -9,6 +9,7 @@ const publishRequests = [];
 let membershipRows = null;
 let authUserStatus = 200;
 let publishRouteTransportFailureTarget = null;
+let publishRouteRpcErrorTarget = null;
 
 const session = {
   access_token: "qa251-access-token",
@@ -126,6 +127,7 @@ const server = createServer(async (request, response) => {
       membershipRows = body.rows;
       authUserStatus = 200;
       publishRouteTransportFailureTarget = null;
+      publishRouteRpcErrorTarget = null;
       membershipRequests.length = 0;
       actionDefinitionRequests.length = 0;
       publishRequests.length = 0;
@@ -143,12 +145,14 @@ const server = createServer(async (request, response) => {
         !body ||
         typeof body !== "object" ||
         Array.isArray(body) ||
-        ![null, "definition", "publish"].includes(body.transportFailureTarget)
+        ![null, "definition", "publish"].includes(body.transportFailureTarget) ||
+        ![undefined, null, "publish"].includes(body.rpcErrorTarget)
       ) {
         sendJson(response, 400, { error: "INVALID_PUBLISH_ROUTE_FIXTURE" });
         return;
       }
       publishRouteTransportFailureTarget = body.transportFailureTarget;
+      publishRouteRpcErrorTarget = body.rpcErrorTarget ?? null;
       actionDefinitionRequests.length = 0;
       publishRequests.length = 0;
       sendJson(response, 200, { configured: true });
@@ -270,6 +274,15 @@ const server = createServer(async (request, response) => {
       publishRequests.push(payload);
       if (publishRouteTransportFailureTarget === "publish") {
         response.destroy();
+        return;
+      }
+      if (publishRouteRpcErrorTarget === "publish") {
+        sendJson(response, 500, {
+          code: "PGRST_QIMA_PRIVATE",
+          message: "synthetic upstream diagnostic: SUPABASE_SERVICE_ROLE_KEY=do-not-expose",
+          details: "private SQL diagnostic must not reach the client",
+          hint: "private internal hint",
+        });
         return;
       }
       if (payload?.p_user_id !== session.user.id || typeof payload?.p_request_id !== "string") {
