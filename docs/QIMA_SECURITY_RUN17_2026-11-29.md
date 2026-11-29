@@ -168,3 +168,12 @@ A third synthetic auth user is inserted into the disposable fixture but is not a
 ### Safety
 
 The assertion is synthetic and runs only in the disposable migration test database. It does not prove the live Production policy or establish an exploitable vulnerability. No Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed; no Production deployment, merge, force-push, or branch-protection change was performed.
+
+
+### CI progress — QIMA CI #2349 (2026-11-30 02:44 KST)
+
+- [QIMA CI #2349](https://github.com/meridane/QimaTrade-MVP/actions/runs/46291578288) is **IN PROGRESS** on test commit `22aaf1aa298f1dee00238f4cc407651fb99703d4`.
+- Verify job has completed the dependency audit and the source-contract checks through the CREATE_OFFER runner privilege guard; TypeScript is running. No failed Verify step was present at this read.
+- PostgreSQL 16 integration is at its initial CREATE_OFFER integration/concurrency step. PostgreSQL 17.6 is installing its client. No failed step was present in either job at this read.
+- CodeQL #2272: **IN PROGRESS**. Vercel Preview: **PENDING**.
+- The new `dt_has_tenant_access(NULL::uuid)` assertion is not yet validated; the migration-backed RLS runner has not yet been reached in PostgreSQL 16.
