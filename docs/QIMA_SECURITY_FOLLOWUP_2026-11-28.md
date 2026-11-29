@@ -342,3 +342,9 @@ Wait for the final-head Verify and CodeQL workflows to complete; inspect the exa
 - Added a source-contract regression to `tests/e2e/offer-context-error-boundary.spec.ts` requiring the catch path to use the same public mapper. Existing mapper tests continue to cover Error instances and PostgREST-shaped objects with private message/details/hint/code sentinels.
 - This is defensive error-boundary hardening. The new source-contract test does not simulate a live Supabase outage and does not establish a Production information disclosure. No SQL, schema, RLS, grants, secrets, data, or business contract changed.
 - Validation for the new commit is pending GitHub Actions; record the exact Verify, PostgreSQL, and CodeQL outcomes only after the new run completes.
+
+
+## Follow-up — simplify the catch-path source assertion — 2026-11-29
+
+- The first source-contract assertion used an over-escaped regular expression for the TypeScript catch clause. The assertion is now expressed as exact source-string checks for the catch block and the public error mapper return.
+- The application change is unchanged. CI run [#46218134777](https://github.com/meridane/QimaTrade-MVP/actions/runs/46218134777) was triggered for the first commit and is superseded; only the fresh run for the corrected branch head will be used to validate the test.

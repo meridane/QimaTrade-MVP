@@ -60,8 +60,9 @@ test("getOfferContext converts thrown runtime failures into a stable public erro
 
   const getOfferContextSource = source.slice(start, end);
   expect(getOfferContextSource).toContain("try {");
-  expect(getOfferContextSource).toMatch(
-    /catch\\s*\\(error\\)\\s*\\{\\s*return\\s*\\{\\s*ok:\\s*false,\\s*error:\\s*toPublicOfferContextError\\(error\\)\\s*\\};\\s*\\}/s,
+  expect(getOfferContextSource).toContain("} catch (error) {");
+  expect(getOfferContextSource).toContain(
+    "return { ok: false, error: toPublicOfferContextError(error) };",
   );
 });
 
