@@ -124,3 +124,14 @@
 - The superseded CI #2282 remains a historical **FAILURE** (449 passed / 1 failed) because its browser test attempted to click a submit button disabled by the old `!market || !geography` condition. Commit `08faf609` removes that blocking condition while retaining `disabled={isSubmitting}`; CI #2285 validates the corrected behavior. No failure is hidden or reclassified.
 - The current documentation HEAD `98f34e94` is a `[skip ci]` documentation-only commit. Its combined Vercel status is **FAILURE** due to the provider's `build-rate-limit` quota. The application code/test result above is attributed only to CI #2285 on `08faf609`, not to a new run on the documentation commit.
 - The regression changes no API payload or business contract. It makes the existing custom validation reachable and accessible. No Supabase Production data/schema, migration, secret, grant, RLS policy, persistent configuration, Production deployment, merge, force-push or branch-protection change was made.
+
+
+## International Market selector — interim CI checkpoint — 2026-11-29
+
+- QUALITY PR #30 remains OPEN / DRAFT / not merged. The tested commit is `16ae4e2f5c50bd01cfe49ee0068c9dc71978834b`; this journal update is documentation-only.
+- Added a focused regression to `tests/e2e/offer-country-select-accessibility.spec.ts`: `International Market` is selectable for the target-market field, is serialized into its native hidden form input, and is not offered by supplier geography.
+- QIMA CI run [46224499603](https://github.com/meridane/QimaTrade-MVP/actions/runs/46224499603) Verify job `141226383344` completed **SUCCESS** with **451 Playwright tests passed (34.6 s)**. The new International Market test passed in **341 ms**. TypeScript, dependency audit and Next.js production build also passed.
+- CodeQL [46224499485](https://github.com/meridane/QimaTrade-MVP/actions/runs/46224499485) completed **SUCCESS**.
+- PostgreSQL 16 job `141226383104` and PostgreSQL 17.6 job `141226383299` remain **IN PROGRESS** at the full CREATE_OFFER runner write-privilege characterization. The overall CI run is not yet declared complete.
+- Vercel Preview for this commit is still **PENDING** at this checkpoint. The browser test does not replace a real screen-reader certification.
+- No application behavior, API/business contract, Supabase Production data/schema, migration, secret, grant, RLS policy, Production deployment, merge, force-push or branch protection was changed.
