@@ -92,6 +92,7 @@ test("getOfferContext converts thrown runtime failures into a stable public erro
 test("create-offer server-action errors expose only allowlisted domain codes", () => {
   expect(toPublicCreateOfferError(new Error("ACTION_ALREADY_RUNNING"))).toBe("ACTION_ALREADY_RUNNING");
   expect(toPublicCreateOfferError(new Error("INVALID_CURRENCY"))).toBe("INVALID_CURRENCY");
+  expect(toPublicCreateOfferError(new Error("OFFER_NAME_REQUIRED"))).toBe("OFFER_NAME_REQUIRED");
 
   const privateFailure = {
     message: "PRIVATE_CREATE_OFFER_DATABASE_SENTINEL",
