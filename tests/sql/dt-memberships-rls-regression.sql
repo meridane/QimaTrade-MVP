@@ -63,15 +63,16 @@ SET ROLE authenticated;
 DO $user_a$
 DECLARE
   v_count integer;
-  v_tenant_id uuid;
+  v_expected_tenant_count integer;
   v_affected integer;
 BEGIN
-  SELECT count(*), min(tenant_id)
-  INTO v_count, v_tenant_id
+  SELECT count(*),
+         count(*) FILTER (WHERE tenant_id = '11111111-1111-4111-8111-111111111111'::uuid)
+  INTO v_count, v_expected_tenant_count
   FROM public.dt_memberships;
 
-  IF v_count <> 1 OR v_tenant_id <> '11111111-1111-4111-8111-111111111111'::uuid THEN
-    RAISE EXCEPTION 'SECURITY REGRESSION: user A saw a foreign or missing membership (count %, tenant %)', v_count, v_tenant_id;
+  IF v_count <> 1 OR v_expected_tenant_count <> 1 THEN
+    RAISE EXCEPTION 'SECURITY REGRESSION: user A saw a foreign or missing membership (count %, expected tenant rows %)', v_count, v_expected_tenant_count;
   END IF;
 
   SELECT count(*) INTO v_count FROM public.dt_tenants;
@@ -120,14 +121,15 @@ SET ROLE authenticated;
 DO $user_b$
 DECLARE
   v_count integer;
-  v_tenant_id uuid;
+  v_expected_tenant_count integer;
 BEGIN
-  SELECT count(*), min(tenant_id)
-  INTO v_count, v_tenant_id
+  SELECT count(*),
+         count(*) FILTER (WHERE tenant_id = '22222222-2222-4222-8222-222222222222'::uuid)
+  INTO v_count, v_expected_tenant_count
   FROM public.dt_memberships;
 
-  IF v_count <> 1 OR v_tenant_id <> '22222222-2222-4222-8222-222222222222'::uuid THEN
-    RAISE EXCEPTION 'SECURITY REGRESSION: user B saw a foreign or missing membership (count %, tenant %)', v_count, v_tenant_id;
+  IF v_count <> 1 OR v_expected_tenant_count <> 1 THEN
+    RAISE EXCEPTION 'SECURITY REGRESSION: user B saw a foreign or missing membership (count %, expected tenant rows %)', v_count, v_expected_tenant_count;
   END IF;
 
   IF public.dt_has_tenant_access('22222222-2222-4222-8222-222222222222') IS DISTINCT FROM true
