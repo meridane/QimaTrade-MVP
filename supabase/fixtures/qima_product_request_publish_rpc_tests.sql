@@ -168,6 +168,29 @@ begin
 end;
 $null_user$;
 
+do $null_request$
+declare
+  v_denied boolean := false;
+begin
+  begin
+    perform public.dt_publish_product_request(
+      NULL::uuid,
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+    );
+  exception when others then
+    if sqlerrm = 'PRODUCT_REQUEST_NOT_FOUND' then
+      v_denied := true;
+    else
+      raise;
+    end if;
+  end;
+
+  if not v_denied then
+    raise exception 'publish RPC accepted a NULL request id';
+  end if;
+end;
+$null_request$;
+
 reset role;
 
 do $state_check$
