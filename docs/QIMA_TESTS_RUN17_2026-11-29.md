@@ -271,3 +271,17 @@ Keep the explicit-null and omitted-property context-object fallback tests separa
 ### Next TESTS step
 
 Wait for the two PostgreSQL jobs in #2365 if a fully green check on the current documentation HEAD is desired. The code change itself is already fully validated by #2362; keep the explicit-null and omitted-property fallback cases distinct from the blank/non-string rejection matrix.
+
+
+### QIMA CI #2365 closeout — current TESTS PR event (2026-11-30 08:15 KST)
+
+- GitHub Actions run [#2365](https://github.com/meridane/QimaTrade-MVP/actions/runs/46318880931) completed with overall **SUCCESS**. The pull-request event identifies PR #28 head `b055259c51e6b19a3f87def42c50067c94c7b04f`; the run's event SHA is `67c4d3887140c4cc5338cd4a8220415b281fad79`.
+- Verify job `141522101091` completed **SUCCESS** with **477 Playwright passed (38.2s)**. The isolated QIMA security-contract fixture also completed successfully.
+- PostgreSQL 16 job `141522101076` and PostgreSQL 17.6 job `141522101096` both completed **SUCCESS**. CodeQL run [46318880946](https://github.com/meridane/QimaTrade-MVP/actions/runs/46318880946) completed **SUCCESS**.
+- The code/test change `df71991cfaba331dfca8a2502c143ff6f7cf9b1a` was separately validated by QIMA CI #2362: 477 Playwright passed, PostgreSQL 16/17.6 SUCCESS, CodeQL #2284 SUCCESS. #2365 is the later PR-event revalidation of the documentation checkpoint; these results are not conflated.
+- Prepared-transaction failure-injection jobs report their expected FAILURE outcomes, with dedicated assertion jobs SUCCESS. The skipped harness is SKIPPED by design and its assertion is SUCCESS. No unexpected failure remains.
+- No runtime contract was changed. Explicit-null and omitted-property requestId fallback remain distinct from blank/non-string rejection. No Supabase Production data/schema, migration, secret, grant, persistent policy, Production deployment, merge, force-push, or protection-rule change was made.
+
+### Next TESTS step
+
+Keep the existing requestId matrix stable. The next useful test should target a distinct recovery or concurrency boundary in the publish flow, not duplicate nullish-fallback or whitespace cases. Any new test must preserve the one-RPC/no-retry contract and assert the final state.
