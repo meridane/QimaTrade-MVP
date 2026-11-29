@@ -23,7 +23,6 @@ No API, database, or business contract changed.
 
 - Baseline: [CI #2305](https://github.com/meridane/QimaTrade-MVP/actions/runs/46234602273) passed 452 Playwright tests, PostgreSQL 16/17.6, TypeScript, npm audit, build, and CodeQL.
 - New run: [CI #2324](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252833451) is **SUCCESS**. Browser: **453 Playwright passed in 37.0 seconds**, including the invalid-locale fallback test (207 ms). PostgreSQL 16 and 17.6 completed the full CREATE_OFFER integration, replay/default/validation, write-privilege, RLS, wrapper-owner, and seven-function EXECUTE ACL checks. CodeQL #2247: SUCCESS. No unexpected job failures remain.
-- CodeQL #2247: SUCCESS.
 - Vercel Preview on the current PR head: FAILURE due provider `build-rate-limit`.
 
 ## Interpretation
