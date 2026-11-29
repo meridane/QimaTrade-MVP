@@ -55,6 +55,8 @@ DECLARE
   v_actual_rows text;
   v_shared_hits text;
   v_shared_reads text;
+  v_local_hits text;
+  v_local_reads text;
   v_execution_p50 numeric;
   v_execution_p95 numeric;
   v_planning_p50 numeric;
@@ -132,6 +134,9 @@ BEGIN
       v_actual_rows := v_scan_plan->>'Actual Rows';
       v_shared_hits := coalesce(v_plan->0->'Plan'->>'Shared Hit Blocks', v_scan_plan->>'Shared Hit Blocks');
       v_shared_reads := coalesce(v_plan->0->'Plan'->>'Shared Read Blocks', v_scan_plan->>'Shared Read Blocks');
+      -- The benchmark table is temporary, so local-buffer activity is material too.
+      v_local_hits := coalesce(v_plan->0->'Plan'->>'Local Hit Blocks', v_scan_plan->>'Local Hit Blocks');
+      v_local_reads := coalesce(v_plan->0->'Plan'->>'Local Read Blocks', v_scan_plan->>'Local Read Blocks');
     END LOOP;
 
     SELECT
@@ -147,7 +152,7 @@ BEGIN
     FROM unnest(v_planning_times) AS samples(sample_ms);
 
     RAISE NOTICE
-      'QA486 rows=% samples=30 execution_p50_ms=% execution_p95_ms=% planning_p50_ms=% planning_p95_ms=% scan_node=% index=% actual_rows=% shared_hits=% shared_reads=%',
+      'QA486 rows=% samples=30 execution_p50_ms=% execution_p95_ms=% planning_p50_ms=% planning_p95_ms=% scan_node=% index=% actual_rows=% shared_hits=% shared_reads=% local_hits=% local_reads=%',
       v_rows,
       round(v_execution_p50, 4),
       round(v_execution_p95, 4),
@@ -157,7 +162,9 @@ BEGIN
       coalesce(v_index_name, '<none>'),
       coalesce(v_actual_rows, '<unknown>'),
       coalesce(v_shared_hits, '0'),
-      coalesce(v_shared_reads, '0');
+      coalesce(v_shared_reads, '0'),
+      coalesce(v_local_hits, '0'),
+      coalesce(v_local_reads, '0');
   END LOOP;
 END
 $qa486$;
