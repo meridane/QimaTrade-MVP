@@ -145,3 +145,11 @@ All test inputs are synthetic. No Supabase Production data/schema, migration, se
 - [QIMA CI #2350](https://github.com/meridane/QimaTrade-MVP/actions/runs/46294685392) remains **IN PROGRESS** on test commit [`c8e46539`](https://github.com/meridane/QimaTrade-MVP/commit/c8e46539cf21f0ed19d77d6aca915992f2325b81); CodeQL #2273 is **SUCCESS** and Vercel Preview is **SUCCESS**.
 - Verify job `141445866758` has passed audit, TypeScript, build and browser smoke tests and is running the isolated QIMA security-contract fixture. PostgreSQL 16 job `141445866837` and PostgreSQL 17.6 job `141445866801` are at the full runner write-privilege characterization step. No unexpected failure is present at this read.
 - The new non-string requestId test has not yet been confirmed in the final Verify summary. The overall QIMA CI remains **IN PROGRESS**.
+
+
+### QIMA CI #2350 Verify closeout (2026-11-30 03:18 KST)
+
+- Verify job `141445866758`: **SUCCESS**, **475 Playwright passed (37.6s)**. The new test `PUBLISH_PRODUCT_REQUEST runtime rejects non-string request IDs before the publish RPC` is explicitly **PASS** (test 125).
+- Dependency security audit, TypeScript, production build, Chromium/browser tests, and the isolated QIMA security-contract fixture all completed **SUCCESS**.
+- CodeQL #2273: **SUCCESS**. Vercel Preview: **SUCCESS**.
+- PostgreSQL 16 job `141445866837` and PostgreSQL 17.6 job `141445866801` are still **IN PROGRESS**, both at full CREATE_OFFER runner write-privilege characterization. Overall QIMA CI #2350 remains **IN PROGRESS**; no final PostgreSQL result is claimed.
