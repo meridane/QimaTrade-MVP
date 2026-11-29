@@ -6,6 +6,11 @@ export function toPublicOfferContextError(_error: unknown): string {
   return "Unable to load product attributes.";
 }
 
+/** Convert unexpected offer-context runtime failures into a generic public message. */
+export function toPublicOfferContextRuntimeError(_error: unknown): string {
+  return "Unable to load offer context. Please try again.";
+}
+
 const publicCreateOfferErrorCodes = new Set([
   "ACTION_NOT_PUBLISHED",
   "UNAUTHENTICATED",

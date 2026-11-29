@@ -338,8 +338,8 @@ Wait for the final-head Verify and CodeQL workflows to complete; inspect the exa
 ## Catch unexpected offer-context runtime failures — 2026-11-29
 
 - Source review found that `getOfferContext` already converted returned Supabase/PostgREST error objects to the stable public message, but did not catch an exception thrown by server-client initialization or an awaited lookup before the function returned its result.
-- Updated `app/offers/actions.ts` so the full `getOfferContext` operation is inside a `try/catch`; unexpected thrown values now pass through `toPublicOfferContextError` and return `{ ok: false, error: "Unable to load product attributes." }` rather than escaping the server-action result contract.
-- Added a source-contract regression to `tests/e2e/offer-context-error-boundary.spec.ts` requiring the catch path to use the same public mapper. Existing mapper tests continue to cover Error instances and PostgREST-shaped objects with private message/details/hint/code sentinels.
+- Updated `app/offers/actions.ts` so the full `getOfferContext` operation is inside a `try/catch`; unexpected thrown values now pass through the separate `toPublicOfferContextRuntimeError` mapper and return `{ ok: false, error: "Unable to load offer context. Please try again." }` rather than escaping the server-action result contract.
+- Added a source-contract regression to `tests/e2e/offer-context-error-boundary.spec.ts` requiring the catch path to use the runtime-specific public mapper. Existing mapper tests continue to cover Error instances and PostgREST-shaped objects with private message/details/hint/code sentinels.
 - This is defensive error-boundary hardening. The new source-contract test does not simulate a live Supabase outage and does not establish a Production information disclosure. No SQL, schema, RLS, grants, secrets, data, or business contract changed.
 - Validation for the new commit is pending GitHub Actions; record the exact Verify, PostgreSQL, and CodeQL outcomes only after the new run completes.
 
@@ -348,3 +348,11 @@ Wait for the final-head Verify and CodeQL workflows to complete; inspect the exa
 
 - The first source-contract assertion used an over-escaped regular expression for the TypeScript catch clause. The assertion is now expressed as exact source-string checks for the catch block and the public error mapper return.
 - The application change is unchanged. CI run [#46218134777](https://github.com/meridane/QimaTrade-MVP/actions/runs/46218134777) was triggered for the first commit and is superseded; only the fresh run for the corrected branch head will be used to validate the test.
+
+
+## Keep runtime and attribute-lookup messages semantically distinct — 2026-11-29
+
+- The catch spans server-client initialization, demand lookup, Product Master lookup, and attribute lookup. Reusing the attribute-specific message for every thrown failure would have been misleading.
+- Added `toPublicOfferContextRuntimeError` with the generic message `Unable to load offer context. Please try again.`; the existing `toPublicOfferContextError` remains specific to returned attribute-query failures.
+- Added synthetic Error/PostgREST-shaped sentinel coverage for the runtime mapper and updated the source-contract assertion to require that mapper in the catch path.
+- The earlier run for `cc4c9373` is superseded; the fresh CI for this head is the only validation source for this refinement.

@@ -1,7 +1,30 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
-import { toPublicCreateOfferError, toPublicOfferContextError } from "../../lib/offers/public-errors";
+import { toPublicCreateOfferError, toPublicOfferContextError, toPublicOfferContextRuntimeError } from "../../lib/offers/public-errors";
+
+test("unexpected offer-context runtime failures expose only a generic message", () => {
+  const privateMessage = "PRIVATE_OFFER_CONTEXT_RUNTIME_SENTINEL";
+  const failures: unknown[] = [
+    new Error(privateMessage),
+    {
+      message: privateMessage,
+      details: "PRIVATE_RUNTIME_POSTGREST_DETAILS",
+      hint: "PRIVATE_RUNTIME_POSTGREST_HINT",
+      code: "XX000",
+    },
+  ];
+
+  for (const failure of failures) {
+    const publicMessage = toPublicOfferContextRuntimeError(failure);
+
+    expect(publicMessage).toBe("Unable to load offer context. Please try again.");
+    expect(publicMessage).not.toContain(privateMessage);
+    expect(publicMessage).not.toContain("PRIVATE_RUNTIME_POSTGREST_DETAILS");
+    expect(publicMessage).not.toContain("PRIVATE_RUNTIME_POSTGREST_HINT");
+    expect(publicMessage).not.toContain("XX000");
+  }
+});
 
 test("offer context lookup failures never expose backend diagnostics", () => {
   const privateMessage = "PRIVATE_OFFER_CONTEXT_DATABASE_SENTINEL";
@@ -62,7 +85,7 @@ test("getOfferContext converts thrown runtime failures into a stable public erro
   expect(getOfferContextSource).toContain("try {");
   expect(getOfferContextSource).toContain("} catch (error) {");
   expect(getOfferContextSource).toContain(
-    "return { ok: false, error: toPublicOfferContextError(error) };",
+    "return { ok: false, error: toPublicOfferContextRuntimeError(error) };",
   );
 });
 

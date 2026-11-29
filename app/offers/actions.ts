@@ -2,7 +2,7 @@
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { executeUniversalAction } from "@/lib/actions/runtime";
-import { toPublicCreateOfferError, toPublicOfferContextError } from "@/lib/offers/public-errors";
+import { toPublicCreateOfferError, toPublicOfferContextError, toPublicOfferContextRuntimeError } from "@/lib/offers/public-errors";
 
 export type OfferAttributeInput = { key: string; value: string };
 type CreateOfferInput = { demandId: string; name: string; quantity: string; price: string; currency: string; conditions: string; market: string; geography: string; attributes: OfferAttributeInput[] };
@@ -58,7 +58,7 @@ export async function getOfferContext(demandId: string): Promise<{ ok: true; dat
     const units = new Map((unitsResult.data ?? []).map((row) => [row.id, row.symbol || row.name]));
     return { ok: true, data: { product: { id: product.id, code: product.code, name: product.name, canonicalName: product.canonical_name }, attributes: (rows ?? []).map((row) => { const definition = definitions.get(row.attribute_definition_id); const valueType = definition?.value_type === "number" || definition?.value_type === "boolean" || definition?.value_type === "select" ? definition.value_type : "text"; return { key: row.attribute_key, name: definition?.name || row.attribute_key, valueType, unit: row.unit_id ? units.get(row.unit_id) ?? null : null, required: Boolean(row.is_required), options: row.attribute_definition_id ? optionsByDefinition.get(row.attribute_definition_id) ?? [] : [] } satisfies OfferAttribute; }) } };
   } catch (error) {
-    return { ok: false, error: toPublicOfferContextError(error) };
+    return { ok: false, error: toPublicOfferContextRuntimeError(error) };
   }
 }
 
