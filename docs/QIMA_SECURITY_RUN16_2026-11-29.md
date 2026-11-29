@@ -52,3 +52,9 @@ No Supabase Production data, schema, migration, secret, grant, RLS policy or per
 - New structured-diagnostic run [QIMA CI #2337](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261531204): IN PROGRESS at checkpoint; browser fixture and PostgreSQL privilege-characterization steps were still running. CodeQL #2260: SUCCESS.
 - This is synthetic route-boundary evidence only; it does not establish a Production disclosure or exploit.
 - No Supabase Production data/schema, migration, secret, grant, RLS policy, deployment, merge, force-push, or protection setting was changed.
+
+## CI progress update — QIMA CI #2337
+
+- Verify job is now **SUCCESS**: dependency audit, TypeScript, Next.js production build, Chromium/browser suite, and the isolated QIMA security-contract fixture all completed successfully on the structured-diagnostic test HEAD.
+- CodeQL #2260 is **SUCCESS**.
+- PostgreSQL 16 integration and PostgreSQL 17.6 compatibility jobs remain **IN PROGRESS**, both at the final full CREATE_OFFER runner write-privilege characterization. No failure has been reported in either PostgreSQL job; the overall QIMA CI run remains in progress.
