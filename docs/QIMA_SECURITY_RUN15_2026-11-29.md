@@ -24,8 +24,11 @@ No migration or Production configuration was changed in this run.
 - Earlier QA430/QA91 baseline: CI #2320 passed 467 Playwright and the PostgreSQL integration/privilege checks on PostgreSQL 16 and 17.6.
 - First QA489 attempt: [CI #2321](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252819128) failed in both PostgreSQL integration jobs because the test file contained double-escaped E-string literals (for example, literal backslash+t rather than a tab). This was a test-authoring defect, not evidence of a product defect.
 - Corrected file was re-read from GitHub and confirmed to contain single-backslash PostgreSQL E-string escapes.
-- Corrected run: [CI #2325](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252901497) was pending with no jobs published at the time of this checkpoint.
-- CodeQL #2248 was in progress at checkpoint time.
+- Corrected code commit: `673e3e4646ae1826cdf26b84838256c906697bf8`; the test file was re-read from GitHub and confirmed to contain single-backslash PostgreSQL E-string escapes.
+- The code-commit run [CI #2325](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252901497) remained pending with no jobs at the latest poll.
+- The current PR-head documentation commit `cc11f3be44e5a6862eba8b6fc7733581a63078e9` triggered [CI #2326](https://github.com/meridane/QimaTrade-MVP/actions/runs/46253002662): 6 of 9 jobs had completed; PostgreSQL 16, PostgreSQL 17.6, and the build/browser job were still running. No unexpected failures were reported at this update.
+- CodeQL #2248 and #2249: SUCCESS.
+- Vercel Preview on the current PR head: FAILURE due provider `build-rate-limit`.
 
 ## Security interpretation
 
