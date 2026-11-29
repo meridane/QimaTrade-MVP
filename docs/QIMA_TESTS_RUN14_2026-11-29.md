@@ -26,3 +26,15 @@
 - QA340 still needs a business decision on idempotency after a lost POST response.
 - The authoritative live `public.idempotency_keys` schema remains unverified while the QIMA Supabase project is INACTIVE.
 - No data, migration, secret, grant or RLS-policy change; no Production deployment or PR merge.
+
+
+## Post-push validation closeout — 2026-11-29 16:45 KST
+- QIMA CI [#2308](https://github.com/meridane/QimaTrade-MVP/actions/runs/46234806790) on code/test commit `396322a39052aea787400d5c374dea17954ada95` completed **SUCCESS**.
+- Verify job completed **471 Playwright tests passed (37.6s)**; npm audit, TypeScript, Next.js production build, Chromium and the isolated QIMA security fixture all succeeded.
+- The existing HTTP 408 regressions remain present in `tests/e2e/action-runtime-publish-product-request.spec.ts`: one covers timeout while resolving the action definition (no publish RPC); the other covers timeout during publish (one attempt, no redirect, generic `UPSTREAM_REQUEST_TIMEOUT`). The file blob is `8cf33f95066babc7abb043f329fcdaa0ed17f87b`.
+- PostgreSQL 16 job `141259486962` and PostgreSQL 17.6 job `141259486810` both completed **SUCCESS**. CodeQL [#2231](https://github.com/meridane/QimaTrade-MVP/actions/runs/46234806845) completed **SUCCESS**.
+- Prepared-transaction setup/cleanup harness jobs retain their expected injected FAILURE conclusions; their independent assertion jobs are SUCCESS. The skipped-result harness is SKIPPED as designed and its assertion is SUCCESS.
+- Vercel on the documentation HEAD reports the external `build-rate-limit` quota failure; this is not an application or GitHub Actions failure.
+- No new HTTP 204 test was retained because the existing regression already covers that case. This closeout does not claim additional coverage beyond the validated HTTP 408 cases.
+- QA340 (idempotency after a lost POST response) still requires a business decision. The authoritative live `public.idempotency_keys` schema remains unavailable while QIMA Supabase is INACTIVE.
+- No Production data/schema, migration, secret, grant or RLS policy was changed; no Production deployment, PR merge, force-push or protection change was performed.
