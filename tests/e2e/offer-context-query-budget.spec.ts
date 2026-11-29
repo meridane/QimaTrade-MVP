@@ -275,7 +275,11 @@ test("CREATE_OFFER idempotency benchmark is isolated and runs once per PostgreSQ
   expect(benchmark).toContain("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)");
   expect(benchmark).toContain("Local Hit Blocks");
   expect(benchmark).toContain("Local Read Blocks");
-  expect(benchmark).toContain("local_hits=% local_reads=%");
+  expect(benchmark).toContain("local_hits=% local_reads=% plan_guard=PASS");
+  expect(benchmark).toContain("v_node_type IS DISTINCT FROM 'Index Scan'");
+  expect(benchmark).toContain("v_index_name IS DISTINCT FROM 'qima_idempotency_bench_tenant_key'");
+  expect(benchmark).toContain("v_actual_rows::integer IS DISTINCT FROM 1");
+  expect(benchmark).toContain("QA486 expected one-row composite index scan");
   expect(benchmark).toContain("QA486 environment");
   for (const setting of [
     "server_version",
