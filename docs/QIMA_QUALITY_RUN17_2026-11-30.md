@@ -54,3 +54,11 @@ Chromium/Playwright does not certify NVDA or VoiceOver behavior. A manual assist
 ## Safety
 
 No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+
+## Manual screen-reader preparation — 2026-11-30 08:15 KST
+
+- Added [QIMA_QUALITY_SCREEN_READER_CHECKLIST.md](QIMA_QUALITY_SCREEN_READER_CHECKLIST.md) on this QUALITY branch. It provides repeatable NVDA/Firefox-or-Chrome and VoiceOver/Safari steps for CountrySelect, form validation/submission, both “Other” controls, and login/OAuth alerts.
+- The checklist records browser/OS/reader versions, exact spoken output, focus target and pass/fail criteria. It explicitly distinguishes browser automation from actual assistive-technology certification.
+- Status: **PREPARED, NOT EXECUTED**. No NVDA, VoiceOver or TalkBack session was available in this run; no manual certification is claimed.
+- No component or application code changed. The prior Playwright/CI evidence remains the browser-level baseline only.
