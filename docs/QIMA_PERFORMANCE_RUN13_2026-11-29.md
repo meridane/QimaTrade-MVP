@@ -1,0 +1,28 @@
+# QimaTrade PERFORMANCE — run 13 (2026-11-29)
+
+## Scope and isolation
+- Source PR #26 was re-verified at HEAD `61002cb21aaa738a7f018794ab84bff41a2c6eb2`.
+- PERFORMANCE branch: `work/qima-performance-baseline-20261127-0441`, parent before this change `b812dd0332993ca6548248effeff704e01354c0a`.
+- This run adds an isolated PostgreSQL query-plan baseline only. It does not modify the CREATE_OFFER function, its request/status contract, any migration, or the application request path.
+
+## QA486 — reproducible idempotency lookup profile
+- Added `tests/sql/benchmark-create-offer-idempotency-lookup.sql`.
+- The benchmark creates one temporary table with the fixture's composite unique key shape `(tenant_id, key)`, then profiles the same equality predicate and `FOR UPDATE` lookup shape used by `execute_create_offer_v1`.
+- Dataset sizes: 1,000; 10,000; and 100,000 synthetic rows. Each size is analyzed; five warm-up runs precede 30 measured EXPLAIN ANALYZE samples.
+- Output records execution and planning p50/p95, plan node/index name, and shared buffer hit/read counters. No latency threshold is imposed because CI hardware and cache state vary.
+- The SQL transaction rolls back; the table is temporary and `ON COMMIT DROP`. No public table, Supabase project, Production data, or persistent schema is touched.
+- The include is appended to `tests/sql/create-offer-runtime.sql`, which is already executed by the PostgreSQL 16 and 17.6 CREATE_OFFER CI jobs.
+- A Playwright source-contract test verifies the benchmark remains wired into the runner, uses only a temporary table, emits EXPLAIN/buffer/percentile metrics, and rolls back.
+
+## Interpretation limits
+- This is a fixture-level query-plan microbenchmark, not end-to-end application latency and not a measurement of Supabase Production.
+- The plan and timings must be read separately for PostgreSQL 16 and 17.6. No optimization is justified until these measurements and an authorized staging trace are compared.
+- The existing AST query-budget guard remains unchanged.
+
+## Validation
+- Fresh QIMA CI, PostgreSQL 16, PostgreSQL 17.6, and CodeQL are pending for the new commit. Record exact outcomes and QA486 notices after the run completes.
+- No local PostgreSQL client/server is available in the current execution environment; SQL execution is delegated to the repository's disposable CI services.
+
+## Safety
+- No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration changed.
+- No Production deployment, PR merge, force-push, or branch-protection change was made.

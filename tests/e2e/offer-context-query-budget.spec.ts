@@ -239,3 +239,25 @@ test("createOffer keeps demand lookup and action dispatch bounded independently 
   );
   expect(mappedActionDispatches, "action dispatch must stay outside per-attribute map callbacks").toHaveLength(0);
 });
+
+
+test("CREATE_OFFER idempotency lookup benchmark stays disposable and reports query-plan metrics", () => {
+  const runtime = readFileSync(
+    `${process.cwd()}/tests/sql/create-offer-runtime.sql`,
+    "utf8",
+  );
+  const benchmark = readFileSync(
+    `${process.cwd()}/tests/sql/benchmark-create-offer-idempotency-lookup.sql`,
+    "utf8",
+  );
+
+  expect(runtime).toContain("\\ir benchmark-create-offer-idempotency-lookup.sql");
+  expect(benchmark).toContain("CREATE TEMP TABLE qima_idempotency_bench");
+  expect(benchmark).toContain("ON COMMIT DROP");
+  expect(benchmark).toContain("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)");
+  expect(benchmark).toContain("ARRAY[1000, 10000, 100000]");
+  expect(benchmark).toContain("percentile_cont(0.50)");
+  expect(benchmark).toContain("percentile_cont(0.95)");
+  expect(benchmark).toContain("ROLLBACK;");
+  expect(benchmark).not.toMatch(/\\bINSERT\\s+INTO\\s+public\\./i);
+});

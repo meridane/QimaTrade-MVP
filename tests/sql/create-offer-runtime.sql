@@ -19504,3 +19504,4 @@ BEGIN
   RAISE NOTICE 'QA417 PASS: omitting p_pricing_model applies the declared NULL::text default and exactly replays an explicit NULL request without duplicate persisted state';
 END
 $qa417_pricing_model_default_replay$;
+\n\n-- QA486: run the isolated idempotency lookup plan baseline after the offer contract cases.\nRESET ROLE;\n\\ir benchmark-create-offer-idempotency-lookup.sql\n

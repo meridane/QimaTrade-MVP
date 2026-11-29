@@ -1,0 +1,116 @@
+\\set ON_ERROR_STOP on
+
+-- QA486: disposable query-plan baseline for the CREATE_OFFER idempotency lookup.
+-- This measures PostgreSQL's plan and local execution time only; it is not an
+-- application latency or Supabase Production benchmark.
+BEGIN;
+
+CREATE TEMP TABLE qima_idempotency_bench (
+  key text NOT NULL,
+  action_id uuid NOT NULL,
+  actor_id uuid NOT NULL,
+  request_hash text NOT NULL,
+  execution_id uuid NOT NULL,
+  status text NOT NULL,
+  result jsonb,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  completed_at timestamptz,
+  tenant_id uuid NOT NULL,
+  CONSTRAINT qima_idempotency_bench_tenant_key UNIQUE (tenant_id, key)
+) ON COMMIT DROP;
+
+DO $qa486$
+DECLARE
+  v_rows integer;
+  v_target integer;
+  v_tenant_id uuid;
+  v_key text;
+  v_plan jsonb;
+  v_sql text;
+  v_execution_times numeric[];
+  v_planning_times numeric[];
+  v_sample integer;
+  v_node_type text;
+  v_index_name text;
+  v_shared_hits text;
+  v_shared_reads text;
+  v_execution_p50 numeric;
+  v_execution_p95 numeric;
+  v_planning_p50 numeric;
+  v_planning_p95 numeric;
+BEGIN
+  FOREACH v_rows IN ARRAY ARRAY[1000, 10000, 100000] LOOP
+    TRUNCATE TABLE qima_idempotency_bench;
+
+    INSERT INTO qima_idempotency_bench (
+      key, action_id, actor_id, request_hash, execution_id,
+      status, result, tenant_id
+    )
+    SELECT
+      'key-' || series.g,
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
+      'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid,
+      md5('request-' || series.g::text),
+      md5('execution-' || series.g::text)::uuid,
+      'COMPLETED',
+      jsonb_build_object('status', 'succeeded'),
+      ('00000000-0000-4000-8000-' || lpad((series.g % 100)::text, 12, '0'))::uuid
+    FROM generate_series(1, v_rows) AS series(g);
+
+    ANALYZE qima_idempotency_bench;
+
+    v_target := v_rows / 2;
+    v_tenant_id := ('00000000-0000-4000-8000-' || lpad((v_target % 100)::text, 12, '0'))::uuid;
+    v_key := 'key-' || v_target;
+    v_sql := format(
+      'EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT * FROM qima_idempotency_bench WHERE tenant_id = %L::uuid AND key = %L FOR UPDATE',
+      v_tenant_id::text,
+      v_key
+    );
+
+    -- Prime the same lookup shape before collecting the measured sample.
+    FOR v_sample IN 1..5 LOOP
+      EXECUTE v_sql INTO v_plan;
+    END LOOP;
+
+    v_execution_times := ARRAY[]::numeric[];
+    v_planning_times := ARRAY[]::numeric[];
+
+    FOR v_sample IN 1..30 LOOP
+      EXECUTE v_sql INTO v_plan;
+      v_execution_times := array_append(v_execution_times, (v_plan->0->>'Execution Time')::numeric);
+      v_planning_times := array_append(v_planning_times, (v_plan->0->>'Planning Time')::numeric);
+      v_node_type := v_plan->0->'Plan'->>'Node Type';
+      v_index_name := v_plan->0->'Plan'->>'Index Name';
+      v_shared_hits := v_plan->0->'Plan'->>'Shared Hit Blocks';
+      v_shared_reads := v_plan->0->'Plan'->>'Shared Read Blocks';
+    END LOOP;
+
+    SELECT
+      percentile_cont(0.50) WITHIN GROUP (ORDER BY sample_ms),
+      percentile_cont(0.95) WITHIN GROUP (ORDER BY sample_ms)
+    INTO v_execution_p50, v_execution_p95
+    FROM unnest(v_execution_times) AS samples(sample_ms);
+
+    SELECT
+      percentile_cont(0.50) WITHIN GROUP (ORDER BY sample_ms),
+      percentile_cont(0.95) WITHIN GROUP (ORDER BY sample_ms)
+    INTO v_planning_p50, v_planning_p95
+    FROM unnest(v_planning_times) AS samples(sample_ms);
+
+    RAISE NOTICE
+      'QA486 rows=% samples=30 execution_p50_ms=% execution_p95_ms=% planning_p50_ms=% planning_p95_ms=% plan_node=% index=% shared_hits=% shared_reads=%',
+      v_rows,
+      round(v_execution_p50, 4),
+      round(v_execution_p95, 4),
+      round(v_planning_p50, 4),
+      round(v_planning_p95, 4),
+      v_node_type,
+      coalesce(v_index_name, '<none>'),
+      coalesce(v_shared_hits, '0'),
+      coalesce(v_shared_reads, '0');
+  END LOOP;
+END
+$qa486$;
+
+ROLLBACK;
