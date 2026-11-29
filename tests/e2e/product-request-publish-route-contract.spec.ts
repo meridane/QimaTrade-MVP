@@ -413,3 +413,58 @@ for (const status of [401, 403, 408, 429, 500, 502, 503, 504] as const) {
     }
   });
 }
+
+for (const target of ["definition", "publish"] as const) {
+  test(`product-request publish route masks a ${target} RPC connection reset`, async ({ page, request }) => {
+    const requestId = "60000000-0000-4000-8000-000000000001";
+    const userId = "00000000-0000-4000-8000-00000000251";
+    const tenantId = "10000000-0000-4000-8000-000000000001";
+
+    await authenticateSecurityTestPage(page, request);
+    await page.goto("/");
+
+    try {
+      const membershipConfigured = await request.post("http://127.0.0.1:54321/__test/membership-fixture", {
+        data: { rows: [{ tenant_id: tenantId }] },
+      });
+      expect(membershipConfigured.status()).toBe(200);
+
+      const failureConfigured = await request.post("http://127.0.0.1:54321/__test/publish-route-fixture", {
+        data: { transportFailureTarget: target },
+      });
+      expect(failureConfigured.status()).toBe(200);
+
+      const response = await page.evaluate(async (id) => {
+        const result = await fetch("/api/product-requests/publish", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ requestId: id }),
+        });
+        return { status: result.status, body: await result.json() };
+      }, requestId);
+
+      // A transport exception must not expose fetch, PostgREST, or provider diagnostics.
+      expect(response).toEqual({
+        status: 500,
+        body: { error: "Unable to publish product request." },
+      });
+
+      const observed = await request.get("http://127.0.0.1:54321/__test/publish-route-requests");
+      expect(observed.status()).toBe(200);
+      await expect(observed.json()).resolves.toEqual({
+        memberships: [{ select: "tenant_id", userId: `eq.${userId}` }],
+        definitions: [{ p_action_key: "PUBLISH_PRODUCT_REQUEST", p_version: 1 }],
+        publications: target === "publish"
+          ? [{ p_request_id: requestId, p_user_id: userId }]
+          : [],
+      });
+    } finally {
+      await request.post("http://127.0.0.1:54321/__test/publish-route-fixture", {
+        data: { transportFailureTarget: null },
+      });
+      await request.post("http://127.0.0.1:54321/__test/membership-fixture", {
+        data: { rows: null },
+      });
+    }
+  });
+}
