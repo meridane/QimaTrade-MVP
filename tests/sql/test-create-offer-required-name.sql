@@ -49,7 +49,7 @@ BEGIN
 
   SELECT count(*) INTO v_count
   FROM public.offers
-  WHERE name = '   ';
+  WHERE name = E' \t\n';
   IF v_count <> 0 THEN
     RAISE EXCEPTION 'QA430 invalid offer name created an offer';
   END IF;
