@@ -281,7 +281,7 @@ async function executePublishProductRequestRuntime(
 }
 
 test("PUBLISH_PRODUCT_REQUEST runtime rejects ASCII and Unicode blank request IDs before the publish RPC", async () => {
-  for (const blankRequestId of [" \t\n ", "\u00a0\u2003\u3000"]) {
+  for (const blankRequestId of ["", " \t\n ", "\u00a0\u2003\u3000"]) {
     const outcome = await executePublishProductRequestRuntime(
       null,
       "publish",
