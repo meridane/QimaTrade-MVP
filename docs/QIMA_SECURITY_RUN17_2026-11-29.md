@@ -232,3 +232,11 @@ Inspect the new CI run for the membership-contract fixture and confirm the NULL 
 - The new `p_user_id = NULL` regression is not part of the PostgreSQL 16 legacy migration runner. The workflow invokes it through Verify job step 70, `Run isolated QIMA security-contract fixture`, which executes `scripts/test-qima-security-fixture.sh`.
 - That script applies the disposable `qima_product_request_publish_rpc.sql` fixture, the versioned publish hardening migration, and `qima_product_request_publish_rpc_tests.sql`, then runs `test-product-request-publish-membership-contract.sh` and the membership-lock regression.
 - Therefore the authoritative check for commit `98381697` is Verify job `141446176441` reaching step 70 and completing successfully. PostgreSQL 16/17.6 integration jobs are separate CREATE_OFFER suites. The earlier progress note's reference to the PostgreSQL 16 job for this particular assertion is superseded by this wiring clarification.
+
+
+### QA SECURITY fixture correction — CI #2351 failure (2026-11-30 03:18 KST)
+
+- [QIMA CI #2351](https://github.com/meridane/QimaTrade-MVP/actions/runs/46294784229) exposed a **test-fixture syntax error**, not an application or database-policy failure. Verify job `141446176441` passed dependency audit, TypeScript, production build and browser tests, then failed step 70 `Run isolated QIMA security-contract fixture`.
+- PostgreSQL reported `psql:/dev/stdin:182: ERROR: syntax error at or near "$"` in `qima_product_request_publish_rpc_tests.sql`. The newly inserted DO blocks had malformed dollar-quote delimiters (`$` instead of a matching tag), so the SQL fixture stopped before completing the new NULL caller assertion.
+- Corrected in test-only commit [`79c3ac9a`](https://github.com/meridane/QimaTrade-MVP/commit/79c3ac9a1ce5afbc0957051245d6e32baefc9bab) using distinct matching tags `$mismatch_user$`, `$null_user$`, and `$state_check$`. The existing mismatch test, new NULL test, and post-call no-write assertions are now individually delimited. No RPC/migration/policy/application code changed.
+- The SQL test is **not yet validated**. A fresh QIMA CI/CodeQL run for `79c3ac9a` is required; the previous #2351 Verify failure remains recorded and is not reclassified as success.
