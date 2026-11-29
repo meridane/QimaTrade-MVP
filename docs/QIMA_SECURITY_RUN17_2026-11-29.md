@@ -125,7 +125,7 @@ A third synthetic auth user is inserted into the disposable fixture but is not a
 - Verify job 141411706842 is now **SUCCESS**, with **470 Playwright passed (36.1s)**; TypeScript, dependency audit, production build, Chromium and the isolated QIMA security fixture passed.
 - CodeQL #2270 completed **SUCCESS**.
 - PostgreSQL 16 job 141411706858 and PostgreSQL 17.6 job 141411706570 remain **IN PROGRESS** at the full CREATE_OFFER runner write-privilege characterization (step 26). The PostgreSQL 16 legacy migration runner and membership RLS regression steps have not yet been reached, so the two new no-membership/missing-subject assertions remain **PENDING**.
-- The current SECURITY PR HEAD is documentation-only commit 0e99fde5; CI #2347 validates code commit f641d3bb, its parent.
+- CI #2347 validates code commit f641d3bb; all later SECURITY branch commits in this checkpoint are documentation-only.
 
 ### Risk and safety boundary
 
