@@ -248,3 +248,16 @@ Inspect the new CI run for the membership-contract fixture and confirm the NULL 
 - [QIMA CI #2352](https://github.com/meridane/QimaTrade-MVP/actions/runs/46295047336): **PENDING** at first read; no jobs published yet.
 - [CodeQL #2275](https://github.com/meridane/QimaTrade-MVP/actions/runs/46295047288): **IN PROGRESS**.
 - No pass is claimed for the NULL caller regression until Verify step 70 completes the isolated QIMA security fixture. The prior #2351 Verify failure remains a real, recorded test-fixture failure.
+
+
+### QIMA CI #2352 closeout — NULL caller ID fixture (2026-11-30 03:37 KST)
+
+- Corrected test commit [`79c3ac9a`](https://github.com/meridane/QimaTrade-MVP/commit/79c3ac9a1ce5afbc0957051245d6e32baefc9bab) completed [QIMA CI #2352](https://github.com/meridane/QimaTrade-MVP/actions/runs/46295047336) **SUCCESS**. Verify job `141448504878` passed with **470 Playwright tests** and the isolated QIMA security-contract fixture.
+- The Verify log reports `PASS: local QIMA security-contract fixture assertions completed.` The fixture applies `qima_product_request_publish_rpc_tests.sql`, which now includes both the mismatched caller ID and `p_user_id = NULL::uuid` cases plus post-call no-write assertions. The previous #2351 dollar-quote syntax failure is therefore corrected and the fixture completed.
+- CREATE_OFFER PostgreSQL integration job `141448504791`: **SUCCESS**; PostgreSQL 17.6 compatibility job `141448504950`: **SUCCESS**. The PG16 log also confirms `DT_MEMBERSHIPS synthetic RLS regression passed`. The PG17.6 job is not counted as a second execution of that PG16-specific membership runner.
+- CodeQL #2274 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46295047288)): **SUCCESS**. Vercel status on the code/test commit is the provider `build-rate-limit` failure; it is separate from GitHub Actions.
+- This closes the NULL caller-ID **synthetic test fixture** validation only. It does not establish a Production vulnerability or live Supabase policy state. No application RPC, migration, Production data/schema, secret, grant or persistent policy was changed.
+
+### Next SECURITY step
+
+Review the exact RPC authorization and RLS source against the fixture after future contract changes; do not expand the fixture with redundant cases unless a distinct branch or state transition is identified. Production verification remains blocked by the inactive Supabase project.
