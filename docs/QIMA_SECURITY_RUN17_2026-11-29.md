@@ -313,3 +313,24 @@ Wait for the QIMA CI Verify step `Run isolated QIMA security-contract fixture` a
 ### Next SECURITY step
 
 Keep the current authorization-order and membership-revocation tests as the regression baseline. Do not add more NULL cases unless a distinct state transition or uncovered branch is identified. Live verification remains blocked by the inactive Supabase project.
+
+---
+
+### QIMA CI #2363 closeout — membership-revocation interleaving (2026-11-30 07:40 KST)
+
+- SECURITY code HEAD 812a035ff53a75caed10905f99fbec547a5739fb completed [QIMA CI #2363](https://github.com/meridane/QimaTrade-MVP/actions/runs/46311924858) with overall **SUCCESS**. Verify job 141500023965 completed with **470 Playwright tests passed (38.2s)** and the isolated security fixture passed.
+- The Verify log explicitly contains both the existing lock-order regression markers and the new marker: PASS: membership revocation between request lookup and FOR KEY SHARE is rejected without a demand write. The fixture's final marker is PASS: local QIMA security-contract fixture assertions completed.
+- PostgreSQL 16 job 141500024086 and PostgreSQL 17.6 job 141500024130 both completed **SUCCESS**. The PG16 log explicitly reports DT_MEMBERSHIPS synthetic RLS regression passed; PG17.6 completed its CREATE_OFFER compatibility suite.
+- CodeQL #2285 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46311924871)) completed **SUCCESS**. Vercel for the code HEAD is blocked by the provider's build-rate-limit; this is separate from GitHub Actions.
+- The new race test uses a disposable database only. It confirms that, while the publish RPC waits for the request-row lock, a membership deletion can commit; after the request lock is released, the RPC must return PRODUCT_REQUEST_NOT_FOUND and leave the request in draft with no new demand. This is a synthetic contract test, not evidence of a Production vulnerability or live policy state.
+- No application RPC, migration, Production data/schema, secret, grant, RLS policy, or persistent configuration was changed.
+
+### SECURITY test-hardening follow-up — verify the exact blocking backend
+
+- Commit [01077841](https://github.com/meridane/QimaTrade-MVP/commit/0107784162384ebe00ebb0daac5771aa21409387) tightens tests/sql/test-product-request-publish-revocation-before-membership-lock.sh: it captures the request-row holder's PostgreSQL backend PID and requires pg_blocking_pids(publish_pid) to contain that exact PID before revoking membership.
+- This prevents an unrelated lock wait from satisfying the test's synchronization condition. The assertion is more specific; the RPC, migration and production database remain untouched.
+- [QIMA CI #2364](https://github.com/meridane/QimaTrade-MVP/actions/runs/46318863726) is **IN PROGRESS** for commit 01077841. CodeQL #2286 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46318863683)) completed **SUCCESS**. At this checkpoint Verify is running browser tests and PostgreSQL 16/17.6 integration jobs are still active. No pass is claimed yet for the exact-blocker assertion.
+
+### Next SECURITY step
+
+Wait for CI #2364. Require the isolated QIMA security fixture to pass with the exact-blocker assertion and inspect its log marker. Keep all concurrency tests synthetic and disposable; live Supabase verification remains blocked by the inactive QIMA project.
