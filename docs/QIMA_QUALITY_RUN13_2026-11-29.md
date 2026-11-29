@@ -18,7 +18,7 @@
 
 ## Validation state
 - QIMA CI #2305 Verify: SUCCESS, **452 Playwright tests passed (37.1s)**. The new test passed in 282 ms.
-- PostgreSQL 16 and 17.6 jobs: IN PROGRESS at the full CREATE_OFFER runner write-privilege characterization step (step 26); no final CI conclusion claimed yet.
+- QIMA CI #2305: SUCCESS. PostgreSQL 16 completed 48/48 steps and PostgreSQL 17.6 completed 33/33 steps; both full CREATE_OFFER runner write-privilege characterizations passed.
 - CodeQL #2228: SUCCESS.
 - Vercel: FAILURE with external `build-rate-limit`; not an application test failure.
 
