@@ -275,3 +275,14 @@ Review the exact RPC authorization and RLS source against the fixture after futu
 ### Next SECURITY step
 
 Avoid adding duplicate NULL/membership assertions. Continue with a source-to-test review of the publish RPC's authorization order and its membership-revocation lock, only adding a regression if a distinct uncovered interleaving is demonstrated. Live verification remains blocked by the inactive Supabase project.
+
+### SECURITY follow-up — NULL request UUID at the RPC boundary (2026-11-30 05:31 KST)
+
+- Test-only commit [`ee6966b6`](https://github.com/meridane/QimaTrade-MVP/commit/ee6966b65b2b4a65d12add8eec10c2a342ebce81) adds a direct-RPC case to `supabase/fixtures/qima_product_request_publish_rpc_tests.sql`: authenticated user A calls `dt_publish_product_request(NULL::uuid, userA)` and must receive `PRODUCT_REQUEST_NOT_FOUND`.
+- The existing post-call state assertion then requires zero demands and the original product request to remain `draft`, covering both the NULL caller-ID and NULL request-ID denials without persistent writes.
+- This is a distinct RPC argument boundary from the already validated `p_user_id = NULL` case. No application RPC, migration, grant, RLS policy, or Production data was changed.
+- The code commit was pushed to the isolated SECURITY branch. At the last read, its QIMA CI and CodeQL workflow runs had not yet appeared in the commit's workflow-run list; the Vercel context showed the provider `build-rate-limit` failure. No test pass is claimed for this new assertion.
+
+### Next SECURITY step
+
+Wait for the QIMA CI Verify step `Run isolated QIMA security-contract fixture` and inspect its logs for the new NULL request-ID assertion. If the run is not triggered, diagnose the workflow trigger rather than treating the absence of a run as a pass.
