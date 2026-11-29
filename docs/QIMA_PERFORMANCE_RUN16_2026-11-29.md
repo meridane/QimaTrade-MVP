@@ -20,7 +20,8 @@ The benchmark now records `Local Hit Blocks` and `Local Read Blocks` alongside s
 ## Validation
 
 - Prior tenant-scoped benchmark: [CI #2318](https://github.com/meridane/QimaTrade-MVP/actions/runs/46244954826) passed 439 Playwright tests, the query-budget check, PostgreSQL 16 and 17.6, TypeScript, npm audit, build, CodeQL, and Vercel.
-- New validation: [CI #2323](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252830062) browser job: SUCCESS, **439 Playwright passed in 37.4 seconds**. The benchmark step (step 8) completed successfully on PostgreSQL 16 and 17.6. Both PostgreSQL jobs completed successfully, including the full runner write-privilege, RLS, wrapper-owner, explicit RPC ACL, legacy migration, and participant checks. 
+- New validation: [CI #2323](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252830062) browser job: SUCCESS, **439 Playwright passed in 37.4 seconds**. The benchmark step (step 8) completed successfully on PostgreSQL 16 and 17.6. Both PostgreSQL jobs completed successfully, including the full runner write-privilege, RLS, wrapper-owner, explicit RPC ACL, legacy migration, and participant checks. CI #2323 is **SUCCESS**; CodeQL #2246: SUCCESS; no unexpected job failures remain.
+
 ### Local-buffer measurements
 
 Both job logs confirm the temporary-table lookup uses local buffers, which the previous shared-only output omitted.
@@ -42,7 +43,6 @@ Both job logs confirm the temporary-table lookup uses local buffers, which the p
 | 100,000 | 0.0150 ms | 0.0261 ms | 0.0240 ms | 0.0444 ms | 5 | 0 |
 
 All six profiles used `Index Scan` on `qima_idempotency_bench_tenant_key`, returned one row, and reported zero shared hits/reads. Local hits were 4/4/5 and local reads zero on both versions. These are disposable-runner measurements, not Supabase Production latency.
-- CodeQL #2246 and #2251: SUCCESS.
 - Vercel Preview on the current PR head: FAILURE due provider `build-rate-limit`; this is an external Preview quota status, not a PostgreSQL benchmark failure.
 
 ## Interpretation
