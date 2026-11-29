@@ -240,3 +240,11 @@ Inspect the new CI run for the membership-contract fixture and confirm the NULL 
 - PostgreSQL reported `psql:/dev/stdin:182: ERROR: syntax error at or near "$"` in `qima_product_request_publish_rpc_tests.sql`. The newly inserted DO blocks had malformed dollar-quote delimiters (`$` instead of a matching tag), so the SQL fixture stopped before completing the new NULL caller assertion.
 - Corrected in test-only commit [`79c3ac9a`](https://github.com/meridane/QimaTrade-MVP/commit/79c3ac9a1ce5afbc0957051245d6e32baefc9bab) using distinct matching tags `$mismatch_user$`, `$null_user$`, and `$state_check$`. The existing mismatch test, new NULL test, and post-call no-write assertions are now individually delimited. No RPC/migration/policy/application code changed.
 - The SQL test is **not yet validated**. A fresh QIMA CI/CodeQL run for `79c3ac9a` is required; the previous #2351 Verify failure remains recorded and is not reclassified as success.
+
+
+### QIMA CI #2352 started — corrected NULL caller fixture (2026-11-30 03:18 KST)
+
+- Corrected test commit: `79c3ac9a1ce5afbc0957051245d6e32baefc9bab`.
+- [QIMA CI #2352](https://github.com/meridane/QimaTrade-MVP/actions/runs/46295047336): **PENDING** at first read; no jobs published yet.
+- [CodeQL #2275](https://github.com/meridane/QimaTrade-MVP/actions/runs/46295047288): **IN PROGRESS**.
+- No pass is claimed for the NULL caller regression until Verify step 70 completes the isolated QIMA security fixture. The prior #2351 Verify failure remains a real, recorded test-fixture failure.
