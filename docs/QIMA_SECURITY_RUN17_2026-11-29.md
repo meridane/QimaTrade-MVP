@@ -106,3 +106,13 @@ Wait for the new SECURITY CI run. Require both PostgreSQL versions to pass the n
 ## Safety
 
 No Supabase Production data, migration, secret, grant, RLS policy, or configuration was modified. No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+
+## Follow-up — disposable runner guard aligned with added RLS migrations (2026-11-30)
+
+- QIMA CI run [#2344](https://github.com/meridane/QimaTrade-MVP/actions/runs/46275122795) on code commit `e72bc8de` and [#2345](https://github.com/meridane/QimaTrade-MVP/actions/runs/46275144319) on `5d93e1bd` both completed with the Verify job and PostgreSQL 17.6 job **SUCCESS**, while the PostgreSQL 16 integration job failed at `Verify legacy migration runner rejects unsafe database URLs`.
+- The exact failure was a stale mock contract in `tests/sql/test-legacy-messages-runner-guard.sh`: the SECURITY branch had extended `run-legacy-messages-rls-regression.sh` to invoke the two Decision Tree membership migrations and `dt-memberships-rls-regression.sql`, but the runner-guard mock still rejected those newly valid `psql -f` calls as unexpected (exit 90). This was a disposable test-harness mismatch, not a PostgreSQL authorization failure.
+- Corrected the mock to accept and record `20260829090000_create_decision_tree_v1.sql`, `20260901090000_security_gate_dt_v1.sql`, and `dt-memberships-rls-regression.sql`. The success-path expected event sequence now asserts all three calls in order; the injected migration-failure path still requires early exit and the EXIT cleanup.
+- Fix commit: [`7b05d5f1`](https://github.com/meridane/QimaTrade-MVP/commit/7b05d5f171eee4de1bcaeb6bcc09d029ea0cbeaf). A new QIMA CI run is required before the membership RLS regression is considered validated.
+- The previous #2344/#2345 PostgreSQL 17.6 jobs passed, but the new RLS migration-backed test was not reached on PostgreSQL 16 because the guard test stopped the job first. No pass is inferred for the new regression.
+- No Production schema/data, migration, secret, grant, RLS policy, or persistent configuration was changed. All new RLS assertions remain in the disposable CI database.
