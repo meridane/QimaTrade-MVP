@@ -90,3 +90,44 @@ The Supabase project QIMA (`yyulzlnrfcbaxovzjbnh`) remains `INACTIVE`. Live depl
 ## Safety
 
 No Supabase Production data, schema, migration, secret, grant, RLS policy or persistent configuration was changed. All new SQL runs only in the disposable CI database. No Production deployment, PR merge, force-push or branch-protection change was performed.
+
+
+---
+
+## QA SECURITY closeout — CI #2346 and follow-up fail-closed cases (2026-11-30 01:21 KST)
+
+### CI #2346 final result
+
+- [QIMA CI #2346](https://github.com/meridane/QimaTrade-MVP/actions/runs/46282649857), on code commit 7b05d5f171eee4de1bcaeb6bcc09d029ea0cbeaf, completed **SUCCESS**.
+- Verify job 141408100605: **SUCCESS**, **470 Playwright passed (35.8s)**; TypeScript, dependency audit, production build, Chromium and the isolated security fixture passed.
+- PostgreSQL 16 integration job 141408100574: **SUCCESS**. Its steps confirm:
+  - the legacy migration runner URL/cleanup guard passed;
+  - both Decision Tree source migrations were applied to the disposable migration database;
+  - tests/sql/dt-memberships-rls-regression.sql executed;
+  - output: DT_MEMBERSHIPS synthetic RLS regression passed: authenticated users see only their own memberships/tenants; writes and anon access are denied;
+  - the disposable migration database was absent after EXIT cleanup.
+- PostgreSQL 17.6 compatibility job 141408100403: **SUCCESS**. It does not run the legacy migration-backed RLS runner, so this is not described as a second RLS validation.
+- CodeQL #2269: **SUCCESS**.
+- The two prepared-transaction failure-injection jobs concluded FAILURE at their expected injected steps; their independent assertion jobs succeeded. The skipped-result harness is intentionally SKIPPED and its assertion succeeded. The overall QIMA CI #2346 conclusion is **SUCCESS**.
+
+### Additional fail-closed RLS cases
+
+Code/test commit f641d3bba44aaaf715851c6805545c9046b4b26c extends tests/sql/dt-memberships-rls-regression.sql with two non-duplicative cases:
+
+1. A valid authenticated identity with no membership sees zero membership and tenant rows, and dt_has_tenant_access returns false for both synthetic tenants.
+2. An authenticated session with no JWT subject has auth.uid() IS NULL, sees no tenant-scoped rows, and receives false from the tenant-access helper.
+
+A third synthetic auth user is inserted into the disposable fixture but is not assigned any tenant membership. No application policy or migration was changed.
+
+### CI #2347 — new cases not yet validated
+
+- [QIMA CI #2347](https://github.com/meridane/QimaTrade-MVP/actions/runs/46283797535) is **IN PROGRESS** on f641d3bb.
+- At the latest inspection, Verify was building, PostgreSQL 16 and PostgreSQL 17.6 were running their integration suites, and no result for the two new cases was yet available.
+- CodeQL #2270 is **IN PROGRESS**.
+- The new no-membership and missing-subject assertions must not be called passed until the PostgreSQL 16 runner reaches the RLS test and the job completes successfully.
+
+### Risk and safety boundary
+
+- Confirmed in the repository and disposable CI: RLS is enabled, authenticated reads are scoped by user_id = auth.uid(), the SECURITY DEFINER tenant helper is pinned to search_path = public, and the tested identities are isolated as expected.
+- Not established: the deployed Production policy/grants or any exploitable Production vulnerability. The QIMA Supabase project remains inactive, so live state is unavailable.
+- All new identities and rows are synthetic and confined to disposable PostgreSQL CI. No Production data, migration, secret, grant, RLS policy or persistent configuration was changed. No Production deployment, merge, force-push or protection-rule change was performed.
