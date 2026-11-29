@@ -285,3 +285,15 @@ Wait for the two PostgreSQL jobs in #2365 if a fully green check on the current 
 ### Next TESTS step
 
 Keep the existing requestId matrix stable. The next useful test should target a distinct recovery or concurrency boundary in the publish flow, not duplicate nullish-fallback or whitespace cases. Any new test must preserve the one-RPC/no-retry contract and assert the final state.
+
+
+### TESTS follow-up review — publish RPC 429 coverage (2026-11-30 08:15 KST)
+
+- Re-read `tests/e2e/action-runtime-publish-product-request.spec.ts` and `lib/actions/runtime.ts` on the current TESTS branch.
+- The suspected publish-RPC rate-limit gap is already covered by the existing test `PUBLISH_PRODUCT_REQUEST runtime does not retry a publish RPC HTTP 429 or expose diagnostics`. Its synthetic response includes `Retry-After: 0`; the assertion requires exactly one definition lookup and one publish RPC, no redirect, a stable `UPSTREAM_RATE_LIMITED` message, and no raw `details`/ `hint` text.
+- The same file also covers action-definition 408/429, publish 408, publish 401/403, and publish 500/502/503/504. No duplicate test was added.
+- This was a source review only; no test execution is attributed to this documentation commit. The previously recorded #2362/#2365 Playwright and PostgreSQL results remain the validation evidence.
+
+### Next TESTS step
+
+Avoid duplicating the existing upstream status matrix. Select a new regression only when a distinct state transition or recovery behavior is identified; preserve the exact no-retry and no-redirect assertions.
