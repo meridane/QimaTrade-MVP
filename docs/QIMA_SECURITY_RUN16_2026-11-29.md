@@ -41,3 +41,14 @@ The new tests characterize synthetic network resets and verify that route respon
 Complete CI #2336 on the new HEAD. If both route cases pass, close this synthetic transport-boundary regression. Keep live RLS/grant/schema verification blocked until an authorized active staging environment exists.
 
 No Supabase Production data, schema, migration, secret, grant, RLS policy or persistent configuration was modified. No Production deployment, PR merge, force-push or branch-protection change was performed.
+ 
+## Follow-up — structured upstream RPC diagnostics
+
+- Added a disposable mock PostgREST failure mode that returns a synthetic HTTP 500 with a private-looking message, SQL details, and hint.
+- Added a route-level regression requiring the exact generic public response { error: "Unable to publish product request." }, with no service-role marker, SQL detail, or internal hint in the response.
+- The fixture resets the new fault target through both membership-fixture reset and the test's finally cleanup.
+- Code/test commits: ac73a6810ff5136cfbe13234756a85d7c2b5806b and 20906d5d35e86678e25036b6c6295b0cc4884e98.
+- Prior route transport-reset run [QIMA CI #2336](https://github.com/meridane/QimaTrade-MVP/actions/runs/46258350347): SUCCESS; CodeQL #2259: SUCCESS.
+- New structured-diagnostic run [QIMA CI #2337](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261531204): IN PROGRESS at checkpoint; browser fixture and PostgreSQL privilege-characterization steps were still running. CodeQL #2260: SUCCESS.
+- This is synthetic route-boundary evidence only; it does not establish a Production disclosure or exploit.
+- No Supabase Production data/schema, migration, secret, grant, RLS policy, deployment, merge, force-push, or protection setting was changed.
