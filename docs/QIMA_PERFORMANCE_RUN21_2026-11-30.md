@@ -26,7 +26,7 @@ At 200 observations, the empirical 95th percentile has approximately ten observa
 ## Validation status at this checkpoint
 
 - [QIMA CI #2367](https://github.com/meridane/QimaTrade-MVP/actions/runs/46319143964) for the latest code/test commit 9352abe7512973c9277ec83fcc291539f1cf4c06 is **PENDING**.
-- [CodeQL #2289](https://github.com/meridane/QimaTrade-MVP/actions/runs/46319143961) is **IN PROGRESS**.
+- [CodeQL run 46319143961](https://github.com/meridane/QimaTrade-MVP/actions/runs/46319143961) completed **SUCCESS**.
 - Vercel Preview reports the provider build-rate-limit status for the latest code commit; this is not a GitHub Actions test result.
 - The previous QA486 30-sample results remain the historical baseline. No 200-sample result is claimed until CI #2367's PostgreSQL 16 and 17.6 benchmark logs complete.
 
