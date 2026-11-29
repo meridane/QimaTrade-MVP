@@ -31,7 +31,7 @@ async function executePublishProductRequestRuntime(
     version: 1,
     status: "published",
   }],
-  publishInputOverrides: { userId?: string; tenantId?: string } = {},
+  publishInputOverrides: { userId?: string; tenantId?: string; requestId?: string } = {},
 ) {
   const requestId = "60000000-0000-4000-8000-000000000001";
   const userId = "40000000-0000-4000-8000-000000000001";
@@ -276,6 +276,26 @@ async function executePublishProductRequestRuntime(
     });
   }
 }
+
+test("PUBLISH_PRODUCT_REQUEST runtime rejects blank request IDs before any RPC", async () => {
+  const outcome = await executePublishProductRequestRuntime(
+    null,
+    "publish",
+    200,
+    undefined,
+    null,
+    null,
+    null,
+    200,
+    undefined,
+    { requestId: " \\t\\n " },
+  );
+
+  expect(outcome.result).toBeNull();
+  expect(outcome.errorMessage).toBe("PRODUCT_REQUEST_ID_REQUIRED");
+  expect(outcome.requests).toEqual([]);
+  expect(outcome.redirectTargetHits).toBe(0);
+});
 
 test("PUBLISH_PRODUCT_REQUEST runtime does not follow action-definition RPC redirects", async () => {
   for (const status of [301, 302, 303, 307, 308] as const) {
