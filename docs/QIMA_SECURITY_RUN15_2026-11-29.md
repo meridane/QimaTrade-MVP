@@ -23,7 +23,6 @@ No migration or Production configuration was changed in this run.
 
 - Earlier QA430/QA91 baseline: CI #2320 passed 467 Playwright and the PostgreSQL integration/privilege checks on PostgreSQL 16 and 17.6.
 - First QA489 attempt: [CI #2321](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252819128) failed in both PostgreSQL integration jobs because the test file contained double-escaped E-string literals (for example, literal backslash+t rather than a tab). This was a test-authoring defect, not evidence of a product defect.
-- Corrected file was re-read from GitHub and confirmed to contain single-backslash PostgreSQL E-string escapes.
 - Corrected code commit: `673e3e4646ae1826cdf26b84838256c906697bf8`; the test file was re-read from GitHub and confirmed to contain single-backslash PostgreSQL E-string escapes.
 - The code-commit run [CI #2325](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252901497) remained pending with no jobs at the latest poll.
 - The current PR-head documentation commit `cc11f3be44e5a6862eba8b6fc7733581a63078e9` triggered [CI #2326](https://github.com/meridane/QimaTrade-MVP/actions/runs/46253002662). On both PostgreSQL 16 and 17.6, step 7's isolated integration runner completed successfully; it invokes `tests/sql/test-create-offer-required-name.sql`, so QA489 passed on both versions. Replay/default/validation and catalog checks through step 25 also passed. The final full runner write-privilege characterization (step 26) remains in progress on both versions. The browser job is SUCCESS with **467 Playwright passed in 38.4 seconds**; npm audit, TypeScript, build, Chromium, and the QIMA security fixture also passed. CodeQL #2249: SUCCESS. CI #2325 remained queued without jobs; #2326 is the active corrected-snapshot run. No unexpected failures were reported.
@@ -36,4 +35,4 @@ QA489 is synthetic regression coverage only. It does not establish exploitation 
 
 ## Next step
 
-Wait for CI #2325 to complete on PostgreSQL 16 and 17.6. If the POSIX whitespace matrix fails, inspect the exact failing case and correct only the test or validation contract supported by evidence.
+Wait for CI #2326 to finish the final PostgreSQL 16 and 17.6 runner write-privilege characterization. QA489 itself has already passed in the integration runner on both versions. If the remaining characterization fails, inspect its exact evidence before changing anything.
