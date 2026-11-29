@@ -63,3 +63,27 @@
 - QIMA Supabase project `yyulzlnrfcbaxovzjbnh` reports INACTIVE. No database query, migration application, data change, grant, secret or RLS-policy change was performed.
 - The new migration is branch-only and has not been applied to Supabase Production.
 - PR #26 remains untouched; no merge, force-push, deployment or protection change.
+
+
+## Corrected migration and post-push validation checkpoint — 2026-11-29 16:45 KST
+
+### Root cause of QIMA CI #2312
+- QIMA CI [#2312](https://github.com/meridane/QimaTrade-MVP/actions/runs/46235212837) failed on PostgreSQL 16 and 17.6 after the function definition had closed at the first `$function$;`. An orphaned duplicate tail beginning with `THEN` remained after that delimiter, so PostgreSQL parsed it as a standalone statement and reported `syntax error at or near "THEN"`.
+- This was a migration-file construction defect, not a PostgreSQL-version difference. The actual `IF p_name IS NULL OR p_name ~ '^[[:space:]]*$' THEN` guard was present in the complete function body.
+
+### Corrections
+- Commit `592ab1e0ffe00744bc10c5e461dbab11737a94c9` removes only the orphaned duplicate tail. The resulting migration is 6,835 characters, contains exactly one PL/pgSQL function body (two `$function$` delimiters), retains the complete body and ends at the first function terminator.
+- Commit `1e414977eb7d62845b0856fc6b5a8cbdd1aa9e32` strengthens QA430's no-write assertion to query the exact invalid name `E' \\t\\n'`, matching the spaces/tab/newline value passed to the RPC. This avoids a false-negative assertion that previously checked only three spaces.
+- The integration runner explicitly invokes `tests/sql/test-create-offer-required-name.sql` immediately after applying the migration. QA94 separately covers SQL NULL and now expects the same early `OFFER_NAME_REQUIRED` domain error while retaining table-count atomicity assertions.
+
+### Validation evidence
+- On commit `592ab1e0`, QIMA CI [#2313](https://github.com/meridane/QimaTrade-MVP/actions/runs/46239501244) Verify completed **SUCCESS** with **467 Playwright tests passed (35.3s)**; dependency audit, TypeScript, production build, Chromium and the isolated QIMA security fixture succeeded.
+- In #2313, the PostgreSQL 16 integration step 7 and PostgreSQL 17.6 integration step 7 both completed **SUCCESS**. Subsequent regression steps through the final privilege-characterization step also succeeded; step 26 (full runner write-privilege characterization) remained **IN PROGRESS** at this checkpoint on both versions, so the overall run is not called successful.
+- CodeQL [#2236](https://github.com/meridane/QimaTrade-MVP/actions/runs/46239501302) on `592ab1e0` completed SUCCESS.
+- On the latest code/test HEAD `1e414977`, QIMA CI [#2314](https://github.com/meridane/QimaTrade-MVP/actions/runs/46239523481) was **PENDING with no jobs published** at this checkpoint; CodeQL [#2237](https://github.com/meridane/QimaTrade-MVP/actions/runs/46239523489) completed SUCCESS. The latest exact-name no-write assertion therefore still awaits a CI execution.
+- The branch's Vercel status for the latest HEAD was PENDING at this checkpoint.
+
+### Evidence boundary and safety
+- QA430 and QA94 run only in the disposable PostgreSQL fixture and end with rollback. Their success does not establish a Production exploit or prove the live schema has the same shape.
+- QIMA Supabase project `yyulzlnrfcbaxovzjbnh` was re-read and remains **INACTIVE** (PostgreSQL 17.11.0.003, `ap-southeast-1`). No branch was created and no database call, reactivation or live schema inspection was attempted.
+- The new migration remains branch-only. No Production data/schema, migration application, secret, grant, RLS policy or persistent setting was changed. No Production deployment, PR merge, force-push or branch-protection change was performed.
