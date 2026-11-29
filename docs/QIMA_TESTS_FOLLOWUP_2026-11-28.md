@@ -172,3 +172,13 @@ Inspect the new test in the Verify log, then wait for PostgreSQL 16/17.6 and Cod
 - The migration-provenance inventory remains unchanged: the 20-file PR #26 migration tree does not create `public.idempotency_keys`; one migration consumes it and the disposable fixture defines it. This is a repository provenance gap, not proof that the live table is absent or incompatible. No duplicate fixture-only schema test was added.
 - QA340 remains blocked on the product decision for retry/idempotency semantics after a lost response. No behavior change is inferred or made.
 - No Supabase Production data/schema, migration, secret, grant, RLS policy, persistent configuration, Production deployment, merge, force-push or branch-protection change was made. This closeout is documentation-only; the test evidence belongs to CI #2125.
+
+
+## Publish RPC HTTP 408 timeout boundary — interim CI checkpoint — 2026-11-29
+
+- TESTS PR #28 remains OPEN / DRAFT / not merged. The tested code/test commit is `561c7562c5a7af1541eb751fac6f591fe8f7c6e1`; this journal update is documentation-only.
+- Added two distinct synthetic timeout cases to `tests/e2e/action-runtime-publish-product-request.spec.ts`: action-definition RPC HTTP 408 must fail closed before publication, and publish RPC HTTP 408 must not retry, follow redirects, or expose backend diagnostics. Both fixtures include `Retry-After: 0` to verify that the runtime does not retry.
+- QIMA CI run [46224391493](https://github.com/meridane/QimaTrade-MVP/actions/runs/46224391493) has Verify job `141226045042` **SUCCESS**: **471 Playwright tests passed (34.6 s)**. The job also completed dependency audit, TypeScript, production build, Chromium and the isolated QIMA security-contract fixture successfully. Its log explicitly shows both new HTTP 408 cases passing.
+- CodeQL [46224391472](https://github.com/meridane/QimaTrade-MVP/actions/runs/46224391472) completed **SUCCESS**. Vercel Preview for the tested commit is **SUCCESS**.
+- PostgreSQL 16 job `141226045126` and PostgreSQL 17.6 job `141226045059` remain **IN PROGRESS** at the full CREATE_OFFER runner write-privilege characterization. The overall CI run is not yet declared complete; no PostgreSQL conclusion is claimed here.
+- This is synthetic runtime coverage only. No application runtime behavior, database data/schema, Supabase migration, secret, grant, RLS policy, Production deployment, merge, force-push or branch protection was changed.
