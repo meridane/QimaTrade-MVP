@@ -348,3 +348,23 @@ test("commercial Other shortcut is an action button and focuses its custom field
 
   expect(serialized).toBe("Other: Custom inspection window");
 });
+
+
+test("invalid browser locale falls back safely for supplier geography", async ({ page, request }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "language", {
+      configurable: true,
+      get: () => "invalid_locale_tag",
+    });
+  });
+
+  await authenticatePage(page, request, `/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+  await page.goto(`/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+
+  await expect(
+    page.getByRole("button", { name: "Supplier geography: South Korea" }),
+  ).toBeVisible();
+  expect(pageErrors.some((message) => message.includes("Incorrect locale information"))).toBe(false);
+});
