@@ -48,3 +48,12 @@ psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
   -f "$ROOT/supabase/migrations/20261028180000_fix_message_participant_authorization.sql"
 psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
   -f "$ROOT/tests/sql/legacy-messages-migration-assertions.sql"
+
+# Exercise the actual Decision Tree membership RLS migrations in this same
+# disposable database; the minimal auth.users table is provided by the fixture.
+psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
+  -f "$ROOT/supabase/migrations/20260829090000_create_decision_tree_v1.sql"
+psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
+  -f "$ROOT/supabase/migrations/20260901090000_security_gate_dt_v1.sql"
+psql "$MIGRATION_DATABASE_URL" -X -v ON_ERROR_STOP=1 \
+  -f "$ROOT/tests/sql/dt-memberships-rls-regression.sql"
