@@ -135,3 +135,13 @@
 - PostgreSQL 16 job `141226383104` and PostgreSQL 17.6 job `141226383299` remain **IN PROGRESS** at the full CREATE_OFFER runner write-privilege characterization. The overall CI run is not yet declared complete.
 - Vercel Preview for this commit is still **PENDING** at this checkpoint. The browser test does not replace a real screen-reader certification.
 - No application behavior, API/business contract, Supabase Production data/schema, migration, secret, grant, RLS policy, Production deployment, merge, force-push or branch protection was changed.
+
+
+## International Market selector — final CI closeout — 2026-11-29 14:15 KST
+
+- QUALITY PR #30 remains OPEN / DRAFT / not merged. The tested code/test commit is `16ae4e2f5c50bd01cfe49ee0068c9dc71978834b`; current branch HEAD `28f11bffe7b5dcee1c276cecb4f0d8b48de3c19d` is a documentation-only `[skip ci]` closeout.
+- QIMA CI [#2297](https://github.com/meridane/QimaTrade-MVP/actions/runs/46224499603) completed **SUCCESS**. Verify job `141226383344` completed **SUCCESS** with **451 Playwright tests passed (34.6 s)**. The International Market regression passed in 341 ms and confirms the option is selectable and serialized for Target Market but is not offered for Supplier Geography.
+- PostgreSQL 16 job `141226383104` and PostgreSQL 17.6 job `141226383299` both completed **SUCCESS**. TypeScript, dependency audit, Next.js production build, Chromium and the isolated QIMA security-contract fixture also passed. CodeQL [#2220](https://github.com/meridane/QimaTrade-MVP/actions/runs/46224499485) completed **SUCCESS**.
+- Vercel Preview for tested code commit `16ae4e2f` completed **SUCCESS**. The current documentation-only HEAD is not represented as a fresh application deployment or test run.
+- This test verifies an existing selector contract and does not change application behavior, API payloads or business rules. It is browser/accessibility-oriented coverage, not a certification by a physical screen reader.
+- No Supabase Production data/schema, migration, secret, grant, RLS policy, persistent configuration, Production deployment, merge, force-push or branch-protection change was made. This closeout is documentation-only; the test evidence belongs to CI #2297 on the code/test commit.
