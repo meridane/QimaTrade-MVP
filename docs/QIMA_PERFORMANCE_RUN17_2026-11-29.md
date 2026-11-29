@@ -49,3 +49,9 @@ No Supabase Production data, schema, migration, secret, grant, RLS policy or per
 - New validation [QIMA CI #2338](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261628566): IN PROGRESS at checkpoint. Verify was through dependency audit; TypeScript/build/browser and both PostgreSQL jobs were still running. CodeQL #2261: IN PROGRESS.
 - No new p50/p95 result is claimed for this static placement guard. No application query, index, or business contract was changed.
 - No Supabase Production data/schema, migration, secret, grant, RLS policy, deployment, merge, force-push, or protection setting was changed.
+
+## CI progress update — QIMA CI #2338
+
+- Verify job is now **SUCCESS**: static query-budget/plan-guard assertions, dependency audit, TypeScript, Next.js production build, Chromium/browser suite, and the isolated QIMA security-contract fixture completed successfully.
+- CodeQL #2261 is **SUCCESS**.
+- PostgreSQL 16 and PostgreSQL 17.6 jobs remain **IN PROGRESS**, both at the final full CREATE_OFFER runner write-privilege characterization. The benchmark guard's SQL execution is not yet attributed a final result for this new commit; the overall QIMA CI run remains in progress.
