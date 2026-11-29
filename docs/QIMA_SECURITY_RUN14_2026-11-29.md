@@ -22,8 +22,8 @@
 - `c7093cfb` — public error mapper regression assertion.
 
 ## Validation state
-- QIMA CI #2309: PENDING at the latest read; no jobs published yet.
-- CodeQL #2232: IN PROGRESS at the latest read.
+- QIMA CI #2309: IN PROGRESS. Verify is in the production-build step; PostgreSQL 16 has entered the isolated CREATE_OFFER integration/concurrency step and PostgreSQL 17 is running the same integration phase. No unexpected failed steps were observed at the latest read.
+- CodeQL #2232: SUCCESS.
 - Vercel: FAILURE with external `build-rate-limit`; not an application test result.
 - No QA430 PostgreSQL pass is claimed until CI #2309 completes.
 - Existing security validation CI #2298 remains successful (467 Playwright; PostgreSQL 16/17.6; CodeQL).
