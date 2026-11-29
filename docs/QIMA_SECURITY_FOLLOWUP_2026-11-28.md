@@ -368,3 +368,12 @@ Wait for the final-head Verify and CodeQL workflows to complete; inspect the exa
 - The Verify log contains two `ECONNRESET: Auth network connection reset` diagnostics while the full 466-test suite completed successfully. They did not produce a failed test in this run; treat them as transient test-environment noise unless they recur or correlate with a failing assertion.
 - The runtime-specific mapper returns the generic public message for unexpected exceptions while keeping the attribute-query error contract distinct. The regression uses synthetic Error/PostgREST sentinels; it does not establish a Production information disclosure or a live Supabase outage.
 - No Supabase Production data/schema, migration, secret, grant, RLS policy or persistent configuration was changed. No Production deployment, PR merge, force-push or branch-protection change was performed. No new tests were run for this documentation-only closeout.
+
+
+## Auth HTTP 408 fail-closed regression — interim checkpoint — 2026-11-29
+
+- SECURITY PR #27 remains OPEN / DRAFT / not merged. Current branch HEAD is `47f074bc96a665a50a47fe5d54dd8a2cbd63b5cd`; the tested code candidate adds a synthetic HTTP 408 case to the publish-route authentication failure matrix.
+- The route test verifies that Auth HTTP 408 returns the existing generic unauthenticated response and performs no tenant-membership lookup, action-definition lookup, or publish RPC. This is a synthetic fail-closed contract test, not evidence of a Production authentication failure.
+- The first test commit `76ec8b9d` added 408 to the route matrix, but source review found the disposable Auth fixture allowlist did not yet accept 408. The fixture allowlist was therefore updated in `47f074bc` before claiming a passing result. The older CI run [46224472924](https://github.com/meridane/QimaTrade-MVP/actions/runs/46224472924) is for the superseded `76ec8b9d` snapshot and is not used as final validation.
+- QIMA CI [46224531208](https://github.com/meridane/QimaTrade-MVP/actions/runs/46224531208) for the corrected HEAD is **PENDING**. CodeQL [46224531202](https://github.com/meridane/QimaTrade-MVP/actions/runs/46224531202) completed **SUCCESS**. Vercel Preview reports the external `build-rate-limit` quota failure for this HEAD.
+- No RLS policy, grant, secret, migration or Supabase Production data/schema was changed. No live database was queried, no Production deployment was made, and no PR was merged or force-pushed.
