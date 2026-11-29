@@ -8,6 +8,7 @@ const actionDefinitionRequests = [];
 const publishRequests = [];
 let membershipRows = null;
 let authUserStatus = 200;
+let publishRouteTransportFailureTarget = null;
 
 const session = {
   access_token: "qa251-access-token",
@@ -134,6 +135,28 @@ const server = createServer(async (request, response) => {
     return;
   }
 
+  if (request.method === "POST" && url.pathname === "/__test/publish-route-fixture") {
+    try {
+      const body = await readJsonBody(request);
+      if (
+        !body ||
+        typeof body !== "object" ||
+        Array.isArray(body) ||
+        ![null, "definition", "publish"].includes(body.transportFailureTarget)
+      ) {
+        sendJson(response, 400, { error: "INVALID_PUBLISH_ROUTE_FIXTURE" });
+        return;
+      }
+      publishRouteTransportFailureTarget = body.transportFailureTarget;
+      actionDefinitionRequests.length = 0;
+      publishRequests.length = 0;
+      sendJson(response, 200, { configured: true });
+    } catch {
+      sendJson(response, 400, { error: "INVALID_PUBLISH_ROUTE_FIXTURE" });
+    }
+    return;
+  }
+
   if (request.method === "GET" && url.pathname === "/__test/publish-route-requests") {
     sendJson(response, 200, {
       memberships: membershipRequests,
@@ -216,6 +239,10 @@ const server = createServer(async (request, response) => {
     try {
       const payload = await readJsonBody(request);
       actionDefinitionRequests.push(payload);
+      if (publishRouteTransportFailureTarget === "definition") {
+        response.destroy();
+        return;
+      }
       if (payload?.p_action_key !== "PUBLISH_PRODUCT_REQUEST" || payload?.p_version !== 1) {
         sendJson(response, 400, { code: "PGRST_QIMA_DEFINITION", message: "Unexpected synthetic action definition" });
         return;
@@ -240,6 +267,10 @@ const server = createServer(async (request, response) => {
     try {
       const payload = await readJsonBody(request);
       publishRequests.push(payload);
+      if (publishRouteTransportFailureTarget === "publish") {
+        response.destroy();
+        return;
+      }
       if (payload?.p_user_id !== session.user.id || typeof payload?.p_request_id !== "string") {
         sendJson(response, 400, { code: "PGRST_QIMA_PUBLISH", message: "Unexpected synthetic publish request" });
         return;
