@@ -86,3 +86,10 @@ The current tests deliberately characterize the ambiguous legacy INSERT without 
 - The corrected source was re-read and its source characters are exactly one backslash before t and one before n, which TypeScript interprets as tab and newline.
 - [QIMA CI #2341](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261856693) is now **PENDING** on the corrected code commit; CodeQL #2264 is **SUCCESS**.
 - No runtime behavior was changed in response to the test failure. The trim/type guard remains the intended defensive normalization. Final validation is pending #2341.
+
+### Exact CI #2340 failure evidence
+
+- Verify job 141343056050: **FAILURE** in browser smoke tests. Playwright reported **432 passed, 1 failed, 41 did not run**.
+- The sole failure was the new test at tests/e2e/action-runtime-publish-product-request.spec.ts:280; the received result showed literal backslash+t/backslash+n characters in requestId, confirming the pre-correction test supplied a non-whitespace string.
+- TypeScript check, production build, dependency audit, and isolated QIMA security-contract fixture all succeeded in that job. PostgreSQL 16 and 17.6 jobs were still in progress at their final runner write-privilege characterization when last checked.
+- Corrected commit 70303adbb25f6f9b13a0f0d021cf73f70184a97a has the proper single-backslash TypeScript escape. Its CI #2341 remains PENDING with no jobs published, queued behind the earlier pull-request run.
