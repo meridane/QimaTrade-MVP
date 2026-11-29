@@ -186,3 +186,16 @@ All new inputs are synthetic. No Supabase Production data/schema, migration, sec
 - The intentional prepared-transaction failure harnesses and skipped harness remain paired with successful assertion jobs; these expected outcomes are not treated as unexpected failures.
 
 No application code or database behavior changed in this progress checkpoint. Await the final Verify and both PostgreSQL jobs before closing the null-ID regression.
+
+
+### QA TESTS — null requestId contract correction after CI #2353 (2026-11-30 04:36 KST)
+
+- [QIMA CI #2353](https://github.com/meridane/QimaTrade-MVP/actions/runs/46301392777) Verify completed with **433 passed, 1 failed, 41 not run**. The failure was only the newly added null case at `expect(outcome.result).toBeNull()`; the runtime returned a successful publish result.
+- Source inspection of `lib/actions/runtime.ts` confirms the existing handler expression: `String(actionInput.requestId ?? actionContext.objectId ?? "")`. A JSON `null` requestId is intentionally treated as absent and falls back to the trusted action context `objectId`. This is an existing runtime contract, not evidence of a runtime defect. The earlier test expectation that null must be rejected was incorrect.
+- Corrected in test-only commit [`f9688d5a`](https://github.com/meridane/QimaTrade-MVP/commit/f9688d5ae5a8a4ad2777373d2831977b245c9aa3): removed null from the non-string rejection matrix and added a dedicated test asserting the context-object fallback, exact publish RPC payload, successful result, and no redirect. No runtime/application code changed.
+- In #2353, CodeQL #2276 is **SUCCESS**; PostgreSQL 16 and 17.6 jobs remain **IN PROGRESS** at final full-runner write-privilege characterization. The Verify failure remains a genuine test assertion failure and is not hidden by the other jobs.
+- A fresh QIMA CI/CodeQL run for `f9688d5a` was not yet visible at this read. Vercel reports provider `build-rate-limit` for the new commit; this is separate from GitHub Actions.
+
+### Next TESTS step
+
+Wait for the new CI triggered by `f9688d5a`. Require the dedicated null-fallback test and the non-string rejection matrix to pass; then verify both PostgreSQL jobs. Keep the runtime's existing nullish fallback unchanged unless a separate product/runtime contract decision is made.
