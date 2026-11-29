@@ -273,6 +273,9 @@ test("CREATE_OFFER idempotency benchmark is isolated and runs once per PostgreSQ
   expect(benchmark).toContain("QA486 tenant-scope rows=% same_key_tenants=% tenant_key_rows=%");
   expect(benchmark).toContain("ON COMMIT DROP");
   expect(benchmark).toContain("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)");
+  expect(benchmark).toContain("Local Hit Blocks");
+  expect(benchmark).toContain("Local Read Blocks");
+  expect(benchmark).toContain("local_hits=% local_reads=%");
   expect(benchmark).toContain("QA486 environment");
   for (const setting of [
     "server_version",
