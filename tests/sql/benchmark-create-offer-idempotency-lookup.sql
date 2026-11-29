@@ -3,6 +3,25 @@
 -- application latency or Supabase Production benchmark.
 BEGIN;
 
+-- Record planner/cache settings beside every run so timings can be compared
+-- only when the disposable PostgreSQL environments are materially equivalent.
+DO $qa486_environment$
+BEGIN
+  RAISE NOTICE
+    'QA486 environment server_version=% block_size=% shared_buffers=% work_mem=% effective_cache_size=% random_page_cost=% seq_page_cost=% effective_io_concurrency=% jit=% track_io_timing=%',
+    current_setting('server_version'),
+    current_setting('block_size'),
+    current_setting('shared_buffers'),
+    current_setting('work_mem'),
+    current_setting('effective_cache_size'),
+    current_setting('random_page_cost'),
+    current_setting('seq_page_cost'),
+    current_setting('effective_io_concurrency'),
+    current_setting('jit'),
+    current_setting('track_io_timing');
+END
+$qa486_environment$;
+
 CREATE TEMP TABLE qima_idempotency_bench (
   key text NOT NULL,
   action_id uuid NOT NULL,
