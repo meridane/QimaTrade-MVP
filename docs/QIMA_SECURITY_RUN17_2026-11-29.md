@@ -185,3 +185,19 @@ The assertion is synthetic and runs only in the disposable migration test databa
 - Verify job is still **IN PROGRESS** at browser smoke tests. Dependency audit, TypeScript and production build have completed without a failed step.
 - PostgreSQL 16 is at the supported-currency/replay integration sequence; PostgreSQL 17.6 is running the initial CREATE_OFFER integration/concurrency suite. No failed step was present at this read.
 - The migration-backed RLS runner is a later PostgreSQL 16 step and has not yet reached the new `NULL::uuid` assertion. The overall QIMA CI #2349 remains **IN PROGRESS**.
+
+
+---
+
+## QA SECURITY closeout — CI #2349 final result (2026-11-30 03:18 KST)
+
+- [QIMA CI #2349](https://github.com/meridane/QimaTrade-MVP/actions/runs/46291578288) completed **SUCCESS** on test commit [`22aaf1aa`](https://github.com/meridane/QimaTrade-MVP/commit/22aaf1aa298f1dee00238f4cc407651fb99703d4).
+- Verify job `141436148776`: **SUCCESS**, **470 Playwright passed (37.5s)**; dependency audit, TypeScript, Next.js production build, Chromium/browser smoke tests and the isolated QIMA security fixture passed.
+- PostgreSQL 16 job `141436148574`: **SUCCESS**. Step 33, `Run isolated legacy messages RLS regression tests`, completed **SUCCESS**. Its log contains the final marker `DT_MEMBERSHIPS synthetic RLS regression passed` after the complete SQL script. The added `dt_has_tenant_access(NULL::uuid) IS DISTINCT FROM false` assertion is before that marker, so the NULL-tenant case passed in the disposable PostgreSQL 16 database.
+- PostgreSQL 17.6 job `141436148802`: **SUCCESS** for CREATE_OFFER compatibility; it does not run the legacy membership RLS script and is not counted as a second RLS validation.
+- CodeQL #2272: **SUCCESS**. The prepared-transaction setup/cleanup harnesses report their expected injected failures; independent assertion jobs succeeded. The skipped-result harness is intentionally **SKIPPED** and its assertion succeeded. Overall QIMA CI #2349 is **SUCCESS**.
+- The test-only assertion confirms fail-closed behavior in the versioned helper under the disposable migration fixture. It does not establish the deployed Production RLS/grant state or an exploitable Production vulnerability. Supabase QIMA remains inactive.
+
+### Safety
+
+No Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
