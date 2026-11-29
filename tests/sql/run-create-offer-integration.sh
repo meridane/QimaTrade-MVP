@@ -104,7 +104,7 @@ esac
 "${PSQL[@]}" -f "$ROOT/tests/sql/fixtures/create-offer-schema.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/20261027090000_fix_create_offer_action_status_contract.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/20261027100000_restrict_direct_create_offer_rpc.sql"
-"${PSQL[@]}" -f "$ROOT/supabase/migrations/20261129090000_harden_create_offer_tenant_membership_lock.sql"
+"${PSQL[@]}" -f "$ROOT/supabase/migrations/20261129002000_harden_create_offer_tenant_membership_lock.sql"
 "${PSQL[@]}" -f "$ROOT/tests/sql/create-offer-runtime.sql"
 "${PSQL[@]}" -f "$ROOT/tests/sql/create-offer-uuid-case-replay.sql"
 # QA479: characterize the nullable terminal-result replay shape only in disposable qima_test.
