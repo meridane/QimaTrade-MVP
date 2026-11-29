@@ -86,6 +86,10 @@ BEGIN
     RAISE EXCEPTION 'SECURITY REGRESSION: tenant-access helper did not enforce user A membership';
   END IF;
 
+  IF public.dt_has_tenant_access(NULL::uuid) IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'SECURITY REGRESSION: NULL tenant ID must fail closed';
+  END IF;
+
   BEGIN
     INSERT INTO public.dt_memberships(tenant_id, user_id, role)
     VALUES ('11111111-1111-4111-8111-111111111111',
