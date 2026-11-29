@@ -116,22 +116,25 @@ async function executePublishProductRequestRuntime(
       }
 
       if (path === "/rest/v1/rpc/get_action_definition_v1" && definitionRpcStatus !== 200) {
+        const timedOut = definitionRpcStatus === 408;
         const rateLimited = definitionRpcStatus === 429;
         const unauthorized = definitionRpcStatus === 401;
         const forbidden = definitionRpcStatus === 403;
         response.writeHead(definitionRpcStatus, {
           "Content-Type": "application/json",
-          ...(rateLimited ? { "Retry-After": "0" } : {}),
+          ...(timedOut || rateLimited ? { "Retry-After": "0" } : {}),
         });
         response.end(JSON.stringify({
-          message: rateLimited
-            ? "SYNTHETIC_DEFINITION_RATE_LIMIT_DETAIL"
-            : unauthorized
-              ? "Invalid JWT"
-              : forbidden
-                ? "permission denied"
-                : "SYNTHETIC_DEFINITION_LOOKUP_DETAIL",
-          code: rateLimited ? "PGRST429" : unauthorized ? "PGRST301" : forbidden ? "42501" : "PGRST_QIMA_DEFINITION",
+          message: timedOut
+            ? "SYNTHETIC_DEFINITION_TIMEOUT_DETAIL"
+            : rateLimited
+              ? "SYNTHETIC_DEFINITION_RATE_LIMIT_DETAIL"
+              : unauthorized
+                ? "Invalid JWT"
+                : forbidden
+                  ? "permission denied"
+                  : "SYNTHETIC_DEFINITION_LOOKUP_DETAIL",
+          code: timedOut ? "PGRST408" : rateLimited ? "PGRST429" : unauthorized ? "PGRST301" : forbidden ? "42501" : "PGRST_QIMA_DEFINITION",
           details: "internal definition diagnostic",
           hint: "private rate-limit hint",
         }));
@@ -164,25 +167,28 @@ async function executePublishProductRequestRuntime(
       }
 
       if (path === "/rest/v1/rpc/dt_publish_product_request" && publishRpcStatus !== 200) {
+        const timedOut = publishRpcStatus === 408;
         const rateLimited = publishRpcStatus === 429;
         const unauthorized = publishRpcStatus === 401;
         const forbidden = publishRpcStatus === 403;
         response.writeHead(publishRpcStatus, {
           "Content-Type": "application/json",
-          ...(rateLimited ? { "Retry-After": "0" } : {}),
+          ...(timedOut || rateLimited ? { "Retry-After": "0" } : {}),
         });
         const unavailable = publishRpcStatus >= 500;
         response.end(JSON.stringify({
-          message: rateLimited
-            ? "UPSTREAM_RATE_LIMITED"
-            : unauthorized
-              ? "Invalid JWT"
-              : forbidden
-                ? "permission denied"
-                : unavailable
-                  ? "UPSTREAM_TEMPORARILY_UNAVAILABLE"
-                  : "PRODUCT_REQUEST_NOT_FOUND",
-          code: rateLimited ? "PGRST429" : unauthorized ? "PGRST301" : forbidden ? "42501" : unavailable ? "PGRST000" : "P0001",
+          message: timedOut
+            ? "UPSTREAM_REQUEST_TIMEOUT"
+            : rateLimited
+              ? "UPSTREAM_RATE_LIMITED"
+              : unauthorized
+                ? "Invalid JWT"
+                : forbidden
+                  ? "permission denied"
+                  : unavailable
+                    ? "UPSTREAM_TEMPORARILY_UNAVAILABLE"
+                    : "PRODUCT_REQUEST_NOT_FOUND",
+          code: timedOut ? "PGRST408" : rateLimited ? "PGRST429" : unauthorized ? "PGRST301" : forbidden ? "42501" : unavailable ? "PGRST000" : "P0001",
           details: "internal database row diagnostic",
           hint: "private troubleshooting hint",
         }));
@@ -609,6 +615,20 @@ test("PUBLISH_PRODUCT_REQUEST runtime normalizes action-definition HTTP 429 with
   expect(outcome.redirectTargetHits).toBe(0);
 });
 
+test("PUBLISH_PRODUCT_REQUEST runtime normalizes action-definition HTTP 408 without retrying or publishing", async () => {
+  const outcome = await executePublishProductRequestRuntime(null, "definition", 200, undefined, null, null, null, 408);
+
+  expect(outcome.result).toBeNull();
+  expect(outcome.errorMessage).toBe("ACTION_DEFINITION_LOOKUP_FAILED");
+  expect(outcome.errorMessage).not.toContain("SYNTHETIC_DEFINITION_TIMEOUT_DETAIL");
+  expect(outcome.errorMessage).not.toContain("internal definition diagnostic");
+  expect(outcome.errorMessage).not.toContain("private rate-limit hint");
+  expect(outcome.requests.map((request) => ({ path: request.path, method: request.method }))).toEqual([
+    { path: "/rest/v1/rpc/get_action_definition_v1", method: "POST" },
+  ]);
+  expect(outcome.redirectTargetHits).toBe(0);
+});
+
 for (const [status, label] of [[401, "unauthenticated"], [403, "forbidden"]] as const) {
   test(`PUBLISH_PRODUCT_REQUEST runtime normalizes ${label} action-definition responses without publishing`, async () => {
     const outcome = await executePublishProductRequestRuntime(null, "definition", 200, undefined, null, null, null, status);
@@ -642,6 +662,20 @@ for (const [status, message] of [[401, "Invalid JWT"], [403, "permission denied"
     expect(outcome.redirectTargetHits).toBe(0);
   });
 }
+
+test("PUBLISH_PRODUCT_REQUEST runtime does not retry a publish RPC HTTP 408 or expose diagnostics", async () => {
+  const outcome = await executePublishProductRequestRuntime(null, "publish", 408);
+
+  expect(outcome.result).toBeNull();
+  expect(outcome.errorMessage).toBe("UPSTREAM_REQUEST_TIMEOUT");
+  expect(outcome.errorMessage).not.toContain("internal database row diagnostic");
+  expect(outcome.errorMessage).not.toContain("private troubleshooting hint");
+  expect(outcome.requests.map((request) => ({ path: request.path, method: request.method }))).toEqual([
+    { path: "/rest/v1/rpc/get_action_definition_v1", method: "POST" },
+    { path: "/rest/v1/rpc/dt_publish_product_request", method: "POST" },
+  ]);
+  expect(outcome.redirectTargetHits).toBe(0);
+});
 
 test("PUBLISH_PRODUCT_REQUEST runtime does not retry a publish RPC HTTP 429 or expose diagnostics", async () => {
   const outcome = await executePublishProductRequestRuntime(null, "publish", 429);
