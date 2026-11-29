@@ -123,7 +123,7 @@ BEGIN
     v_execution_times := ARRAY[]::numeric[];
     v_planning_times := ARRAY[]::numeric[];
 
-    FOR v_sample IN 1..30 LOOP
+    FOR v_sample IN 1..200 LOOP
       EXECUTE v_sql INTO v_plan;
       v_execution_times := array_append(v_execution_times, (v_plan->0->>'Execution Time')::numeric);
       v_planning_times := array_append(v_planning_times, (v_plan->0->>'Planning Time')::numeric);
@@ -149,6 +149,13 @@ BEGIN
       v_local_reads := coalesce(v_plan->0->'Plan'->>'Local Read Blocks', v_scan_plan->>'Local Read Blocks');
     END LOOP;
 
+    IF cardinality(v_execution_times) <> 200 OR cardinality(v_planning_times) <> 200 THEN
+      RAISE EXCEPTION
+        'QA486 expected 200 measured samples, got execution=% planning=%',
+        cardinality(v_execution_times),
+        cardinality(v_planning_times);
+    END IF;
+
     SELECT
       percentile_cont(0.50) WITHIN GROUP (ORDER BY sample_ms),
       percentile_cont(0.95) WITHIN GROUP (ORDER BY sample_ms)
@@ -162,7 +169,7 @@ BEGIN
     FROM unnest(v_planning_times) AS samples(sample_ms);
 
     RAISE NOTICE
-      'QA486 rows=% samples=30 execution_p50_ms=% execution_p95_ms=% planning_p50_ms=% planning_p95_ms=% scan_node=% index=% actual_rows=% shared_hits=% shared_reads=% local_hits=% local_reads=% plan_guard=PASS',
+      'QA486 rows=% samples=200 execution_p50_ms=% execution_p95_ms=% planning_p50_ms=% planning_p95_ms=% scan_node=% index=% actual_rows=% shared_hits=% shared_reads=% local_hits=% local_reads=% plan_guard=PASS',
       v_rows,
       round(v_execution_p50, 4),
       round(v_execution_p95, 4),
