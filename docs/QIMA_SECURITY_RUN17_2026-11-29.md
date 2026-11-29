@@ -201,3 +201,19 @@ The assertion is synthetic and runs only in the disposable migration test databa
 ### Safety
 
 No Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+
+---
+
+## QA SECURITY follow-up — NULL caller user ID (2026-11-30 03:18 KST)
+
+- New test-only commit: [`98381697`](https://github.com/meridane/QimaTrade-MVP/commit/98381697f4d749854d5f5489f7875244b051a05f).
+- File changed: `supabase/fixtures/qima_product_request_publish_rpc_tests.sql`.
+- Added an authenticated caller scenario that passes `NULL::uuid` as `p_user_id` to `dt_publish_product_request`. The current function's SQL three-valued comparison does not enter the mismatch branch for NULL; the subsequent owner-scoped SELECT must return no row and the RPC must raise `PRODUCT_REQUEST_NOT_FOUND`.
+- The existing post-call state assertions verify that neither a demand is created nor the request status changes. This is a fail-closed characterization; it does not claim the error label is an authentication error.
+- No migration or RPC implementation was changed. No Production data/schema, grant, policy, secret, or configuration was touched.
+- No QIMA CI run has yet been published for `98381697` at this checkpoint. The new NULL-caller test remains **PENDING CI**.
+
+### Next step
+
+Inspect the new CI run for the membership-contract fixture and confirm the NULL caller case completes without writes in disposable PostgreSQL. Do not change the RPC error contract without a product decision.
