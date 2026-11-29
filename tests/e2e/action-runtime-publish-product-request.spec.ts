@@ -166,6 +166,12 @@ async function executePublishProductRequestRuntime(
         return;
       }
 
+      if (path === "/rest/v1/rpc/dt_publish_product_request" && publishRpcStatus === 204) {
+        response.writeHead(204);
+        response.end();
+        return;
+      }
+
       if (path === "/rest/v1/rpc/dt_publish_product_request" && publishRpcStatus !== 200) {
         const timedOut = publishRpcStatus === 408;
         const rateLimited = publishRpcStatus === 429;
@@ -662,6 +668,18 @@ for (const [status, message] of [[401, "Invalid JWT"], [403, "permission denied"
     expect(outcome.redirectTargetHits).toBe(0);
   });
 }
+
+test("PUBLISH_PRODUCT_REQUEST runtime rejects an empty HTTP 204 publish response without a demand identifier", async () => {
+  const outcome = await executePublishProductRequestRuntime(null, "publish", 204);
+
+  expect(outcome.result).toBeNull();
+  expect(outcome.errorMessage).toBe("PUBLISH_RESULT_INVALID");
+  expect(outcome.requests.map((request) => ({ path: request.path, method: request.method }))).toEqual([
+    { path: "/rest/v1/rpc/get_action_definition_v1", method: "POST" },
+    { path: "/rest/v1/rpc/dt_publish_product_request", method: "POST" },
+  ]);
+  expect(outcome.redirectTargetHits).toBe(0);
+});
 
 test("PUBLISH_PRODUCT_REQUEST runtime does not retry a publish RPC HTTP 408 or expose diagnostics", async () => {
   const outcome = await executePublishProductRequestRuntime(null, "publish", 408);
