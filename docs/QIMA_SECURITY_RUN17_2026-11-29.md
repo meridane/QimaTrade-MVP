@@ -132,3 +132,23 @@ A third synthetic auth user is inserted into the disposable fixture but is not a
 - Confirmed in the repository and disposable CI: RLS is enabled, authenticated reads are scoped by user_id = auth.uid(), the SECURITY DEFINER tenant helper is pinned to search_path = public, and the tested identities are isolated as expected.
 - Not established: the deployed Production policy/grants or any exploitable Production vulnerability. The QIMA Supabase project remains inactive, so live state is unavailable.
 - All new identities and rows are synthetic and confined to disposable PostgreSQL CI. No Production data, migration, secret, grant, RLS policy or persistent configuration was changed. No Production deployment, merge, force-push or protection-rule change was performed.
+
+
+---
+
+## QA SECURITY closeout — CI #2347 final result (2026-11-30 02:44 KST)
+
+- [QIMA CI #2347](https://github.com/meridane/QimaTrade-MVP/actions/runs/46283797535) completed **SUCCESS** on code/test commit `f641d3bba44aaaf715851c6805545c9046b4b26c`.
+- Verify job `141411706842`: **SUCCESS**, **470 Playwright passed (36.1s)**; dependency audit, TypeScript, production build, Chromium, and the isolated QIMA security fixture passed.
+- PostgreSQL 16 integration job `141411706858`: **SUCCESS**. Its log confirms that `tests/sql/dt-memberships-rls-regression.sql` ran and emitted `DT_MEMBERSHIPS synthetic RLS regression passed: authenticated users see only their own memberships/tenants; writes and anon access are denied`.
+- The final SQL success marker is emitted after the complete script. Therefore the newly added no-membership authenticated identity assertions and missing-JWT-subject assertions also completed without raising an exception in this disposable PostgreSQL 16 database.
+- PostgreSQL 17.6 compatibility job `141411706570`: **SUCCESS** for its CREATE_OFFER compatibility suite. It does not run the legacy migration-backed membership RLS script and is not counted as a second RLS validation.
+- CodeQL #2270: **SUCCESS**. The two prepared-transaction failure-injection jobs report their expected injected failures; their independent assertion jobs succeeded. The skipped-result harness is intentionally **SKIPPED** and its assertion succeeded. Overall QIMA CI #2347 is **SUCCESS**.
+- The current SECURITY branch HEAD `2ffb6a4b033edd32118cc0a7bf04384d369dd1de` is documentation-only after the tested code commit. The branch's Vercel status is blocked by the provider `build-rate-limit` quota; this is separate from GitHub Actions.
+- The additional RLS cases are synthetic and run only against the disposable CI database. This does not establish the deployed Production RLS/grant state or prove an exploitable Production vulnerability. Supabase QIMA remains `INACTIVE`.
+
+### Updated risk and safety classification
+
+- Confirmed: the versioned migrations, route source, and PostgreSQL 16 disposable regression agree on user-scoped membership visibility and fail-closed behavior for a user without membership or a session without a JWT subject.
+- Not established: live Production policies, grants, data state, or any Production exploit.
+- No Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
