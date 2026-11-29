@@ -57,3 +57,11 @@ No Supabase Production data, schema, migration, secret, grant, RLS policy or per
 - CodeQL #2262 is now **SUCCESS**.
 - Verify remains **SUCCESS** for the repeated-alert regression.
 - PostgreSQL 16 and PostgreSQL 17.6 jobs remain **IN PROGRESS** at the final full CREATE_OFFER runner write-privilege characterization. The overall QIMA CI run is still in progress.
+
+
+## Final CI #2339 closeout — 2026-11-29
+
+- QIMA CI [#2339](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261631511) completed **SUCCESS**. Verify, PostgreSQL 16 integration, and PostgreSQL 17.6 compatibility jobs all completed successfully.
+- The repeated-submission error announcement regression passed in the Chromium browser suite. This validates DOM/live-region state, not a screen-reader certification.
+- CodeQL #2262 (run 46261631484) completed **SUCCESS**. Vercel Preview reported the provider's build-rate-limit failure, independent of GitHub Actions.
+- NVDA/VoiceOver manual certification remains pending.
