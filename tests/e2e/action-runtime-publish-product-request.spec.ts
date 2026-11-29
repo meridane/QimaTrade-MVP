@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { createServer } from "node:http";
 import { executeUniversalAction } from "../../lib/actions/runtime";
+import type { ActionInputValue } from "../../lib/actions/engine";
 import type { ActionContext, ActionResult } from "../../lib/actions/types";
 
 type RedirectStatus = 301 | 302 | 303 | 307 | 308 | null;
@@ -31,7 +32,7 @@ async function executePublishProductRequestRuntime(
     version: 1,
     status: "published",
   }],
-  publishInputOverrides: { userId?: string; tenantId?: string; requestId?: string } = {},
+  publishInputOverrides: { userId?: string; tenantId?: string; requestId?: ActionInputValue } = {},
 ) {
   const requestId = "60000000-0000-4000-8000-000000000001";
   const userId = "40000000-0000-4000-8000-000000000001";
@@ -305,6 +306,45 @@ test("PUBLISH_PRODUCT_REQUEST runtime rejects ASCII and Unicode blank request ID
       JSON.stringify(blankRequestId),
     ).toBe(false);
     expect(outcome.redirectTargetHits, JSON.stringify(blankRequestId)).toBe(0);
+  }
+});
+
+test("PUBLISH_PRODUCT_REQUEST runtime rejects non-string request IDs before the publish RPC", async () => {
+  const invalidRequestIds: ActionInputValue[] = [
+    42,
+    true,
+    { unexpected: "request-id" },
+    ["60000000-0000-4000-8000-000000000001"],
+  ];
+
+  for (const invalidRequestId of invalidRequestIds) {
+    const label = JSON.stringify(invalidRequestId);
+    const outcome = await executePublishProductRequestRuntime(
+      null,
+      "publish",
+      200,
+      undefined,
+      null,
+      null,
+      null,
+      200,
+      undefined,
+      { requestId: invalidRequestId },
+    );
+
+    expect(outcome.result, label).toBeNull();
+    expect(outcome.errorMessage, label).toBe("PRODUCT_REQUEST_ID_REQUIRED");
+    expect(
+      outcome.requests.map(({ path, method }) => ({ path, method })),
+      label,
+    ).toEqual([
+      { path: "/rest/v1/rpc/get_action_definition_v1", method: "POST" },
+    ]);
+    expect(
+      outcome.requests.some(({ path }) => path === "/rest/v1/rpc/dt_publish_product_request"),
+      label,
+    ).toBe(false);
+    expect(outcome.redirectTargetHits, label).toBe(0);
   }
 });
 
