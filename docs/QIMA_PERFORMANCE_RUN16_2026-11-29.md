@@ -20,7 +20,7 @@ The benchmark now records `Local Hit Blocks` and `Local Read Blocks` alongside s
 ## Validation
 
 - Prior tenant-scoped benchmark: [CI #2318](https://github.com/meridane/QimaTrade-MVP/actions/runs/46244954826) passed 439 Playwright tests, the query-budget check, PostgreSQL 16 and 17.6, TypeScript, npm audit, build, CodeQL, and Vercel.
-- New validation: [CI #2323](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252830062) browser job: SUCCESS, **439 Playwright passed in 37.4 seconds**. PostgreSQL 16 and 17.6 remained at final runner write-privilege characterization at the latest poll; local-buffer values are not yet available.
+- New validation: [CI #2323](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252830062) browser job: SUCCESS, **439 Playwright passed in 37.4 seconds**. The benchmark step (step 8) completed successfully on PostgreSQL 16 and 17.6, and the integration/replay/default/validation steps through step 26 passed. Final runner write-privilege characterization (step 27) remains in progress on both versions. The job logs are not yet available for extracting the new local-buffer counts.
 - Current PR-head documentation commit `b6e09d033400e0d8394e4bd05b19e4cfa0486a83` triggered [CI #2328](https://github.com/meridane/QimaTrade-MVP/actions/runs/46253008353), pending with no jobs published at the latest poll.
 - CodeQL #2246 and #2251: SUCCESS.
 - Vercel Preview on the current PR head: FAILURE due provider `build-rate-limit`; this is an external Preview quota status, not a PostgreSQL benchmark failure.
