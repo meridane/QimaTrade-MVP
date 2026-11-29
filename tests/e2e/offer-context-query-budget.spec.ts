@@ -241,17 +241,28 @@ test("createOffer keeps demand lookup and action dispatch bounded independently 
 });
 
 
-test("CREATE_OFFER idempotency lookup benchmark stays disposable and reports query-plan metrics", () => {
+test("CREATE_OFFER idempotency benchmark is isolated and runs once per PostgreSQL job", () => {
   const runtime = readFileSync(
     `${process.cwd()}/tests/sql/create-offer-runtime.sql`,
+    "utf8",
+  );
+  const runner = readFileSync(
+    `${process.cwd()}/tests/sql/run-create-offer-idempotency-benchmark.sh`,
     "utf8",
   );
   const benchmark = readFileSync(
     `${process.cwd()}/tests/sql/benchmark-create-offer-idempotency-lookup.sql`,
     "utf8",
   );
+  const workflow = readFileSync(
+    `${process.cwd()}/.github/workflows/ci.yml`,
+    "utf8",
+  );
 
-  expect(runtime).toContain("\\ir benchmark-create-offer-idempotency-lookup.sql");
+  expect(runtime).not.toContain("benchmark-create-offer-idempotency-lookup.sql");
+  expect(runner).toContain("DATABASE_URL must target qima_test on a loopback host");
+  expect(runner).toContain("localhost|127\\.0\\.0\\.1");
+  expect(runner).toContain("ON_ERROR_STOP=1");
   expect(benchmark).toContain("CREATE TEMP TABLE qima_idempotency_bench");
   expect(benchmark).toContain("ON COMMIT DROP");
   expect(benchmark).toContain("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)");
@@ -260,4 +271,6 @@ test("CREATE_OFFER idempotency lookup benchmark stays disposable and reports que
   expect(benchmark).toContain("percentile_cont(0.95)");
   expect(benchmark).toContain("ROLLBACK;");
   expect(benchmark).not.toContain("INSERT INTO public.");
+  expect(workflow).toContain("Profile CREATE_OFFER idempotency lookup on PostgreSQL 16");
+  expect(workflow).toContain("Profile CREATE_OFFER idempotency lookup on PostgreSQL 17.6");
 });

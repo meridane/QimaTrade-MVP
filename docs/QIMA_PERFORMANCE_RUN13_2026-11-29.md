@@ -40,3 +40,13 @@
 - The first benchmark draft reported the root node of `SELECT ... FOR UPDATE`, which is commonly the `LockRows` wrapper rather than the underlying index/heap scan.
 - The harness now reports the first child scan node and its index name/actual row count, while retaining root buffer counters. This makes the captured plan useful for identifying the access path without adding a brittle plan-type assertion.
 - No query, schema, or threshold changed; validation remains pending on the corrected branch head.
+
+
+## Runner isolation refinement — 2026-11-29
+
+- The first wiring placed the benchmark include inside `create-offer-runtime.sql`. Inspection of the QA373 runner-privilege characterization showed that it invokes the full CREATE_OFFER runner multiple times under disposable role variants; embedding the benchmark there would repeat the 100k-row profile in each invocation and distort CI duration.
+- Removed the include from the shared runtime script and restored that file byte-for-byte to the PR #26 version.
+- Added a separate guarded runner, `tests/sql/run-create-offer-idempotency-benchmark.sh`, and two dedicated workflow steps so the benchmark runs exactly once in the PostgreSQL 16 job and once in the PostgreSQL 17.6 job.
+- The benchmark runner rejects control characters and any DATABASE_URL outside loopback `qima_test`; the SQL still uses only a temporary table and rolls back.
+- Compared the performance branch workflow files with `ci/qima-mission-validation-base-20261127`: the base had only two workflow-filter changes relative to PR #26 (one in `ci.yml`, one in `codeql.yml`). Copied those exact base versions before adding the two benchmark steps. No other mission branch was merged or copied.
+- The prior CI run on `ce4bf862` remains in progress against the earlier repeated-run wiring and is superseded; only the fresh CI for this isolated workflow-step design will be used.
