@@ -311,6 +311,7 @@ test("PUBLISH_PRODUCT_REQUEST runtime rejects ASCII and Unicode blank request ID
 
 test("PUBLISH_PRODUCT_REQUEST runtime rejects non-string request IDs before the publish RPC", async () => {
   const invalidRequestIds: ActionInputValue[] = [
+    null,
     42,
     true,
     { unexpected: "request-id" },
