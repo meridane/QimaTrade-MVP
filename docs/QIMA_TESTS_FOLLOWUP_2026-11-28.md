@@ -151,3 +151,13 @@ Inspect the new test in the Verify log, then wait for PostgreSQL 16/17.6 and Cod
 - Still unverified without an authorized non-production database: actual column types/defaults, unique index and collation semantics, RLS state/policies, table grants, ownership, retention/cleanup behavior, and whether the live table matches the disposable fixture. The QIMA Supabase project was previously observed INACTIVE; no resume, live query, schema change or data write was attempted.
 - No new behavior test was added because asserting the fixture schema again would duplicate existing coverage and would not resolve the live-schema provenance gap. This is a documentation-only inventory; no local test was run. Existing TESTS CI #2269 remains the validated code snapshot (469 Playwright, PostgreSQL 16/17.6, audit, TypeScript, build and CodeQL SUCCESS).
 - No Supabase Production data/schema, migration, secret, grant, RLS policy, persistent configuration, Production deployment, PR merge, force-push or branch-protection change was made.
+
+
+## Exact migration-tree provenance recheck — 2026-11-29
+
+- Re-read the verified PR #26 tree at commit `61002cb21aaa738a7f018794ab84bff41a2c6eb2`. Its recursive Git tree was complete (`truncated=false`) and contained exactly **20** SQL files under `supabase/migrations/`.
+- Fetched and inspected all 20 migration blobs at `fix/create-offer-status-contract`. None contains a `CREATE TABLE [IF NOT EXISTS] public.idempotency_keys` declaration. Nineteen migrations contain no reference to the table; the sole reference-bearing migration is `20261027090000_fix_create_offer_action_status_contract.sql`, with three uses of `public.idempotency_keys` (lookup, insert, and completion update).
+- The test-only `tests/sql/fixtures/create-offer-schema.sql` does define `public.idempotency_keys`, including a unique `(tenant_id, key)` constraint and foreign keys to action definitions, executions, and tenants. This fixture is not a production migration.
+- Confirmed conclusion: the repository's 20-file migration chain does not establish the initial table definition even though the CREATE_OFFER migration consumes it. This is a **migration-provenance gap**, not proof that the live Supabase table is missing or has an incompatible schema; the table may be managed by an external baseline or prior deployment process.
+- The paused Supabase project still prevents an approved non-Production catalog comparison. No SQL connection, live catalog read, data/schema change, migration application, grant/policy change, or Production operation was attempted.
+- Documentation-only TESTS follow-up. No new application or SQL test result is claimed by this note.
