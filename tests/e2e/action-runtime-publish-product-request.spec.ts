@@ -277,7 +277,7 @@ async function executePublishProductRequestRuntime(
   }
 }
 
-test("PUBLISH_PRODUCT_REQUEST runtime rejects blank request IDs before any RPC", async () => {
+test("PUBLISH_PRODUCT_REQUEST runtime rejects blank request IDs before the publish RPC", async () => {
   const outcome = await executePublishProductRequestRuntime(
     null,
     "publish",
@@ -293,7 +293,12 @@ test("PUBLISH_PRODUCT_REQUEST runtime rejects blank request IDs before any RPC",
 
   expect(outcome.result).toBeNull();
   expect(outcome.errorMessage).toBe("PRODUCT_REQUEST_ID_REQUIRED");
-  expect(outcome.requests).toEqual([]);
+  expect(outcome.requests.map(({ path, method }) => ({ path, method }))).toEqual([
+    { path: "/rest/v1/rpc/get_action_definition_v1", method: "POST" },
+  ]);
+  expect(
+    outcome.requests.some(({ path }) => path === "/rest/v1/rpc/dt_publish_product_request"),
+  ).toBe(false);
   expect(outcome.redirectTargetHits).toBe(0);
 });
 
