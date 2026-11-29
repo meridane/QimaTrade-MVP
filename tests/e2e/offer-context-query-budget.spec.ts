@@ -259,5 +259,5 @@ test("CREATE_OFFER idempotency lookup benchmark stays disposable and reports que
   expect(benchmark).toContain("percentile_cont(0.50)");
   expect(benchmark).toContain("percentile_cont(0.95)");
   expect(benchmark).toContain("ROLLBACK;");
-  expect(benchmark).not.toMatch(/\\bINSERT\\s+INTO\\s+public\\./i);
+  expect(benchmark).not.toContain("INSERT INTO public.");
 });

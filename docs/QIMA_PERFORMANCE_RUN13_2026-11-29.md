@@ -26,3 +26,10 @@
 ## Safety
 - No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration changed.
 - No Production deployment, PR merge, force-push, or branch-protection change was made.
+
+
+## Harness syntax correction — 2026-11-29
+
+- Before accepting the benchmark run, source review caught two generated-text escaping mistakes: the psql include line had been emitted with a literal newline escape, and the benchmark header contained a doubled backslash. Both were corrected; the benchmark relies on the parent runner's existing `ON_ERROR_STOP` setting.
+- The source-contract test now checks absence of the literal `INSERT INTO public.` text instead of an over-escaped regular expression.
+- The earlier commit `7572c029` is superseded for validation purposes. Only a fresh CI run for the corrected head will be used.

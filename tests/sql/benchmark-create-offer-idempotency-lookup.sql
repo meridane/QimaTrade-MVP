@@ -1,5 +1,3 @@
-\\set ON_ERROR_STOP on
-
 -- QA486: disposable query-plan baseline for the CREATE_OFFER idempotency lookup.
 -- This measures PostgreSQL's plan and local execution time only; it is not an
 -- application latency or Supabase Production benchmark.
