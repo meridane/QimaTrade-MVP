@@ -42,6 +42,8 @@ DECLARE
   v_target integer;
   v_tenant_id uuid;
   v_key text;
+  v_same_key_rows integer;
+  v_tenant_key_rows integer;
   v_plan jsonb;
   v_scan_plan jsonb;
   v_sql text;
@@ -66,7 +68,7 @@ BEGIN
       status, result, tenant_id
     )
     SELECT
-      'key-' || series.g,
+      'key-' || ((series.g - 1) / 100)::text,
       'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
       'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid,
       md5('request-' || series.g::text),
@@ -80,7 +82,31 @@ BEGIN
 
     v_target := v_rows / 2;
     v_tenant_id := ('00000000-0000-4000-8000-' || lpad((v_target % 100)::text, 12, '0'))::uuid;
-    v_key := 'key-' || v_target;
+    v_key := 'key-' || ((v_target - 1) / 100)::text;
+
+    -- Reuse each idempotency key across all 100 tenants. The composite lookup
+    -- must still identify exactly one row for the selected tenant/key pair.
+    SELECT count(*) INTO v_same_key_rows
+    FROM qima_idempotency_bench
+    WHERE key = v_key;
+
+    SELECT count(*) INTO v_tenant_key_rows
+    FROM qima_idempotency_bench
+    WHERE tenant_id = v_tenant_id
+      AND key = v_key;
+
+    IF v_same_key_rows <> 100 THEN
+      RAISE EXCEPTION 'QA486 expected the target key in 100 tenants, got %', v_same_key_rows;
+    END IF;
+    IF v_tenant_key_rows <> 1 THEN
+      RAISE EXCEPTION 'QA486 expected one tenant-scoped key match, got %', v_tenant_key_rows;
+    END IF;
+
+    RAISE NOTICE
+      'QA486 tenant-scope rows=% same_key_tenants=% tenant_key_rows=%',
+      v_rows,
+      v_same_key_rows,
+      v_tenant_key_rows;
     v_sql := format(
       'EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT * FROM qima_idempotency_bench WHERE tenant_id = %L::uuid AND key = %L FOR UPDATE',
       v_tenant_id::text,

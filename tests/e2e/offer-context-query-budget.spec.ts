@@ -265,6 +265,12 @@ test("CREATE_OFFER idempotency benchmark is isolated and runs once per PostgreSQ
   expect(runner).toContain("5432/qima_test$");
   expect(runner).toContain("ON_ERROR_STOP=1");
   expect(benchmark).toContain("CREATE TEMP TABLE qima_idempotency_bench");
+  expect(benchmark).toContain("CONSTRAINT qima_idempotency_bench_tenant_key UNIQUE (tenant_id, key)");
+  expect(benchmark).toContain("'key-' || ((series.g - 1) / 100)::text");
+  expect(benchmark).toContain("v_key := 'key-' || ((v_target - 1) / 100)::text;");
+  expect(benchmark).toContain("v_same_key_rows <> 100");
+  expect(benchmark).toContain("v_tenant_key_rows <> 1");
+  expect(benchmark).toContain("QA486 tenant-scope rows=% same_key_tenants=% tenant_key_rows=%");
   expect(benchmark).toContain("ON COMMIT DROP");
   expect(benchmark).toContain("EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)");
   expect(benchmark).toContain("QA486 environment");
