@@ -55,3 +55,11 @@ No Supabase Production data, schema, migration, secret, grant, RLS policy or per
 - Verify job is now **SUCCESS**: static query-budget/plan-guard assertions, dependency audit, TypeScript, Next.js production build, Chromium/browser suite, and the isolated QIMA security-contract fixture completed successfully.
 - CodeQL #2261 is **SUCCESS**.
 - PostgreSQL 16 and PostgreSQL 17.6 jobs remain **IN PROGRESS**, both at the final full CREATE_OFFER runner write-privilege characterization. The benchmark guard's SQL execution is not yet attributed a final result for this new commit; the overall QIMA CI run remains in progress.
+
+
+## Final CI #2338 closeout — 2026-11-29
+
+- QIMA CI [#2338](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261628566) completed **SUCCESS**. Verify, PostgreSQL 16 integration, and PostgreSQL 17.6 compatibility jobs all completed successfully; the benchmark's SQL guard therefore executed in both disposable PostgreSQL environments.
+- The prepared-transaction harness failures were the injected expected outcomes; their separate assertions succeeded. The skipped harness was expected and its assertion succeeded.
+- CodeQL #2261 (run 46261628524) completed **SUCCESS**. Vercel Preview reported the provider's build-rate-limit failure; this is separate from the successful GitHub Actions CI.
+- This run validates the plan-shape guard, not production latency. No new p50/p95 values or production performance conclusion is claimed.
