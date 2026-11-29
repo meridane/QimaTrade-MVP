@@ -58,3 +58,11 @@ No Supabase Production data, schema, migration, secret, grant, RLS policy or per
 - Verify job is now **SUCCESS**: dependency audit, TypeScript, Next.js production build, Chromium/browser suite, and the isolated QIMA security-contract fixture all completed successfully on the structured-diagnostic test HEAD.
 - CodeQL #2260 is **SUCCESS**.
 - PostgreSQL 16 integration and PostgreSQL 17.6 compatibility jobs remain **IN PROGRESS**, both at the final full CREATE_OFFER runner write-privilege characterization. No failure has been reported in either PostgreSQL job; the overall QIMA CI run remains in progress.
+
+
+## Final CI #2337 closeout — 2026-11-29
+
+- QIMA CI [#2337](https://github.com/meridane/QimaTrade-MVP/actions/runs/46261531204) completed **SUCCESS**. Verify, PostgreSQL 16 integration, and PostgreSQL 17.6 compatibility jobs all completed successfully.
+- The prepared-transaction setup/cleanup harness jobs reported their injected expected failures; the independent assertion jobs completed **SUCCESS**. The intentionally skipped harness and its assertion also completed as expected.
+- CodeQL #2260 (run 46261531131) completed **SUCCESS**. Vercel Preview for the tested code commit was **SUCCESS**.
+- The structured-upstream-error regression is validated in the isolated route fixture only. No Production disclosure or exploit is established.
