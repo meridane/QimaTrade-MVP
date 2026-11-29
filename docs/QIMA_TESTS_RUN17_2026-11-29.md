@@ -258,3 +258,16 @@ Wait for both PostgreSQL jobs in #2360. The absent-property and explicit-null fa
 ### Next TESTS step
 
 Keep the explicit-null and omitted-property context-object fallback tests separate from the blank/non-string rejection matrix. Do not alter the runtime's nullish fallback without an explicit product/runtime contract decision; QA340 remains blocked on the product decision about idempotency-key reuse after a lost POST response.
+
+
+### QIMA CI #2365 progress — documentation HEAD revalidation (2026-11-30 07:42 KST)
+
+- This run is on documentation-only HEAD 67c4d3887140c4cc5338cd4a8220415b281fad79; the code/test commit remains df71991cfaba331dfca8a2502c143ff6f7cf9b1a and was already fully validated by #2362.
+- Verify job 141522101091 completed **SUCCESS** with **477 Playwright tests passed (38.2s)** and the isolated QIMA security-contract fixture passed. The blank/ASCII/Unicode request-ID regression remains covered by test 119.
+- CodeQL run 46318880946 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46318880946)) completed **SUCCESS**.
+- PostgreSQL 16 job 141522101076 and PostgreSQL 17.6 job 141522101096 remain **IN PROGRESS** at full CREATE_OFFER runner write-privilege characterization. QIMA CI #2365 is not yet closed.
+- This documentation-only revalidation does not supersede the complete #2362 SUCCESS for the code commit. No runtime behavior or Supabase Production state changed.
+
+### Next TESTS step
+
+Wait for the two PostgreSQL jobs in #2365 if a fully green check on the current documentation HEAD is desired. The code change itself is already fully validated by #2362; keep the explicit-null and omitted-property fallback cases distinct from the blank/non-string rejection matrix.
