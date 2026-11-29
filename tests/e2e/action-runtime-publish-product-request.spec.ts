@@ -288,7 +288,7 @@ test("PUBLISH_PRODUCT_REQUEST runtime rejects blank request IDs before any RPC",
     null,
     200,
     undefined,
-    { requestId: " \\t\\n " },
+    { requestId: " \t\n " },
   );
 
   expect(outcome.result).toBeNull();
