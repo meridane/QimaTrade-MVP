@@ -242,3 +242,19 @@ Wait for CI #2360. If the omitted-property fallback passes, close the pair of ab
 ### Next TESTS step
 
 Wait for both PostgreSQL jobs in #2360. The absent-property and explicit-null fallback cases now have browser-level PASS evidence; do not change runtime behavior.
+
+---
+
+### QIMA CI #2362 closeout — blank requestId regression (2026-11-30 07:36 KST)
+
+- Test commit `df71991cfaba331dfca8a2502c143ff6f7cf9b1a` completed [QIMA CI #2362](https://github.com/meridane/QimaTrade-MVP/actions/runs/46311637719) with overall **SUCCESS**.
+- Verify job `141499126120` completed **SUCCESS** with **477 Playwright tests passed (37.9s)**. The log explicitly marks test 119, `PUBLISH_PRODUCT_REQUEST runtime rejects ASCII and Unicode blank request IDs before the publish RPC`, as **PASS**; its matrix now includes the empty string, ASCII whitespace, and the selected Unicode whitespace characters.
+- Verify also completed dependency audit, TypeScript, Next.js production build, Chromium/browser tests, and the isolated QIMA security-contract fixture successfully.
+- PostgreSQL 16 job `141499126009` and PostgreSQL 17.6 job `141499125653` both completed **SUCCESS**. CodeQL #2284 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46311637623)) completed **SUCCESS**. Vercel Preview for this code HEAD is **SUCCESS**.
+- The prepared-transaction setup/cleanup failure jobs report their intentionally injected FAILURE outcomes; the corresponding assertion jobs are **SUCCESS**. The skipped harness is SKIPPED by design and its assertion job is SUCCESS. No unexpected failing job remains.
+- This closes the empty/whitespace request-ID browser regression on the code commit. It does not change the runtime contract or establish a Production issue. The subsequent commit is documentation-only and is not claimed as a separately tested code change.
+- No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or protection-rule change was performed.
+
+### Next TESTS step
+
+Keep the explicit-null and omitted-property context-object fallback tests separate from the blank/non-string rejection matrix. Do not alter the runtime's nullish fallback without an explicit product/runtime contract decision; QA340 remains blocked on the product decision about idempotency-key reuse after a lost POST response.
