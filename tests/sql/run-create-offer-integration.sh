@@ -9536,3 +9536,6 @@ SQL
 echo "QA429 PASS: two concurrent identical same-key requests both returned the same committed success result; a later replay matched it and one idempotency row, execution, offer and success event remained."
 # QA429_CONCURRENT_IDENTICAL_SUCCESS_END
 
+# SECURITY: verify CREATE_OFFER membership revocation is serialized with the RPC transaction.
+bash "$ROOT/tests/sql/test-create-offer-membership-revocation-lock.sh"
+
