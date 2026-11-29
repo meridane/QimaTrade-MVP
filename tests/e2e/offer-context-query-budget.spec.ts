@@ -280,6 +280,14 @@ test("CREATE_OFFER idempotency benchmark is isolated and runs once per PostgreSQ
   expect(benchmark).toContain("v_index_name IS DISTINCT FROM 'qima_idempotency_bench_tenant_key'");
   expect(benchmark).toContain("v_actual_rows::integer IS DISTINCT FROM 1");
   expect(benchmark).toContain("QA486 expected one-row composite index scan");
+  const measuredLoopStart = benchmark.indexOf("FOR v_sample IN 1..30 LOOP");
+  const measuredLoopExecute = benchmark.indexOf("EXECUTE v_sql INTO v_plan;", measuredLoopStart);
+  const planGuardIndex = benchmark.indexOf("IF v_node_type IS DISTINCT FROM 'Index Scan'", measuredLoopStart);
+  const measuredLoopEnd = benchmark.indexOf("    END LOOP;", planGuardIndex);
+  expect(measuredLoopStart).toBeGreaterThanOrEqual(0);
+  expect(measuredLoopExecute).toBeGreaterThan(measuredLoopStart);
+  expect(planGuardIndex).toBeGreaterThan(measuredLoopExecute);
+  expect(measuredLoopEnd).toBeGreaterThan(planGuardIndex);
   expect(benchmark).toContain("QA486 environment");
   for (const setting of [
     "server_version",
