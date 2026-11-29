@@ -56,3 +56,25 @@
 
 - The shell guard was manually checked with both `localhost` and `127.0.0.1` disposable URLs. The Playwright source assertion now checks the loopback alternative prefix and exact `qima_test` port suffix separately, avoiding an unnecessary second layer of backslash escaping.
 - The benchmark runner and workflow behavior are unchanged. The fresh CI run for this corrected source assertion will be the validation source.
+
+
+## QA486 isolated benchmark — final PostgreSQL 16/17.6 closeout — 2026-11-29
+
+- PERFORMANCE PR #31 remains OPEN / DRAFT / not merged. Tested HEAD: `08796d3433615baacc48aa15f2a31bdf22959bc4`. QIMA CI [#2294](https://github.com/meridane/QimaTrade-MVP/actions/runs/46218883664) completed **SUCCESS**.
+- Verify job `141209469464` completed **SUCCESS** with **439 Playwright tests passed (39.4 s)**. TypeScript, npm audit, Next.js production build, Chromium and the isolated QIMA security-contract fixture completed successfully.
+- PostgreSQL 16 job `141209469435` and PostgreSQL 17.6 job `141209469164` both completed **SUCCESS**. Each ran the dedicated guarded benchmark exactly once. CodeQL [#2217](https://github.com/meridane/QimaTrade-MVP/actions/runs/46218883661) completed **SUCCESS**.
+- QA486 used a temporary table with the composite `(tenant_id, key)` unique index shape, 5 warm-up runs and 30 measured samples per cardinality. The query used the equality predicate and `FOR UPDATE` lookup shape; the SQL transaction rolled back. All six profiles reported an Index Scan using `qima_idempotency_bench_tenant_key` and one actual row.
+
+| PostgreSQL | Rows | Execution p50 ms | Execution p95 ms | Planning p50 ms | Planning p95 ms |
+|---|---:|---:|---:|---:|---:|
+| 16 | 1,000 | 0.0030 | 0.0051 | 0.0070 | 0.0076 |
+| 16 | 10,000 | 0.0040 | 0.0040 | 0.0070 | 0.0070 |
+| 16 | 100,000 | 0.0040 | 0.0040 | 0.0070 | 0.0070 |
+| 17.6 | 1,000 | 0.0050 | 0.0081 | 0.0085 | 0.0120 |
+| 17.6 | 10,000 | 0.0050 | 0.0050 | 0.0080 | 0.0090 |
+| 17.6 | 100,000 | 0.0060 | 0.0060 | 0.0080 | 0.0100 |
+
+- Shared buffer hits and reads were zero in the reported profiles. The temporary-table benchmark's local-buffer activity is not represented by those shared-buffer counters; these numbers do not establish disk I/O, Supabase latency, or the behavior of the live `public.idempotency_keys` table.
+- The measurements are reproducible fixture-level query-plan baselines, not end-to-end API latency. They do not justify changing the production query, index, or business contract. An authorized staging trace is still required before optimization.
+- The combined Vercel status for this PERFORMANCE HEAD is **FAILURE** with provider error `build-rate-limit`; this is an external Preview quota limitation, not a GitHub Actions build failure. No Production deployment was attempted.
+- No Supabase Production data/schema, migration, secret, grant, RLS policy or persistent configuration was changed. No PR merge, force-push or branch-protection change was performed. This closeout is documentation-only; no new test run is claimed for the documentation commit.
