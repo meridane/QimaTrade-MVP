@@ -125,4 +125,9 @@ No Supabase Production data, migration, secret, grant, RLS policy, or configurat
 - PostgreSQL 16 and PostgreSQL 17.6 have each completed the first 25 steps and are still running the full CREATE_OFFER runner write-privilege characterization. The previously failing legacy migration runner URL-guard step and the new membership RLS migration regression have **not yet been reached** in this run; no pass is claimed for them yet.
 - CodeQL #2269 remains **IN PROGRESS** at this checkpoint.
 - The two prepared-transaction failure-injection jobs are expected FAILURE outcomes and their independent blocking assertion jobs are SUCCESS; the skipped-result harness is intentionally SKIPPED and its assertion succeeded.
-- Next: wait for both PostgreSQL jobs to reach the legacy migration runner guard, then require the added Decision Tree migrations and `dt-memberships-rls-regression.sql` to execute and pass on both versions before closing this checkpoint.
+- Next: require the PostgreSQL 16 integration job to pass the legacy migration runner guard and execute the added Decision Tree migrations plus `dt-memberships-rls-regression.sql`. The current PostgreSQL 17.6 compatibility job does not invoke this legacy migration runner; it must independently pass its CREATE_OFFER compatibility suite. Do not claim the new RLS regression was tested on PostgreSQL 17.6 unless that job is explicitly extended.
+
+
+## Scope clarification — RLS runner coverage
+
+The workflow step list confirms that `Run isolated legacy messages RLS regression tests` belongs to the PostgreSQL 16 integration job. The PostgreSQL 17.6 compatibility job currently runs the CREATE_OFFER compatibility suite and does not invoke `run-legacy-messages-rls-regression.sh`. Therefore, the new migration-backed `dt_memberships` RLS regression is required on PostgreSQL 16 only in the current workflow; PostgreSQL 17.6 success must not be represented as an RLS regression result.
