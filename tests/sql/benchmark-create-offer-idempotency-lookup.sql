@@ -24,12 +24,14 @@ DECLARE
   v_tenant_id uuid;
   v_key text;
   v_plan jsonb;
+  v_scan_plan jsonb;
   v_sql text;
   v_execution_times numeric[];
   v_planning_times numeric[];
   v_sample integer;
   v_node_type text;
   v_index_name text;
+  v_actual_rows text;
   v_shared_hits text;
   v_shared_reads text;
   v_execution_p50 numeric;
@@ -78,10 +80,13 @@ BEGIN
       EXECUTE v_sql INTO v_plan;
       v_execution_times := array_append(v_execution_times, (v_plan->0->>'Execution Time')::numeric);
       v_planning_times := array_append(v_planning_times, (v_plan->0->>'Planning Time')::numeric);
-      v_node_type := v_plan->0->'Plan'->>'Node Type';
-      v_index_name := v_plan->0->'Plan'->>'Index Name';
-      v_shared_hits := v_plan->0->'Plan'->>'Shared Hit Blocks';
-      v_shared_reads := v_plan->0->'Plan'->>'Shared Read Blocks';
+      -- SELECT ... FOR UPDATE adds a LockRows wrapper; report its scan child.
+      v_scan_plan := coalesce(v_plan->0->'Plan'->'Plans'->0, v_plan->0->'Plan');
+      v_node_type := v_scan_plan->>'Node Type';
+      v_index_name := v_scan_plan->>'Index Name';
+      v_actual_rows := v_scan_plan->>'Actual Rows';
+      v_shared_hits := coalesce(v_plan->0->'Plan'->>'Shared Hit Blocks', v_scan_plan->>'Shared Hit Blocks');
+      v_shared_reads := coalesce(v_plan->0->'Plan'->>'Shared Read Blocks', v_scan_plan->>'Shared Read Blocks');
     END LOOP;
 
     SELECT
@@ -97,7 +102,7 @@ BEGIN
     FROM unnest(v_planning_times) AS samples(sample_ms);
 
     RAISE NOTICE
-      'QA486 rows=% samples=30 execution_p50_ms=% execution_p95_ms=% planning_p50_ms=% planning_p95_ms=% plan_node=% index=% shared_hits=% shared_reads=%',
+      'QA486 rows=% samples=30 execution_p50_ms=% execution_p95_ms=% planning_p50_ms=% planning_p95_ms=% scan_node=% index=% actual_rows=% shared_hits=% shared_reads=%',
       v_rows,
       round(v_execution_p50, 4),
       round(v_execution_p95, 4),
@@ -105,6 +110,7 @@ BEGIN
       round(v_planning_p95, 4),
       v_node_type,
       coalesce(v_index_name, '<none>'),
+      coalesce(v_actual_rows, '<unknown>'),
       coalesce(v_shared_hits, '0'),
       coalesce(v_shared_reads, '0');
   END LOOP;

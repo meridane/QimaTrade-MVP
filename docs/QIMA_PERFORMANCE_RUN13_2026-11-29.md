@@ -33,3 +33,10 @@
 - Before accepting the benchmark run, source review caught two generated-text escaping mistakes: the psql include line had been emitted with a literal newline escape, and the benchmark header contained a doubled backslash. Both were corrected; the benchmark relies on the parent runner's existing `ON_ERROR_STOP` setting.
 - The source-contract test now checks absence of the literal `INSERT INTO public.` text instead of an over-escaped regular expression.
 - The earlier commit `7572c029` is superseded for validation purposes. Only a fresh CI run for the corrected head will be used.
+
+
+## Benchmark plan reporting refinement — 2026-11-29
+
+- The first benchmark draft reported the root node of `SELECT ... FOR UPDATE`, which is commonly the `LockRows` wrapper rather than the underlying index/heap scan.
+- The harness now reports the first child scan node and its index name/actual row count, while retaining root buffer counters. This makes the captured plan useful for identifying the access path without adding a brittle plan-type assertion.
+- No query, schema, or threshold changed; validation remains pending on the corrected branch head.
