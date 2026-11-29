@@ -122,7 +122,7 @@ begin
 end;
 $q$;
 
-do $$
+do $mismatch_user$
 declare
   v_denied boolean := false;
 begin
@@ -143,9 +143,9 @@ begin
     raise exception 'publish RPC accepted a caller-supplied user id that differs from auth.uid()';
   end if;
 end;
-$;
+$mismatch_user$;
 
-do $
+do $null_user$
 declare
   v_denied boolean := false;
 begin
@@ -166,21 +166,20 @@ begin
     raise exception 'publish RPC accepted a NULL caller user id';
   end if;
 end;
-$;
+$null_user$;
 
 reset role;
 
-do $
+do $state_check$
 begin
   if (select count(*) from public.demands) <> 0 then
     raise exception 'mismatched or NULL user-id publish unexpectedly created a demand';
   end if;
   if (select status from public.product_requests where id = '55555555-5555-4555-8555-555555555555') <> 'draft' then
-    raise exception 'mismatched user-id publish unexpectedly changed request status';
+    raise exception 'mismatched or NULL user-id publish unexpectedly changed request status';
   end if;
 end;
-$$;
-
+$state_check$;
 set role authenticated;
 
 do $$
