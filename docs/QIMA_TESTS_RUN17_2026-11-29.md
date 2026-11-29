@@ -83,3 +83,12 @@ The 1.5-second fixture delay is validated on both PostgreSQL CI versions. It rem
 ### Safety
 
 No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+
+### CI progress — QIMA CI #2348 (2026-11-30 02:44 KST)
+
+- [QIMA CI #2348](https://github.com/meridane/QimaTrade-MVP/actions/runs/46291475344) is **IN PROGRESS** on code/test commit `046bf0a77b14041ee5314102928602b3bbe150b8`.
+- Verify job: dependency audit, TypeScript and production build have completed successfully; Chromium installation completed and browser smoke tests are running. No failed Verify step was present at this read.
+- PostgreSQL 16 integration is running the initial CREATE_OFFER integration/concurrency step. PostgreSQL 17.6 compatibility is running its supported-currency/replay sequence. No failed step was present in either job at this read.
+- CodeQL #2271: **SUCCESS**. Vercel Preview: **PENDING**.
+- The ASCII and Unicode whitespace assertions have not yet reached a final Playwright result. Do not transfer the prior #2343 success to this commit.
