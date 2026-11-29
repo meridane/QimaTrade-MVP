@@ -286,3 +286,10 @@ Avoid adding duplicate NULL/membership assertions. Continue with a source-to-tes
 ### Next SECURITY step
 
 Wait for the QIMA CI Verify step `Run isolated QIMA security-contract fixture` and inspect its logs for the new NULL request-ID assertion. If the run is not triggered, diagnose the workflow trigger rather than treating the absence of a run as a pass.
+
+### QIMA CI #2361 started — NULL request-ID RPC regression (2026-11-30 05:31 KST)
+
+- Test-only commit `ee6966b65b2b4a65d12add8eec10c2a342ebce81` is under [QIMA CI #2361](https://github.com/meridane/QimaTrade-MVP/actions/runs/46307327775) (**IN PROGRESS**) and CodeQL #2283 ([run](https://github.com/meridane/QimaTrade-MVP/actions/runs/46307327810), **IN PROGRESS**).
+- The Verify job is still at production build; PostgreSQL 16 and 17.6 jobs are still in their initial CREATE_OFFER integration/concurrency step. The new `p_request_id = NULL` fixture assertion has not run yet.
+- Vercel reports provider `build-rate-limit` for this SECURITY commit. This is separate from GitHub Actions.
+- No pass is claimed for the new NULL request-ID case. The expected prepared-transaction failure-injection jobs are paired with successful assertion jobs; the skipped harness is also paired with its successful assertion.
