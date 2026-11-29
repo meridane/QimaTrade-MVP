@@ -92,3 +92,13 @@ No Supabase Production data/schema, migration, secret, grant, RLS policy, or per
 - PostgreSQL 16 integration is running the initial CREATE_OFFER integration/concurrency step. PostgreSQL 17.6 compatibility is running its supported-currency/replay sequence. No failed step was present in either job at this read.
 - CodeQL #2271: **SUCCESS**. Vercel Preview: **PENDING**.
 - The ASCII and Unicode whitespace assertions have not yet reached a final Playwright result. Do not transfer the prior #2343 success to this commit.
+
+
+### CI #2348 Verify and CodeQL closeout (2026-11-30 02:44 KST)
+
+- Verify job `141435825571` completed **SUCCESS** and reports **474 Playwright passed (35.8s)**.
+- The new test line explicitly reports: `PUBLISH_PRODUCT_REQUEST runtime rejects ASCII and Unicode blank request IDs before the publish RPC` — **PASS**.
+- The test covers ASCII tab/newline whitespace and Unicode NO-BREAK SPACE, EM SPACE, and IDEOGRAPHIC SPACE. Both inputs produce `PRODUCT_REQUEST_ID_REQUIRED`, perform only the action-definition lookup, and do not call the publish RPC.
+- TypeScript, dependency audit, production build, Chromium/browser tests and the isolated QIMA security fixture completed successfully.
+- CodeQL #2271 completed **SUCCESS**.
+- PostgreSQL 16 job `141435825623` and PostgreSQL 17.6 job `141435825278` remain **IN PROGRESS** at the CREATE_OFFER runner write-privilege characterization (step 26). No failed step was present at this read. Overall CI #2348 is not yet closed.
