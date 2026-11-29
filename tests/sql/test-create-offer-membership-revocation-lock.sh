@@ -8,7 +8,7 @@ if printf '%s' "$DATABASE_URL" | LC_ALL=C grep -zq '[[:cntrl:]]'; then
   echo "Refusing membership-lock test: DATABASE_URL contains control characters; no connection attempted." >&2
   exit 2
 fi
-if [[ ! "$DATABASE_URL" =~ ^postgres(ql)?://[^@]+@(localhost|127\\.0\\.0\\.1|\\[::1\\]):5432/qima_test$ ]]; then
+if [[ ! "$DATABASE_URL" =~ ^postgres(ql)?://[^@]+@(localhost|127\.0\.0\.1|\[::1\]):5432/qima_test$ ]]; then
   echo "Refusing membership-lock test: DATABASE_URL must target loopback qima_test:5432; no connection attempted." >&2
   exit 2
 fi
