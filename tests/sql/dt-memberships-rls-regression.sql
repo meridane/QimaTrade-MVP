@@ -6,7 +6,8 @@
 
 INSERT INTO auth.users(id) VALUES
   ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
-  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+  ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'),
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc');
 
 INSERT INTO public.dt_tenants(id, name) VALUES
   ('11111111-1111-4111-8111-111111111111', 'Membership RLS Tenant A'),
@@ -138,6 +139,52 @@ BEGIN
   END IF;
 END
 $user_b$;
+RESET ROLE;
+
+-- An authenticated user with no tenant membership must fail closed.
+SET request.jwt.claim.sub = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+SET ROLE authenticated;
+DO $user_without_membership$
+DECLARE
+  v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count FROM public.dt_memberships;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'SECURITY REGRESSION: authenticated user without membership saw % membership rows', v_count;
+  END IF;
+
+  SELECT count(*) INTO v_count FROM public.dt_tenants;
+  IF v_count <> 0 THEN
+    RAISE EXCEPTION 'SECURITY REGRESSION: authenticated user without membership saw % tenant rows', v_count;
+  END IF;
+
+  IF public.dt_has_tenant_access('11111111-1111-4111-8111-111111111111') IS DISTINCT FROM false
+     OR public.dt_has_tenant_access('22222222-2222-4222-8222-222222222222') IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'SECURITY REGRESSION: user without membership received tenant access';
+  END IF;
+END
+$user_without_membership$;
+RESET ROLE;
+
+-- A missing JWT subject must also fail closed: auth.uid() is NULL.
+RESET request.jwt.claim.sub;
+SET ROLE authenticated;
+DO $missing_identity$
+BEGIN
+  IF auth.uid() IS NOT NULL THEN
+    RAISE EXCEPTION 'SECURITY REGRESSION: missing JWT subject produced a non-NULL auth.uid()';
+  END IF;
+
+  IF public.dt_has_tenant_access('11111111-1111-4111-8111-111111111111') IS DISTINCT FROM false
+     OR public.dt_has_tenant_access('22222222-2222-4222-8222-222222222222') IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'SECURITY REGRESSION: missing JWT subject received tenant access';
+  END IF;
+
+  IF EXISTS (SELECT 1 FROM public.dt_memberships) OR EXISTS (SELECT 1 FROM public.dt_tenants) THEN
+    RAISE EXCEPTION 'SECURITY REGRESSION: missing JWT subject saw tenant-scoped rows';
+  END IF;
+END
+$missing_identity$;
 RESET ROLE;
 
 -- anon receives table privileges in this synthetic harness but has no RLS
