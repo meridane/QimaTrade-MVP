@@ -116,3 +116,13 @@ No Supabase Production data, migration, secret, grant, RLS policy, or configurat
 - Fix commit: [`7b05d5f1`](https://github.com/meridane/QimaTrade-MVP/commit/7b05d5f171eee4de1bcaeb6bcc09d029ea0cbeaf). A new QIMA CI run is required before the membership RLS regression is considered validated.
 - The previous #2344/#2345 PostgreSQL 17.6 jobs passed, but the new RLS migration-backed test was not reached on PostgreSQL 16 because the guard test stopped the job first. No pass is inferred for the new regression.
 - No Production schema/data, migration, secret, grant, RLS policy, or persistent configuration was changed. All new RLS assertions remain in the disposable CI database.
+
+
+## CI #2346 progress — runner-guard correction under validation (2026-11-30)
+
+- Fix commit [`7b05d5f1`](https://github.com/meridane/QimaTrade-MVP/commit/7b05d5f171eee4de1bcaeb6bcc09d029ea0cbeaf) triggered [QIMA CI #2346](https://github.com/meridane/QimaTrade-MVP/actions/runs/46282649857) and [CodeQL #2269](https://github.com/meridane/QimaTrade-MVP/actions/runs/46282649675).
+- Verify completed **SUCCESS** with **470 Playwright tests passed (35.8s)**; TypeScript, dependency audit, production build, browser smoke tests, and the isolated QIMA security fixture all succeeded.
+- PostgreSQL 16 and PostgreSQL 17.6 have each completed the first 25 steps and are still running the full CREATE_OFFER runner write-privilege characterization. The previously failing legacy migration runner URL-guard step and the new membership RLS migration regression have **not yet been reached** in this run; no pass is claimed for them yet.
+- CodeQL #2269 remains **IN PROGRESS** at this checkpoint.
+- The two prepared-transaction failure-injection jobs are expected FAILURE outcomes and their independent blocking assertion jobs are SUCCESS; the skipped-result harness is intentionally SKIPPED and its assertion succeeded.
+- Next: wait for both PostgreSQL jobs to reach the legacy migration runner guard, then require the added Decision Tree migrations and `dt-memberships-rls-regression.sql` to execute and pass on both versions before closing this checkpoint.
