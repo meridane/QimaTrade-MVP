@@ -182,3 +182,13 @@ Inspect the new test in the Verify log, then wait for PostgreSQL 16/17.6 and Cod
 - CodeQL [46224391472](https://github.com/meridane/QimaTrade-MVP/actions/runs/46224391472) completed **SUCCESS**. Vercel Preview for the tested commit is **SUCCESS**.
 - PostgreSQL 16 job `141226045126` and PostgreSQL 17.6 job `141226045059` remain **IN PROGRESS** at the full CREATE_OFFER runner write-privilege characterization. The overall CI run is not yet declared complete; no PostgreSQL conclusion is claimed here.
 - This is synthetic runtime coverage only. No application runtime behavior, database data/schema, Supabase migration, secret, grant, RLS policy, Production deployment, merge, force-push or branch protection was changed.
+
+
+## Publish RPC HTTP 408 timeout boundary — final CI closeout — 2026-11-29 14:15 KST
+
+- TESTS PR #28 remains OPEN / DRAFT / not merged. The tested code/test commit is `561c7562c5a7af1541eb751fac6f591fe8f7c6e1`; current branch HEAD `f0be11b4d46785d30a9b3f08c27e8a67ea87a42f` is a documentation-only `[skip ci]` closeout.
+- QIMA CI [#2295](https://github.com/meridane/QimaTrade-MVP/actions/runs/46224391493) completed **SUCCESS**. Verify job `141226045042` completed **SUCCESS** with **471 Playwright tests passed (34.6 s)**. Both new timeout regressions passed: HTTP 408 during action-definition lookup fails before publication; HTTP 408 during publish does not retry or redirect and does not expose backend diagnostics, even with `Retry-After: 0`.
+- PostgreSQL 16 job `141226045126` and PostgreSQL 17.6 job `141226045059` both completed **SUCCESS**, including the CREATE_OFFER integration/concurrency and full runner privilege characterizations. CodeQL [#2218](https://github.com/meridane/QimaTrade-MVP/actions/runs/46224391472) completed **SUCCESS**.
+- Vercel Preview for tested code commit `561c7562` completed **SUCCESS**. The current documentation-only HEAD is not represented as a fresh application deployment or test run.
+- The prepared-transaction setup/cleanup harness jobs retain their expected injected FAILURE conclusions; separate assertion jobs are SUCCESS. The skipped-result harness is intentionally SKIPPED and its assertion is SUCCESS. No unexpected failing job remains in CI #2295.
+- These are synthetic upstream-timeout contract tests; they do not prove a live upstream outage or a Production data-integrity incident. No Supabase Production data/schema, migration, secret, grant, RLS policy, persistent configuration, Production deployment, merge, force-push or branch-protection change was made.
