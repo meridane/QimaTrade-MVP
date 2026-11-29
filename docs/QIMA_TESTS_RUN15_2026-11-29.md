@@ -23,9 +23,8 @@ The fixture already supported connection destruction; the change adds coverage w
 ## Validation
 
 - Baseline: [CI #2316](https://github.com/meridane/QimaTrade-MVP/actions/runs/46239628794) passed 471 Playwright tests, PostgreSQL 16 and 17.6, TypeScript, npm audit, build, CodeQL, and Vercel.
-- New run: [CI #2322](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252825652) browser job: SUCCESS, **473 Playwright passed in 36.6 seconds**. The two new connection-reset tests passed as test cases 287 and 288. PostgreSQL 17.6 completed its full integration, replay/default/validation, write-privilege, RLS, wrapper-owner, and seven-function EXECUTE ACL checks successfully. PostgreSQL 16 completed the integration/replay/default/validation steps through step 25; its final runner write-privilege characterization (step 26) remains in progress.
+- New run: [CI #2322](https://github.com/meridane/QimaTrade-MVP/actions/runs/46252825652) browser job: SUCCESS, **473 Playwright passed in 36.6 seconds**. The two new connection-reset tests passed as test cases 287 and 288. PostgreSQL 16 and 17.6 both completed the full integration, replay/default/validation, write-privilege, RLS, wrapper-owner, and seven-function EXECUTE ACL checks successfully. CI #2322 is **SUCCESS**; no unexpected job failures remain.
 - CodeQL #2245: SUCCESS.
-- Current PR-head documentation commit `585874978e9898140e141c1c87aeb64c09ef5258` also triggered [CI #2327](https://github.com/meridane/QimaTrade-MVP/actions/runs/46253005623), which was pending with no jobs published at the latest poll.
 - Vercel Preview on the current PR head: FAILURE due provider `build-rate-limit`.
 
 ## Interpretation
@@ -34,4 +33,4 @@ This adds regression coverage for transport-level connection resets. It does not
 
 ## Next step
 
-Wait for CI #2322, confirm both reset tests pass in Playwright, and inspect PostgreSQL 16/17.6 completion before closing the mission checkpoint.
+The transport-reset regression is closed. Keep QA340 blocked until the product owner decides whether a retry after a lost POST response reuses the same idempotency key or creates a new draft; do not encode either behavior without that decision.
