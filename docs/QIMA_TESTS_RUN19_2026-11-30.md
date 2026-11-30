@@ -1,0 +1,40 @@
+# QimaTrade TESTS — Run19 (2026-11-30)
+
+## Scope
+
+Cover the trusted action-context fallback when the explicit `requestId` is omitted. Existing tests already covered:
+- explicit `requestId: null` fallback;
+- omitted `requestId` fallback with a valid context object ID;
+- explicit empty, ASCII-whitespace, and selected Unicode-whitespace request IDs;
+- non-string explicit request IDs;
+- successful trimming of a valid explicit request ID.
+
+The missing negative boundary was a blank trusted `ActionContext.objectId` when the explicit input property is omitted.
+
+## Change
+
+- Code commit: `0011c0fcf711dbb01b5555121e14287778219206`.
+- File: `tests/e2e/action-runtime-publish-product-request.spec.ts`.
+- The local fixture helper accepts a dedicated `contextObjectId` override and applies it only to the synthetic ActionContext; it is not copied into the action input.
+- A new parameterized regression tests an empty string, ASCII whitespace, and Unicode whitespace while `requestId` is omitted.
+- Expected behavior: `PRODUCT_REQUEST_ID_REQUIRED` before `dt_publish_product_request`; only the action-definition lookup is observed; no redirect target is reached.
+- Runtime/business code is unchanged.
+
+## Validation status
+
+- The GitHub commit was created on `work/qima-tests-publish-runtime-20261127-0441`.
+- At the first post-push read, no GitHub Actions run or check-run had yet been published for this SHA.
+- Vercel status was PENDING. No Playwright, PostgreSQL, or CodeQL result is claimed for this new test until the corresponding checks finish.
+
+## Isolation and safety
+
+- This test-only change is confined to the TESTS mission branch.
+- No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed.
+- No Production deployment, PR merge, force-push, or branch-protection change was performed.
+- The test is a synthetic runtime contract check; it is not evidence of a Production vulnerability.
+
+## Next
+
+1. Inspect the resulting QIMA CI Verify and PostgreSQL 16/17.6 jobs.
+2. Confirm the blank context fallback is rejected before the publish RPC.
+3. Record the final result in this journal after the run completes.
