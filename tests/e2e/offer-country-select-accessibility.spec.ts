@@ -411,7 +411,11 @@ test("country selectors expose the selected option through pressed state", async
   await geographyTrigger.click();
   const geographyOptions = page.getByRole("group", { name: "Supplier geography options" });
   const france = geographyOptions.getByRole("button", { name: "France", exact: true });
-  await france.click();
+  await france.focus();
+  await expect(france).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(geographyTrigger).toHaveAccessibleName("Supplier geography: France");
+  await expect(geographyTrigger).toBeFocused();
 
   await geographyTrigger.click();
   await expect(france).toHaveAttribute("aria-pressed", "true");
