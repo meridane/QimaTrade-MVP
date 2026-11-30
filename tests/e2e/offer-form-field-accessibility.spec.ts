@@ -95,6 +95,7 @@ test("missing target market is announced and blocks API submission until selecte
     await submit.click();
     await secondRequestStarted;
     await expect(form).toHaveAttribute("aria-busy", "true");
+    await expect(submit).toBeDisabled();
     await expect(submissionAlert).toHaveCount(0);
     releaseSecondResponse();
     await expect(submissionAlert).toHaveText(
@@ -102,6 +103,7 @@ test("missing target market is announced and blocks API submission until selecte
     );
     await expect(submissionAlert).toHaveAttribute("aria-live", "assertive");
     await expect(form).toHaveAttribute("aria-busy", "false");
+    await expect(submit).toBeEnabled();
     expect(apiRequests).toBe(2);
   } finally {
     releaseSecondResponse();
