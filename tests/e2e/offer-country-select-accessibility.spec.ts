@@ -385,3 +385,37 @@ test("invalid browser locale falls back safely for supplier geography", async ({
   ).toBeVisible();
   expect(pageErrors.some((message) => message.includes("Incorrect locale information"))).toBe(false);
 });
+
+test("country selectors expose the selected option through pressed state", async ({ page, request }) => {
+  await authenticatePage(page, request, `/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+  await page.goto(`/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+
+  const marketTrigger = page.getByRole("button", { name: /^Target market: / });
+  await marketTrigger.click();
+  const marketOptions = page.getByRole("group", { name: "Target market options" });
+  const internationalMarket = marketOptions.getByRole("button", {
+    name: "International Market",
+    exact: true,
+  });
+  await expect(internationalMarket).toHaveAttribute("aria-pressed", "false");
+  await internationalMarket.click();
+
+  await marketTrigger.click();
+  await expect(internationalMarket).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    marketOptions.getByRole("button", { name: "South Korea", exact: true }),
+  ).toHaveAttribute("aria-pressed", "false");
+  await marketTrigger.click();
+
+  const geographyTrigger = page.getByRole("button", { name: /^Supplier geography: / });
+  await geographyTrigger.click();
+  const geographyOptions = page.getByRole("group", { name: "Supplier geography options" });
+  const france = geographyOptions.getByRole("button", { name: "France", exact: true });
+  await france.click();
+
+  await geographyTrigger.click();
+  await expect(france).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    geographyOptions.getByRole("button", { name: "Morocco", exact: true }),
+  ).toHaveAttribute("aria-pressed", "false");
+});
