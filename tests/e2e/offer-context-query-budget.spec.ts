@@ -51,7 +51,11 @@ function isCollectionIterationCall(node: ts.Node): node is ts.CallExpression {
 function getNamedIterationCallbacks(
   root: ts.Node,
   name: string,
+  visited = new Set<string>(),
 ): ts.FunctionLikeDeclaration[] {
+  if (visited.has(name)) return [];
+  visited.add(name);
+
   const callbacks: ts.FunctionLikeDeclaration[] = [];
   const visit = (node: ts.Node) => {
     if (ts.isFunctionDeclaration(node) && node.name?.text === name) {
@@ -61,9 +65,12 @@ function getNamedIterationCallbacks(
       && ts.isIdentifier(node.name)
       && node.name.text === name
       && node.initializer
-      && (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))
     ) {
-      callbacks.push(node.initializer);
+      if (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer)) {
+        callbacks.push(node.initializer);
+      } else if (ts.isIdentifier(node.initializer)) {
+        callbacks.push(...getNamedIterationCallbacks(root, node.initializer.text, visited));
+      }
     }
     ts.forEachChild(node, visit);
   };
@@ -141,8 +148,16 @@ test("query budget guard detects Supabase calls in array callbacks and loop bodi
         items.flatMap(() => supabase.rpc("per-item"));
         function loadTable(item: string) { return supabase.from("named-per-item"); }
         const loadRpc = (item: string) => supabase.rpc("named-per-item");
+        const loadTableAlias = loadTable;
+        const loadRpcAlias = loadRpc;
+        const loadRpcAlias2 = loadRpcAlias;
+        const cycleA = cycleB;
+        const cycleB = cycleA;
         items.map(loadTable);
         items.forEach(loadRpc);
+        items.map(loadTableAlias);
+        items.forEach(loadRpcAlias2);
+        items.map(cycleA);
         for (const item of items) supabase.from("loop");
         while (false) supabase.rpc("loop");
       }
@@ -156,7 +171,7 @@ test("query budget guard detects Supabase calls in array callbacks and loop bodi
     ...findCallsInsideIteration(sourceFile, isFromCall),
     ...findCallsInsideIteration(sourceFile, isRpcCall),
   ];
-  expect(repeatedCalls).toHaveLength(6);
+  expect(repeatedCalls).toHaveLength(8);
 });
 
 test("getOfferContext keeps Supabase reads grouped outside per-attribute map callbacks", () => {
