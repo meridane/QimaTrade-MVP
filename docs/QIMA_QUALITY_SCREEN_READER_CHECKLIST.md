@@ -37,6 +37,7 @@ If either platform is unavailable, record it as NOT RUN rather than inferring eq
 - [ ] Type a query that returns options. Record whether the result count or option names are understandable.
 - [ ] Tab through the native option buttons. Confirm each option's name is announced without a misleading listbox/option role.
 - [ ] Select an option. Confirm the group closes, the trigger exposes the new value, and focus returns to the trigger.
+- [ ] Reopen the selector and move focus to the selected country and one unselected country. Confirm the reader announces the selected option's pressed/selected state and the other option's unpressed state; record the exact wording for each platform.
 - [ ] Reopen the selector, type a query, then press Escape. Confirm the group closes, the search is cleared, and focus returns to the trigger.
 - [ ] Search for a value with no matches. Confirm the empty-results status is announced once and is not repeated on every unrelated focus movement.
 
