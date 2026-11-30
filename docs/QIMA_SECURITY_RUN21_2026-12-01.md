@@ -63,3 +63,10 @@ Interpretation:
 - No Production deployment, PR merge, force-push, or branch-protection change was performed. PR #26 remains untouched.
 - After CI #2396 completes, record the exact Verify, PostgreSQL 16/17.6, CodeQL and Preview outcomes.
 - Obtain an approved read-only live schema/RLS/ACL snapshot before making claims about Production or adding an idempotency-key limit.
+
+
+## Canonical register retrieval follow-up
+
+- The initial contents/ranged file requests returned empty bodies, but a subsequent Git blob API fetch using the verified blob SHA `62402d582cf9f60b229b5214745d62507448fed7` returned the complete canonical file. The full 2,979,982-character / 15,930-line content was read and its first and final sections inspected.
+- The final heading is `QA484 post-push closeout — 2026-11-27 03:14 KST`. The document header still says 24 November 2026 as the last verification date; the final appended entry is 27 November. This is a stale header, not a missing historical tail.
+- The earlier statement above about the body not being read is superseded by this successful exact-blob retrieval. The canonical register itself was not modified.
