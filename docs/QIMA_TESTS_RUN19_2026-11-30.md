@@ -48,3 +48,13 @@ The missing negative boundary was a blank trusted `ActionContext.objectId` when 
 - Verify has completed audit, TypeScript, build and Chromium setup and is running Playwright.
 - PostgreSQL 16 and 17.6 have passed the first 25 setup/runner-characterization steps and are still in progress.
 - The new blank-context-object-ID test has not yet been reported by the completed Verify job. No Playwright PASS is claimed until it finishes.
+
+
+## Failure diagnosis and fixture correction
+
+- The first CI for code commit `0011c0fcf711dbb01b5555121e14287778219206`, QIMA CI [#2372](https://github.com/meridane/QimaTrade-MVP/actions/runs/46354219048), produced **437 passed / 1 failed / 41 not run** in Verify.
+- The sole failure was the new test itself. Its second and third matrix values had been emitted as literal backslash sequences (`\\t\\n`, `\\u00a0\\u2003`) instead of actual JavaScript whitespace escape sequences. The runtime correctly accepted the literal non-whitespace string; this was a test-fixture encoding error, not a demonstrated runtime defect.
+- Corrected code commit: `8d60e01964fb8540cbad3ef2545548874c5cfca2`.
+- The source now uses single TypeScript escape sequences for tab/newline and Unicode whitespace: `" \\t\\n "` and `"\\u00a0\\u2003"`.
+- The new commit's initial post-push state had a queued CodeQL check and Vercel Preview pending; a new QIMA CI run had not yet appeared at that read.
+- The corrected test remains **UNVALIDATED** until its new Playwright run completes. The previous failure is retained in this journal rather than overwritten.
