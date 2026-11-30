@@ -66,6 +66,15 @@ END
 $wrapper_owner$;
 
 -- Make the supported entry point explicit for signed-in clients.
+-- The wrapper is a client-facing SECURITY DEFINER entry point, but it is
+-- intentionally callable only by authenticated users. Remove PostgreSQL's
+-- default PUBLIC EXECUTE and any explicit legacy anon grant while preserving
+-- any separate service_role grant installed by the environment.
+REVOKE ALL ON FUNCTION public.execute_create_offer_v1(
+  uuid, text, jsonb, text, uuid, uuid, uuid, numeric, numeric, text,
+  text, text, text, jsonb, text, text, text, text
+) FROM PUBLIC, anon;
+
 GRANT EXECUTE ON FUNCTION public.execute_create_offer_v1(
   uuid, text, jsonb, text, uuid, uuid, uuid, numeric, numeric, text,
   text, text, text, jsonb, text, text, text, text
