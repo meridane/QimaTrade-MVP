@@ -89,3 +89,21 @@ This is an audit dependency to resolve, **not a confirmed vulnerability**.
 - Do not invent a `tenant_id` column, alter RLS, or define supplier eligibility in code. The next safe gate is an approved read-only schema/policy snapshot plus the product decision defining when a demand is answerable by a supplier.
 
 No code, migration, data, grant, secret, or policy was changed for this note.
+
+## Tracked migration inventory — 2026-11-30
+
+A read-only source inventory was performed on the SECURITY branch head `266f699f0a19087b96e22943342dbd9e663950d6`.
+
+- Reviewed all 22 tracked SQL files under `supabase/migrations/` in this branch.
+- No migration in that inventory contains `CREATE POLICY ... ON public.demands`, `ALTER TABLE public.demands ENABLE ROW LEVEL SECURITY`, or a creation of `public.demands`.
+- The tracked `product_requests` migration explicitly enables RLS and defines own-tenant SELECT and INSERT policies through `dt_memberships`.
+- The tracked `offers` migration defines an INSERT policy requiring `provider_actor_id = current_profile_actor_id()`; that policy does not itself define demand visibility.
+- The CREATE_OFFER SECURITY DEFINER function checks that `p_demand_id` exists, but the tracked function body has no tenant predicate on that lookup. The demand model has no tenant ownership contract in the reviewed migration history.
+- The Product Request bridge also reads/creates `demands` through a SECURITY DEFINER function. The later hardening migration adds membership checks for the source Product Request; it does not establish a general supplier-visible demand policy.
+
+Interpretation:
+- This is a repository migration-history observation only. It does **not** prove that RLS is disabled, absent, or permissive in the live Supabase project; the table may predate this migration set or be managed by external schema history.
+- Combined with the inactive Supabase project and the unresolved supplier-answerability rule, effective demand visibility remains **UNVERIFIED**.
+- No exploit or cross-tenant disclosure is confirmed. Do not change schema, grants, RLS, or application filtering until an approved current schema/policy snapshot and the product visibility rule are available.
+
+No code, migration, data, grant, secret, or policy was changed by this inventory.
