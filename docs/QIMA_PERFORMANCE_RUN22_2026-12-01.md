@@ -43,3 +43,15 @@ This change is a source-level N+1 regression guard only. It does not measure dat
 ## Safety
 
 Only a test file changed in the code commit. No application runtime, SQL migration, Supabase Production data/schema, secret, grant, RLS policy, persistent configuration, Production deployment, merge, force-push, or protection rule was changed. This journal-only commit is under `docs/**`, ignored by CI and CodeQL push/pull-request path filters. No local tests were run.
+
+
+## Post-Verify update — 2026-12-01
+
+- The Verify job in QIMA CI #2399 completed **SUCCESS**.
+- Playwright: **440 passed (36.5 s)**.
+- The new synthetic test `query budget guard detects Supabase calls in array callbacks and loop bodies` is explicitly **PASS**. It detected the four inline/loop cases plus the named function and named arrow callbacks; the expected total is six.
+- TypeScript, dependency audit, production build, Chromium/browser tests and the isolated QIMA security-contract fixture all completed successfully.
+- CodeQL #2321 is **SUCCESS**.
+- PostgreSQL 16 and PostgreSQL 17.6 remain **IN PROGRESS** at the final `Characterize full CREATE_OFFER runner write privileges` step. No unexpected failed step has been observed. The overall QIMA CI #2399 is not yet declared SUCCESS.
+- Vercel Preview for code commit `93c0a073` is **SUCCESS**.
+
