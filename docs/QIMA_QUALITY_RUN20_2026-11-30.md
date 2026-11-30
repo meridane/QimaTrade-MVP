@@ -46,3 +46,17 @@
 2. Confirm the new test's Playwright result and both PostgreSQL jobs.
 3. Append the final CI/CodeQL/Preview outcome to this journal without deleting the pending checkpoint.
 4. Keep manual NVDA/VoiceOver execution marked NOT RUN until a real assistive-technology session is available.
+
+
+## Final closeout — QIMA CI #2395 (2026-12-01)
+
+- Corrected code commit: [`fa73670e928f161e667180e66e0935c881cc80eb`](https://github.com/meridane/QimaTrade-MVP/commit/fa73670e928f161e667180e66e0935c881cc80eb).
+- Changed file: `tests/e2e/auth-smoke.spec.ts` only. The test now asserts that the expected sign-in heading is visible and that the synthetic unknown provider diagnostic is absent from the page body. It no longer assumes that the entire page must contain zero `role=alert` elements.
+- QIMA CI [#2395](https://github.com/meridane/QimaTrade-MVP/actions/runs/46458043030) completed **SUCCESS**. Verify job `141986319604` reports **457 Playwright passed (37.3s)**; npm audit, TypeScript, Next.js production build, Chromium and the isolated QIMA security-contract fixture all succeeded.
+- PostgreSQL 16 integration job `141986319702` completed **SUCCESS**. PostgreSQL 17.6 compatibility job `141986319591` completed **SUCCESS**. The full CREATE_OFFER integration, replay, concurrency, RLS/ACL and runner-characterization steps in both jobs succeeded.
+- CodeQL [#2317](https://github.com/meridane/QimaTrade-MVP/actions/runs/46458043777) completed **SUCCESS**. Vercel Preview for the code commit is **SUCCESS**.
+- The prepared-transaction setup/cleanup harnesses intentionally report their injected failures; the separate blocking assertions completed **SUCCESS**. The skipped-result harness is intentionally **SKIPPED**. No unexpected failed job remains.
+- The prior CI #2394 failure (456 passed / 1 failed) was a test-selector/assertion mismatch: the global zero-alert assertion was stricter than the intended diagnostic non-disclosure contract. The corrected test passes; this does not establish a Production OAuth disclosure.
+- Manual NVDA/VoiceOver checks remain **NOT RUN**. Playwright success is not assistive-technology certification.
+- No application component, route, RPC, SQL, migration, Supabase Production data/schema, secret, grant, RLS policy, or persistent configuration changed. No Production deployment, PR merge, force-push, or protection-rule change. PR #26 remains untouched.
+- This closeout is documentation-only and does not claim that CI #2395 ran against this later documentation commit.
