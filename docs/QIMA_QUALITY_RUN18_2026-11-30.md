@@ -67,3 +67,20 @@ The automated Chromium test is not a substitute for real assistive-technology te
 ## Conclusion
 
 The three-cycle Chromium regression is validated. The historical focus failure was not reproduced in the repeated run; this does not prove NVDA/VoiceOver behavior or rule out every timing-dependent browser flake. Keep the manual screen-reader checklist as a separate pending certification task.
+
+
+## Final validation closeout — QIMA CI #2372 (2026-11-30 12:32 KST)
+
+- QIMA CI #2372: [run 46341954867](https://github.com/meridane/QimaTrade-MVP/actions/runs/46341954867) completed **SUCCESS** on code commit `bac1b7afb58ca8d5ce03fc88d0485d9c74934c86`.
+- Verify job `141595430835`: **SUCCESS**, **453/453 Playwright tests passed (42.2s)**. Dependency audit, TypeScript, Next.js production build, Chromium browser tests, and the isolated QIMA security-contract fixture all succeeded.
+- The repeated country-selector focus regression passed all three cycles. The log recorded the active element after the second Tab as a native `BUTTON` with text `South Korea` in cycles 1, 2, and 3. Each cycle then selected the country, closed the options group, and restored focus to the trigger.
+- PostgreSQL 16 integration job `141595431052`: **SUCCESS**. PostgreSQL 17.6 compatibility job `141595431056`: **SUCCESS**. Both completed CREATE_OFFER integration/concurrency, ACL, and full runner write-privilege checks.
+- CodeQL #2294: [run 46341954938](https://github.com/meridane/QimaTrade-MVP/actions/runs/46341954938) — **SUCCESS**. Vercel Preview for the code commit — **SUCCESS**.
+- Prepared-transaction setup-failure and cleanup-failure harness jobs ended with their intentionally injected failures; their separate blocking assertions succeeded. The skipped-result harness was SKIPPED as designed and its assertion succeeded.
+- The Playwright log contains two synthetic authentication `ECONNRESET` messages during unrelated test execution. The browser job still completed successfully; no causal link to the focus assertions is established.
+- The validated code commit `bac1b7afb58ca8d5ce03fc88d0485d9c74934c86` is the parent of the documentation checkpoint `156af5254e1ba81f75366f1b559609fb738cd8ab`. This closeout is documentation-only and does not change the validated code/test tree.
+- No application component, runtime, schema, migration, Supabase Production data, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+## Conclusion
+
+The three-cycle Chromium keyboard-focus regression is validated. The historical focus failure was not reproduced in this run; this does not prove that every timing-dependent browser flake is impossible and does not certify NVDA/VoiceOver behavior. Keep the separate manual screen-reader checklist pending until real assistive-technology testing is performed.
