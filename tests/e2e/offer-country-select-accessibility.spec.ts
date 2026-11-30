@@ -80,7 +80,7 @@ test("target market can select International Market while supplier geography can
   ).toHaveCount(0);
 });
 
-test("offer country selector supports Escape and keyboard selection with focus restoration", async ({ page, request }) => {
+test("offer country selector repeatedly supports Escape, keyboard selection, and focus restoration", async ({ page, request }) => {
   await authenticatePage(page, request, `/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
   await page.goto(`/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
 
@@ -94,42 +94,45 @@ test("offer country selector supports Escape and keyboard selection with focus r
   await expect(marketTrigger).not.toHaveAttribute("aria-controls");
   await expect(marketTrigger).toBeFocused();
 
-  await marketTrigger.click();
-  const search = page.getByRole("textbox", { name: "Search countries" });
-  await expect(search).toHaveValue("");
-  await expect(search).toHaveAttribute("placeholder", "Search country...");
-  await search.fill("South Korea");
+  for (let cycle = 1; cycle <= 3; cycle += 1) {
+    await marketTrigger.click();
+    const search = page.getByRole("textbox", { name: "Search countries" });
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue("");
+    await expect(search).toHaveAttribute("placeholder", "Search country...");
+    await search.fill("South Korea");
 
-  const choices = page.getByRole("group", { name: "Target market options" });
-  const southKorea = choices.getByRole("button", { name: "South Korea", exact: true });
-  await expect(southKorea).toBeVisible();
-  await expect(choices.getByRole("button", { name: "Japan", exact: true })).toHaveCount(0);
-  const internationalMarket = choices.getByRole("button", { name: "International Market", exact: true });
-  await page.keyboard.press("Tab");
-  await expect(internationalMarket).toBeFocused();
-  await page.keyboard.press("Tab");
-  const activeAfterSecondTab = await page.evaluate(() => {
-    const active = document.activeElement;
-    return active
-      ? {
-          tagName: active.tagName,
-          id: active.id,
-          role: active.getAttribute("role"),
-          ariaLabel: active.getAttribute("aria-label"),
-          text: active.textContent?.trim().slice(0, 100) ?? "",
-          className: typeof active.className === "string" ? active.className : "",
-        }
-      : null;
-  });
-  console.log(`[QUALITY-FOCUS] after second Tab: ${JSON.stringify(activeAfterSecondTab)}`);
-  await expect(southKorea).toBeFocused();
-  await page.keyboard.press("Enter");
+    const choices = page.getByRole("group", { name: "Target market options" });
+    const southKorea = choices.getByRole("button", { name: "South Korea", exact: true });
+    await expect(southKorea).toBeVisible();
+    await expect(choices.getByRole("button", { name: "Japan", exact: true })).toHaveCount(0);
+    const internationalMarket = choices.getByRole("button", { name: "International Market", exact: true });
+    await page.keyboard.press("Tab");
+    await expect(internationalMarket).toBeFocused();
+    await page.keyboard.press("Tab");
+    const activeAfterSecondTab = await page.evaluate(() => {
+      const active = document.activeElement;
+      return active
+        ? {
+            tagName: active.tagName,
+            id: active.id,
+            role: active.getAttribute("role"),
+            ariaLabel: active.getAttribute("aria-label"),
+            text: active.textContent?.trim().slice(0, 100) ?? "",
+            className: typeof active.className === "string" ? active.className : "",
+          }
+        : null;
+    });
+    console.log(`[QUALITY-FOCUS] cycle ${cycle} after second Tab: ${JSON.stringify(activeAfterSecondTab)}`);
+    await expect(southKorea).toBeFocused();
+    await page.keyboard.press("Enter");
 
-  await expect(marketTrigger).toHaveAttribute("aria-expanded", "false");
-  await expect(marketTrigger).not.toHaveAttribute("aria-controls");
-  await expect(marketTrigger).toHaveAccessibleName("Target market: South Korea");
-  await expect(marketTrigger).toBeFocused();
-  await expect(choices).toHaveCount(0);
+    await expect(marketTrigger).toHaveAttribute("aria-expanded", "false");
+    await expect(marketTrigger).not.toHaveAttribute("aria-controls");
+    await expect(marketTrigger).toHaveAccessibleName("Target market: South Korea");
+    await expect(marketTrigger).toBeFocused();
+    await expect(choices).toHaveCount(0);
+  }
 });
 
 test("supplier geography selector exposes its own labelled options and restores focus", async ({ page, request }) => {
