@@ -65,3 +65,12 @@ The missing negative boundary was a blank trusted `ActionContext.objectId` when 
 - The corrected code commit `8d60e01964fb8540cbad3ef2545548874c5cfca2` now has QIMA CI [#2374](https://github.com/meridane/QimaTrade-MVP/actions/runs/46354500191) **PENDING** and CodeQL [#2296](https://github.com/meridane/QimaTrade-MVP/actions/runs/46354500199) **IN PROGRESS**.
 - Vercel Preview for the corrected commit is **PENDING**.
 - The prior #2372 Verify failure remains a fixture-encoding failure as diagnosed above; the corrected whitespace values have not yet been validated by Playwright.
+
+
+## Follow-up after canceled run
+
+- The corrected whitespace-fixture commit `8d60e019` triggered QIMA CI [#2374](https://github.com/meridane/QimaTrade-MVP/actions/runs/46354500191), but GitHub canceled that run before verification completed while the branch received a documentation-only checkpoint. No test result is attributed to the canceled run.
+- Added a distinct positive fallback case in code commit `bd3a67ce980c660cd2c925420564e9e49730a6a0`: when explicit `requestId` is omitted, a valid context `objectId` surrounded by tab/newline whitespace must be trimmed before the publish RPC.
+- This complements the blank-context rejection case: invalid trusted fallback fails closed; valid trusted fallback is normalized.
+- At the first post-push read for `bd3a67ce`, CodeQL was queued and QIMA CI had not yet published a run. Vercel reported its provider's 24-hour build-rate limit; this does not indicate a code/test failure.
+- The corrected blank-context and new positive fallback cases remain unvalidated until a non-canceled QIMA CI run completes.
