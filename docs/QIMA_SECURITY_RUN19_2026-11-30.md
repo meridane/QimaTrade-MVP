@@ -119,3 +119,23 @@ No code, migration, data, grant, secret, or policy was changed by this inventory
 - The Vercel status for code commit `f6842eff` was **FAILURE**. The later current branch HEAD `25d12187` has a **SUCCESS** Vercel status. No cause is inferred for the earlier provider status.
 - Current SECURITY branch HEAD `25d1218771506886babca425224b79476b0b4a31` is documentation-only after the validated code commit; comparison shows seven commits ahead of `f6842eff`, with only this journal file changed.
 - This closeout records disposable PostgreSQL evidence only. It does not establish live Supabase ACL/RLS state or a Production vulnerability. No Production data/schema, migration, secret, grant, policy, or persistent configuration was changed. No Production deployment, merge, force-push, or branch-protection change. PR #26 was not modified.
+
+
+## Read-only SECURITY DEFINER / search_path inventory — 2026-11-30 19:09 KST
+
+Scope:
+- Read all 22 tracked SQL migration files under `supabase/migrations/` at the SECURITY branch HEAD before this documentation update.
+- Enumerated function declarations and inspected their declaration headers for `SECURITY DEFINER` and a fixed `SET search_path`.
+- The scan found 9 SECURITY DEFINER declarations across 7 distinct function names. Both redefinitions of `dt_publish_product_request` and `execute_create_offer_v1` were counted separately.
+- All 9 SECURITY DEFINER declarations include an explicit fixed `search_path = public` (some use PostgreSQL's equivalent `SET search_path TO 'public'` spelling).
+- The two observed SECURITY INVOKER declarations, `dt_submit_answer` in its initial migration and `dt_select_product_master`, also specify a fixed `search_path = public`.
+- Distinct SECURITY DEFINER functions observed: `dt_has_tenant_access`, `dt_publish_product_request`, `current_profile_actor_id`, `dt_submit_answer`, `get_action_definition_v1`, `execute_create_offer_v1`, and `is_message_participant`.
+
+Interpretation and limits:
+- This is a static migration-header inventory, not a proof that every function body is safe. It does not establish effective privileges, ownership, schema contents, dynamic-SQL safety, or the live Supabase configuration.
+- No missing fixed search_path was identified in the tracked function declarations examined. This is a bounded positive finding, not a general security certification.
+- The previously recorded `public.demands` RLS/tenant-visibility dependency remains UNVERIFIED. A fixed search_path does not resolve demand visibility or prove the effective live policies.
+- No migration, function, grant, policy, secret, database data, or persistent configuration was changed. No Production access or deployment was attempted.
+
+Next:
+- Preserve this inventory as a baseline. Revisit only when a new migration adds/redefines a function, or when an approved read-only schema/privilege snapshot becomes available.
