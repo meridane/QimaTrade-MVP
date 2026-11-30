@@ -70,3 +70,11 @@ Interpretation:
 - The initial contents/ranged file requests returned empty bodies, but a subsequent Git blob API fetch using the verified blob SHA `62402d582cf9f60b229b5214745d62507448fed7` returned the complete canonical file. The full 2,979,982-character / 15,930-line content was read and its first and final sections inspected.
 - The final heading is `QA484 post-push closeout — 2026-11-27 03:14 KST`. The document header still says 24 November 2026 as the last verification date; the final appended entry is 27 November. This is a stale header, not a missing historical tail.
 - The earlier statement above about the body not being read is superseded by this successful exact-blob retrieval. The canonical register itself was not modified.
+
+
+## Verification update — Verify and CodeQL complete
+
+- QIMA CI [#2396](https://github.com/meridane/QimaTrade-MVP/actions/runs/46462058215) Verify job `142000651750` completed **SUCCESS** with **470 Playwright passed (36.0s)**. Dependency audit, TypeScript, Next.js production build, browser tests, and the isolated QIMA security-contract fixture all succeeded.
+- The fixture log explicitly contains: `PASS: repeated product-request publish replays the same persisted demand without a second insert`. It also reports the membership-revocation and `FOR KEY SHARE` checks passing, followed by automatic Compose container/volume cleanup.
+- CodeQL [#2318](https://github.com/meridane/QimaTrade-MVP/actions/runs/46462057855) completed **SUCCESS**. Vercel Preview for code commit `30c2ff35` completed **SUCCESS**.
+- PostgreSQL 16 job `142000651983` and PostgreSQL 17.6 job `142000651353` are still **IN PROGRESS** at the final full-runner write-privilege characterization. Overall QIMA CI #2396 is therefore not yet declared SUCCESS.
