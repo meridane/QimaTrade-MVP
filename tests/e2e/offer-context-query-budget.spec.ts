@@ -27,10 +27,61 @@ function isRpcCall(node: ts.Node): node is ts.CallExpression {
     && node.expression.name.text === "rpc";
 }
 
-function isMapCall(node: ts.Node): node is ts.CallExpression {
+const collectionIterationMethods = new Set([
+  "map",
+  "forEach",
+  "flatMap",
+  "reduce",
+  "reduceRight",
+  "filter",
+  "some",
+  "every",
+  "find",
+  "findIndex",
+  "findLast",
+  "findLastIndex",
+]);
+
+function isCollectionIterationCall(node: ts.Node): node is ts.CallExpression {
   return ts.isCallExpression(node)
     && ts.isPropertyAccessExpression(node.expression)
-    && node.expression.name.text === "map";
+    && collectionIterationMethods.has(node.expression.name.text);
+}
+
+function getIterationCallbacks(root: ts.Node): ts.FunctionLikeDeclaration[] {
+  return findNodes(root, isCollectionIterationCall).flatMap((call) =>
+    call.arguments.filter(
+      (argument): argument is ts.ArrowFunction | ts.FunctionExpression =>
+        ts.isArrowFunction(argument) || ts.isFunctionExpression(argument),
+    ),
+  );
+}
+
+function hasIterationAncestor(node: ts.Node): boolean {
+  let current = node.parent;
+  while (current) {
+    if (ts.isIterationStatement(current, false)) return true;
+    if (ts.isFunctionLike(current)) return false;
+    current = current.parent;
+  }
+  return false;
+}
+
+function findCallsInsideIteration<T extends ts.CallExpression>(
+  root: ts.Node,
+  predicate: (node: ts.Node) => node is T,
+): T[] {
+  const callbackCalls = getIterationCallbacks(root).flatMap((callback) =>
+    findNodes(callback, predicate),
+  );
+  const loopCalls = findNodes(root, predicate).filter(hasIterationAncestor);
+  return [...new Set([...callbackCalls, ...loopCalls])];
+}
+
+function isActionDispatchCall(node: ts.Node): node is ts.CallExpression {
+  return ts.isCallExpression(node)
+    && ts.isIdentifier(node.expression)
+    && node.expression.text === "executeUniversalAction";
 }
 
 function isPromiseAllCall(node: ts.Node): node is ts.CallExpression {
@@ -52,6 +103,29 @@ function isSelectCall(node: ts.Node): node is ts.CallExpression {
     && ts.isPropertyAccessExpression(node.expression)
     && node.expression.name.text === "select";
 }
+
+test("query budget guard detects Supabase calls in array callbacks and loop bodies", () => {
+  const sourceFile = ts.createSourceFile(
+    "synthetic-query-budget.ts",
+    `
+      function sample(items: string[]) {
+        items.forEach(() => supabase.from("per-item"));
+        items.flatMap(() => supabase.rpc("per-item"));
+        for (const item of items) supabase.from("loop");
+        while (false) supabase.rpc("loop");
+      }
+    `,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TS,
+  );
+
+  const repeatedCalls = [
+    ...findCallsInsideIteration(sourceFile, isFromCall),
+    ...findCallsInsideIteration(sourceFile, isRpcCall),
+  ];
+  expect(repeatedCalls).toHaveLength(4);
+});
 
 test("getOfferContext keeps Supabase reads grouped outside per-attribute map callbacks", () => {
   const source = readFileSync(
@@ -102,15 +176,10 @@ test("getOfferContext keeps Supabase reads grouped outside per-attribute map cal
   ]);
   expect(projections).not.toContain("*");
 
-  const mapCallbacks = findNodes(getOfferContext, isMapCall)
-    .flatMap((call) => call.arguments.filter(
-      (argument): argument is ts.ArrowFunction | ts.FunctionExpression =>
-        ts.isArrowFunction(argument) || ts.isFunctionExpression(argument),
-    ));
-  const nestedSupabaseCalls = mapCallbacks.flatMap((callback) => [
-    ...findNodes(callback, isFromCall),
-    ...findNodes(callback, isRpcCall),
-  ]);
+  const nestedSupabaseCalls = [
+    ...findCallsInsideIteration(getOfferContext, isFromCall),
+    ...findCallsInsideIteration(getOfferContext, isRpcCall),
+  ];
 
   expect(
     nestedSupabaseCalls,
@@ -162,15 +231,10 @@ test("getCurrentProfile keeps authentication and tenant lookups bounded", () => 
   expect(findNodes(getCurrentProfile, isFromCall)).toHaveLength(2);
   expect(getCurrentProfile.getText(sourceFile).split("supabase.auth.getUser()")).toHaveLength(2);
 
-  const mapCallbacks = findNodes(getCurrentProfile, isMapCall)
-    .flatMap((call) => call.arguments.filter(
-      (argument): argument is ts.ArrowFunction | ts.FunctionExpression =>
-        ts.isArrowFunction(argument) || ts.isFunctionExpression(argument),
-    ));
-  expect(mapCallbacks.flatMap((callback) => [
-    ...findNodes(callback, isFromCall),
-    ...findNodes(callback, isRpcCall),
-  ])).toHaveLength(0);
+  expect([
+    ...findCallsInsideIteration(getCurrentProfile, isFromCall),
+    ...findCallsInsideIteration(getCurrentProfile, isRpcCall),
+  ]).toHaveLength(0);
 });
 
 
@@ -207,37 +271,23 @@ test("createOffer keeps demand lookup and action dispatch bounded independently 
   expect(projections).toEqual(["id, target_market, scope"]);
   expect(projections).not.toContain("*");
 
-  const actionDispatches = findNodes(
-    createOffer,
-    (node): node is ts.CallExpression =>
-      ts.isCallExpression(node)
-      && ts.isIdentifier(node.expression)
-      && node.expression.text === "executeUniversalAction",
-  );
+  const actionDispatches = findNodes(createOffer, isActionDispatchCall);
   expect(actionDispatches).toHaveLength(1);
 
-  const mapCallbacks = findNodes(createOffer, isMapCall)
-    .flatMap((call) => call.arguments.filter(
-      (argument): argument is ts.ArrowFunction | ts.FunctionExpression =>
-        ts.isArrowFunction(argument) || ts.isFunctionExpression(argument),
-    ));
-  const mappedSupabaseCalls = mapCallbacks.flatMap((callback) => [
-    ...findNodes(callback, isFromCall),
-    ...findNodes(callback, isRpcCall),
-  ]);
+  const repeatedSupabaseCalls = [
+    ...findCallsInsideIteration(createOffer, isFromCall),
+    ...findCallsInsideIteration(createOffer, isRpcCall),
+  ];
   expect(
-    mappedSupabaseCalls,
-    "attribute mapping must not issue Supabase table reads or RPC calls per attribute",
+    repeatedSupabaseCalls,
+    "attribute mapping and other iteration callbacks/loops must not issue Supabase reads or RPC calls per item",
   ).toHaveLength(0);
 
-  const mappedActionDispatches = mapCallbacks.flatMap((callback) =>
-    findNodes(callback, (node): node is ts.CallExpression =>
-      ts.isCallExpression(node)
-      && ts.isIdentifier(node.expression)
-      && node.expression.text === "executeUniversalAction",
-    ),
-  );
-  expect(mappedActionDispatches, "action dispatch must stay outside per-attribute map callbacks").toHaveLength(0);
+  const repeatedActionDispatches = findCallsInsideIteration(createOffer, isActionDispatchCall);
+  expect(
+    repeatedActionDispatches,
+    "action dispatch must stay outside per-item callbacks and loops",
+  ).toHaveLength(0);
 });
 
 
