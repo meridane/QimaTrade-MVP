@@ -190,3 +190,42 @@ test("commercial terms and documentation toggles expose pressed state and condit
   await expect(otherDocumentation).toHaveAttribute("aria-pressed", "false");
   await expect(otherDocumentationInput).toHaveCount(0);
 });
+
+test("commercial terms and documentation options support keyboard activation", async ({ page, request }) => {
+  await authenticatePage(page, request, `/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+  await page.goto(`/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+
+  const form = page.locator('form[action="/api/offers"]');
+  const commercialTerms = form.getByRole("group", { name: "Commercial terms" });
+  const fob = commercialTerms.getByRole("button", { name: "FOB", exact: true });
+
+  await fob.focus();
+  await expect(fob).toBeFocused();
+  await expect(fob).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Space");
+  await expect(fob).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Space");
+  await expect(fob).toHaveAttribute("aria-pressed", "false");
+
+  const otherCommercial = commercialTerms.getByRole("button", { name: "Other", exact: true });
+  await otherCommercial.focus();
+  await page.keyboard.press("Enter");
+  const otherCommercialInput = form.getByRole("textbox", { name: "Other commercial term" });
+  await expect(otherCommercialInput).toBeFocused();
+
+  const documentation = form.getByRole("group", { name: "Documentation available" });
+  const otherDocumentation = documentation.getByRole("button", { name: "Other", exact: true });
+  await otherDocumentation.focus();
+  await expect(otherDocumentation).toHaveAttribute("aria-pressed", "false");
+  await page.keyboard.press("Space");
+  await expect(otherDocumentation).toBeFocused();
+  await expect(otherDocumentation).toHaveAttribute("aria-pressed", "true");
+
+  const otherDocumentationInput = form.getByRole("textbox", { name: "Other documentation" });
+  await expect(otherDocumentationInput).toBeVisible();
+  await otherDocumentationInput.fill("Keyboard-selected supplemental certificate");
+
+  await page.keyboard.press("Space");
+  await expect(otherDocumentation).toHaveAttribute("aria-pressed", "false");
+  await expect(otherDocumentationInput).toHaveCount(0);
+});
