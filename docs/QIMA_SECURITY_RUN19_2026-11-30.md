@@ -41,3 +41,12 @@ The test checks ACL state in the isolated CI database after branch migrations. I
 1. Confirm the CREATE_OFFER PostgreSQL integration job executes this fixture successfully on PostgreSQL 16 and 17.6.
 2. Inspect the resulting ACL assertions and CodeQL.
 3. Record final status after the complete workflow closes.
+
+
+## Post-push status update
+
+- QIMA CI [#2373](https://github.com/meridane/QimaTrade-MVP/actions/runs/46354293009) is **IN PROGRESS** on code commit `f6842effa1f78b5a086c166cee8cec7093407783`.
+- CodeQL [#2295](https://github.com/meridane/QimaTrade-MVP/actions/runs/46354293008) is **SUCCESS**.
+- PostgreSQL 16 and 17.6 jobs have started the isolated CREATE_OFFER integration/concurrency suite; no failure is reported at this checkpoint.
+- Verify has completed TypeScript, dependency audit, and production build successfully and is running Chromium/Playwright.
+- The new low-level ACL assertions have not yet been reported by the completed PostgreSQL jobs. No PASS is claimed for them until the jobs finish.
