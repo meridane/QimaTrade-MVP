@@ -90,3 +90,12 @@
 - The commit's check-runs show `Vercel Preview Comments` **SUCCESS**. This is not treated as a separate verified deployment URL for the new commit.
 - The browser and static-analysis evidence is now complete for the new test; overall CI remains open solely pending the two PostgreSQL compatibility/integration jobs. The journal is not marked fully closed.
 - This update is documentation-only and preserves the existing journal. No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration changed. No Production deployment, merge, force-push, or branch-protection change. PR #26 was not modified.
+
+
+
+## Vercel preview readback — 2026-11-30 20:16 KST
+
+- Read-only Vercel lookup for code commit `44733336f4e73d0829bc8986c29a991df58adaab` returned deployment `dpl_7UVYtvA8yPt9XdN48EHzwKziRPP1` in state **READY**, target **preview**, branch `work/qima-quality-review-20261127-0441`.
+- Preview URL: https://qimatrade-r39bxf7bl-bmk1.vercel.app
+- This is a preview deployment only. No Production deployment or promotion was requested or performed.
+- QIMA CI remains **IN PROGRESS** because PostgreSQL 16 and 17.6 jobs are still running. Verify (456 Playwright passed) and CodeQL are **SUCCESS** as recorded above.
