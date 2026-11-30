@@ -30,3 +30,13 @@
 - No Supabase Production data, schema, migrations, secrets, grants, RLS policies, or persistent configuration changed.
 - No Production deployment, merge, force-push, or branch-protection change.
 - PR #26 was not modified.
+
+
+## Post-push workflow update — 2026-11-30 15:34 KST
+
+- QIMA CI run [46367455135](https://github.com/meridane/QimaTrade-MVP/actions/runs/46367455135) is **IN PROGRESS** on code commit `52552e871a3b67529cf9e38b5623b1a2587ec684`.
+- The Verify job has completed dependency installation, audit, and TypeScript successfully; the production build is in progress. Chromium/Playwright and the isolated security fixture have not completed at this read.
+- PostgreSQL 16 and PostgreSQL 17.6 integration jobs are **IN PROGRESS**. Their source/runner guard steps and the pre-existing static contract checks completed successfully; the full database integration and later ACL steps are still running.
+- CodeQL run [46367455231](https://github.com/meridane/QimaTrade-MVP/actions/runs/46367455231) completed **SUCCESS**.
+- Vercel Preview for the code commit is **SUCCESS**.
+- No Playwright result is claimed for the new commercial/documentation toggle test until the Verify job completes.
