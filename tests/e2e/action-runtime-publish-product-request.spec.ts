@@ -456,7 +456,7 @@ test("PUBLISH_PRODUCT_REQUEST runtime falls back to the trusted context object I
 });
 
 test("PUBLISH_PRODUCT_REQUEST runtime rejects a blank trusted context object ID when requestId is omitted", async () => {
-  for (const contextObjectId of ["", " \\t\\n ", "\\u00a0\\u2003"]) {
+  for (const contextObjectId of ["", " \t\n ", "\u00a0\u2003"]) {
     const outcome = await executePublishProductRequestRuntime(
       null,
       "publish",
