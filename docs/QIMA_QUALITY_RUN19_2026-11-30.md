@@ -51,3 +51,16 @@
 - CodeQL job `141676341370` completed **SUCCESS**.
 - Vercel Preview for code commit `52552e871a3b67529cf9e38b5623b1a2587ec684` is **SUCCESS**.
 - PostgreSQL 16 and PostgreSQL 17.6 jobs remain **IN PROGRESS** at this checkpoint. The overall QIMA CI run is therefore not yet closed; no full-CI success is claimed.
+
+
+## Keyboard interaction correction and final CI closeout — 2026-11-30 17:44 KST
+
+- The first keyboard test commit `66916df1` failed because the test sent Space while the conditional text input retained focus. This was a test-sequencing issue; it did not establish a component defect.
+- Corrective code commit: `3f54edda347ccd4388e8c9626435e26ea666460f`. It explicitly focuses the existing `Other` documentation toggle before sending Space to test deselection. No application component or business logic changed.
+- QIMA CI [#2388](https://github.com/meridane/QimaTrade-MVP/actions/runs/46375558798) completed **SUCCESS** on `3f54edda`.
+- Verify job `141705051696` completed **SUCCESS** and its log reports **455 passed (38.8s)**. Both accessibility tests in `offer-form-field-accessibility.spec.ts` passed: the pressed-state/conditional-field test and the keyboard activation/deselection test.
+- PostgreSQL 16 integration job `141705051139` completed **SUCCESS**; PostgreSQL 17.6 compatibility job `141705051618` completed **SUCCESS**.
+- CodeQL [#2310](https://github.com/meridane/QimaTrade-MVP/actions/runs/46375558828) completed **SUCCESS**. Vercel Preview for the code commit is **SUCCESS**.
+- The prepared-transaction setup/cleanup harness jobs report their injected **FAILURE** outcomes by design; the corresponding assertion jobs are **SUCCESS**. The skipped-result harness is **SKIPPED** as expected and its blocking assertion is **SUCCESS**. No unexpected failing job remains.
+- The earlier failed run [#2387](https://github.com/meridane/QimaTrade-MVP/actions/runs/46375487297) is retained as history; its failure came from the test sending Space while focus was in the text input. The correction above is the version validated by #2388.
+- This closeout is documentation-only. The existing full journal content is preserved and this section is appended. No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration changed. No Production deployment, merge, force-push, or branch-protection change. PR #26 was not modified.
