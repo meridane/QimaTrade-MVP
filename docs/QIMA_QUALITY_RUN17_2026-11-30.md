@@ -77,3 +77,27 @@ Rechecked the CountrySelect implementation and the focused Playwright coverage:
 No distinct browser-level gap or unused code was established by this pass, so no duplicate test or refactor was added. The manual NVDA/VoiceOver checklist remains **PREPARED, NOT EXECUTED**; real assistive-technology certification is still outstanding.
 
 This is a source/test review only. No application code changed and no new test execution is claimed.
+
+
+## CI failure diagnosis and focus-sequence instrumentation — 2026-11-30 10:25 KST
+
+The previously pending keyboard regression run has now been inspected:
+
+- QIMA CI [#2119](https://github.com/meridane/QimaTrade-MVP/actions/runs/45968255550), code HEAD `4d01ea77282d60cd83ef8c56c13c024f5c7fb786`: **FAILURE** in Verify, with **437 passed / 1 failed**.
+- TypeScript, dependency audit, production build, isolated QIMA fixture, PostgreSQL 16 and PostgreSQL 17.6 succeeded; CodeQL [#2044](https://github.com/meridane/QimaTrade-MVP/actions/runs/45968255521) succeeded.
+- The only browser failure is `offer country selector supports Escape and keyboard selection with focus restoration`. After the first Tab reaches the “International Market” button, the second Tab does not leave focus on the “South Korea” button; Playwright reports that locator as inactive.
+- This is a confirmed browser-test failure. It is not yet enough to classify the cause as an application accessibility defect: the active element after the second Tab must be identified before changing component behavior or weakening the expectation.
+
+Added diagnostic-only logging after the second Tab in `tests/e2e/offer-country-select-accessibility.spec.ts`:
+
+- Commit: `0d1c1807f7652ded7bd8dc14b728e7f532439fc4`.
+- The log records the active element's tag, id, role, accessible label, text and class.
+- No application component or runtime code changed.
+
+Validation for the diagnostic commit:
+
+- QIMA CI [#2371](https://github.com/meridane/QimaTrade-MVP/actions/runs/46334366725): **IN PROGRESS** at this checkpoint. TypeScript, dependency audit and production build have succeeded; Playwright and PostgreSQL jobs remain active.
+- CodeQL run [#46334366712](https://github.com/meridane/QimaTrade-MVP/actions/runs/46334366712): **SUCCESS**.
+- Vercel Preview reports the provider build-rate limit; this is separate from GitHub Actions.
+
+No new accessibility certification is claimed. Next: inspect the emitted active-element diagnostic, then make the smallest evidence-based correction or revise the test only if the expected sequential focus order is disproven.
