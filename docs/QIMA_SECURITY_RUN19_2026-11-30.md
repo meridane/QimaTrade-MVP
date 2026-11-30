@@ -107,3 +107,15 @@ Interpretation:
 - No exploit or cross-tenant disclosure is confirmed. Do not change schema, grants, RLS, or application filtering until an approved current schema/policy snapshot and the product visibility rule are available.
 
 No code, migration, data, grant, secret, or policy was changed by this inventory.
+
+
+## ACL regression CI closeout — 2026-11-30 17:44 KST
+
+- Code commit: `f6842effa1f78b5a086c166cee8cec7093407783`, changing only `tests/sql/test-create-offer-wrapper-execute-privileges.sql`.
+- QIMA CI [#2375](https://github.com/meridane/QimaTrade-MVP/actions/runs/46354293009) completed **SUCCESS**. Verify job `141634665503` reports **470 Playwright passed (37.3s)**; TypeScript, dependency audit, Next.js build, Chromium, and the isolated QIMA security fixture passed.
+- PostgreSQL 16 job `141634665595` and PostgreSQL 17.6 job `141634665602` both completed **SUCCESS**. The wrapper-owner / low-level function ACL regression and seven-function EXECUTE ACL fixture completed successfully on both versions.
+- CodeQL [#2297](https://github.com/meridane/QimaTrade-MVP/actions/runs/46354293008) completed **SUCCESS**.
+- The prepared-transaction setup/cleanup harness jobs report their injected **FAILURE** outcomes by design; the separate assertion jobs are **SUCCESS**. The skipped-result harness is **SKIPPED** as expected and its blocking assertion is **SUCCESS**.
+- The Vercel status for code commit `f6842eff` was **FAILURE**. The later current branch HEAD `25d12187` has a **SUCCESS** Vercel status. No cause is inferred for the earlier provider status.
+- Current SECURITY branch HEAD `25d1218771506886babca425224b79476b0b4a31` is documentation-only after the validated code commit; comparison shows seven commits ahead of `f6842eff`, with only this journal file changed.
+- This closeout records disposable PostgreSQL evidence only. It does not establish live Supabase ACL/RLS state or a Production vulnerability. No Production data/schema, migration, secret, grant, policy, or persistent configuration was changed. No Production deployment, merge, force-push, or branch-protection change. PR #26 was not modified.
