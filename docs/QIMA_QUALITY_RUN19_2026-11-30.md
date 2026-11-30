@@ -119,3 +119,10 @@
 - The prepared-transaction setup-failure and cleanup-failure harness jobs have expected **FAILURE** conclusions at their injected failure steps. Their separate assertion jobs completed **SUCCESS**. The skipped-result harness is **SKIPPED** as designed and its blocking assertion completed **SUCCESS**. No unexpected failing job remains; overall QIMA CI is **SUCCESS**.
 - The earlier pending checkpoint is superseded by these completed job results. No additional test or application change was made for this closeout.
 - This is a documentation-only append preserving the full existing journal. No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration changed. No Production deployment/promotion, PR merge, force-push, or branch-protection change. PR #26 was not modified.
+
+
+## Manual screen-reader checklist refinement — 2026-11-30
+
+- Updated `docs/QIMA_QUALITY_SCREEN_READER_CHECKLIST.md` to explicitly verify how NVDA/VoiceOver announce the selected country option's `aria-pressed=true` state and an unselected option's `aria-pressed=false` state after reopening the selector.
+- The addition is a test instruction only. No manual NVDA or VoiceOver session was run in this environment; the checklist remains **Prepared; not executed**.
+- No application or test code changed. The 456 Playwright result and the completed PostgreSQL 16/17.6 CI results remain the evidence for the browser regression; they are not a substitute for real screen-reader output.
