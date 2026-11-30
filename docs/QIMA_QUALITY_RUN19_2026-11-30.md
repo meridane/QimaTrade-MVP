@@ -107,3 +107,15 @@
 - The complete `docs/QIMA_V1_FUNCTION_REGISTER.md` content on PR #26 was read without modifying it. Its opening metadata still says `Dernière vérification : 24 novembre 2026`, while its appended final section records the QA484 post-push closeout dated 2026-11-27.
 - This is a stale header timestamp, not evidence that the QA484 body is missing. The full 2,979,982-character register and its history were preserved.
 - Do not edit PR #26 during the four-track investigation. When a future authorized integration updates the canonical register, refresh this header date as a documentation-only cleanup and retain the full historical body.
+
+
+## Final PostgreSQL closeout — QIMA CI #46407159867 — 2026-11-30
+
+- QIMA CI [#46407159867](https://github.com/meridane/QimaTrade-MVP/actions/runs/46407159867) on code commit `44733336f4e73d0829bc8986c29a991df58adaab` is now **SUCCESS**.
+- Verify job `141808376940` completed **SUCCESS** with **456 Playwright tests passed (37.0s)**. The country-selector pressed-state regression (test 414), including keyboard Space activation for Supplier geography, passed.
+- PostgreSQL 16 integration job `141808376883` completed **SUCCESS** (48/48 steps). The full runner write-privilege characterization, legacy offers INSERT RLS actor binding, isolated INSERT RETURNING/SELECT RLS mechanics, wrapper-owner/direct-call ACL checks, seven-function EXECUTE ACL regression, legacy messages RLS regression, disposable migration cleanup, and prepared-transaction restoration checks all completed successfully.
+- PostgreSQL 17.6 compatibility job `141808376899` completed **SUCCESS** (33/33 steps). Its full runner write-privilege characterization, legacy offers INSERT RLS actor binding, isolated INSERT RETURNING/SELECT RLS mechanics, wrapper-owner/membership regression, and seven-function EXECUTE ACL regression completed successfully.
+- CodeQL [#46407159838](https://github.com/meridane/QimaTrade-MVP/actions/runs/46407159838) completed **SUCCESS**. The combined Vercel status for code commit `44733336` is **SUCCESS**; the separately read Vercel deployment remains a READY Preview, not Production.
+- The prepared-transaction setup-failure and cleanup-failure harness jobs have expected **FAILURE** conclusions at their injected failure steps. Their separate assertion jobs completed **SUCCESS**. The skipped-result harness is **SKIPPED** as designed and its blocking assertion completed **SUCCESS**. No unexpected failing job remains; overall QIMA CI is **SUCCESS**.
+- The earlier pending checkpoint is superseded by these completed job results. No additional test or application change was made for this closeout.
+- This is a documentation-only append preserving the full existing journal. No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration changed. No Production deployment/promotion, PR merge, force-push, or branch-protection change. PR #26 was not modified.
