@@ -40,3 +40,19 @@ Supabase project `yyulzlnrfcbaxovzjbnh` is INACTIVE. Live Production ACLs and RL
 ## Next
 
 Wait for PostgreSQL 16/17.6 runner-privilege characterization and the explicit EXECUTE ACL regression step to finish. Then record the final CI outcome.
+
+## Final CI closeout — 2026-11-30 10:18 KST
+
+The previously pending run is now complete:
+
+- QIMA CI [#2368](https://github.com/meridane/QimaTrade-MVP/actions/runs/46328087408), code HEAD `936c2dc8a528d2bea14491f87fc8f30777c7b346`: **SUCCESS**.
+- Verify job `141551400320`: **470 Playwright passed (37.2s)**; dependency audit, TypeScript, Next.js build, browser tests, and isolated QIMA security fixture all succeeded.
+- PostgreSQL 16 integration job `141551400247`: **SUCCESS**.
+- PostgreSQL 17.6 compatibility job `141551400138`: **SUCCESS**.
+- Both PostgreSQL jobs completed the CREATE_OFFER integration/concurrency suite, wrapper-owner and membership regressions, and seven-function EXECUTE ACL regression.
+- CodeQL [#2290](https://github.com/meridane/QimaTrade-MVP/actions/runs/46328087398): **SUCCESS**.
+- Vercel Preview for the code HEAD: **SUCCESS**.
+
+The expected-failure prepared-transaction harness jobs report their injected failures by design; the separate assertion jobs succeeded. The expected skipped harness was skipped and its assertion succeeded. No unexpected failing job remains.
+
+The earlier statement in this Run18 note that the runner-privilege characterization and seven-function ACL step were still in progress is superseded by this final result. No Production ACL/RLS state is inferred from disposable PostgreSQL evidence. The branch-only migration has not been applied to Production.
