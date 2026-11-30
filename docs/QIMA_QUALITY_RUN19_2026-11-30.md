@@ -99,3 +99,11 @@
 - Preview URL: https://qimatrade-r39bxf7bl-bmk1.vercel.app
 - This is a preview deployment only. No Production deployment or promotion was requested or performed.
 - QIMA CI remains **IN PROGRESS** because PostgreSQL 16 and 17.6 jobs are still running. Verify (456 Playwright passed) and CodeQL are **SUCCESS** as recorded above.
+
+
+
+## Canonical-register metadata observation — 2026-11-30
+
+- The complete `docs/QIMA_V1_FUNCTION_REGISTER.md` content on PR #26 was read without modifying it. Its opening metadata still says `Dernière vérification : 24 novembre 2026`, while its appended final section records the QA484 post-push closeout dated 2026-11-27.
+- This is a stale header timestamp, not evidence that the QA484 body is missing. The full 2,979,982-character register and its history were preserved.
+- Do not edit PR #26 during the four-track investigation. When a future authorized integration updates the canonical register, refresh this header date as a documentation-only cleanup and retain the full historical body.
