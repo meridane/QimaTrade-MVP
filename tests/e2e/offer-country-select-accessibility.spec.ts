@@ -108,6 +108,20 @@ test("offer country selector supports Escape and keyboard selection with focus r
   await page.keyboard.press("Tab");
   await expect(internationalMarket).toBeFocused();
   await page.keyboard.press("Tab");
+  const activeAfterSecondTab = await page.evaluate(() => {
+    const active = document.activeElement;
+    return active
+      ? {
+          tagName: active.tagName,
+          id: active.id,
+          role: active.getAttribute("role"),
+          ariaLabel: active.getAttribute("aria-label"),
+          text: active.textContent?.trim().slice(0, 100) ?? "",
+          className: typeof active.className === "string" ? active.className : "",
+        }
+      : null;
+  });
+  console.log(`[QUALITY-FOCUS] after second Tab: ${JSON.stringify(activeAfterSecondTab)}`);
   await expect(southKorea).toBeFocused();
   await page.keyboard.press("Enter");
 
