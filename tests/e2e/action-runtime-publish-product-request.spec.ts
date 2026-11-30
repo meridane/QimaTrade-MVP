@@ -486,6 +486,41 @@ test("PUBLISH_PRODUCT_REQUEST runtime rejects a blank trusted context object ID 
   }
 });
 
+test("PUBLISH_PRODUCT_REQUEST runtime trims a trusted context object ID when requestId is omitted", async () => {
+  const outcome = await executePublishProductRequestRuntime(
+    null,
+    "publish",
+    200,
+    undefined,
+    null,
+    null,
+    null,
+    200,
+    undefined,
+    { omitRequestId: true, contextObjectId: " \t60000000-0000-4000-8000-000000000001\n " },
+  );
+
+  expect(outcome.errorMessage).toBeNull();
+  expect(outcome.result).toMatchObject({
+    status: "succeeded",
+    objectId: outcome.demandId,
+    result: {
+      requestId: outcome.requestId,
+      demandId: outcome.demandId,
+      source: "dt_publish_product_request",
+    },
+  });
+  expect(outcome.requests.map(({ path, method }) => ({ path, method }))).toEqual([
+    { path: "/rest/v1/rpc/get_action_definition_v1", method: "POST" },
+    { path: "/rest/v1/rpc/dt_publish_product_request", method: "POST" },
+  ]);
+  expect(outcome.requests[1].body).toEqual({
+    p_request_id: outcome.requestId,
+    p_user_id: outcome.userId,
+  });
+  expect(outcome.redirectTargetHits).toBe(0);
+});
+
 test("PUBLISH_PRODUCT_REQUEST runtime does not follow action-definition RPC redirects", async () => {
   for (const status of [301, 302, 303, 307, 308] as const) {
     const outcome = await executePublishProductRequestRuntime(status, "definition");
