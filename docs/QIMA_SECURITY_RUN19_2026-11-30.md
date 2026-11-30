@@ -139,3 +139,24 @@ Interpretation and limits:
 
 Next:
 - Preserve this inventory as a baseline. Revisit only when a new migration adds/redefines a function, or when an approved read-only schema/privilege snapshot becomes available.
+
+
+## Follow-up SECURITY DEFINER body qualification review — 2026-11-30
+
+Scope:
+- Re-read the nine tracked SECURITY DEFINER declarations across seven function names in the 22-migration inventory.
+- Inspected relation-bearing clauses in each function body (FROM, JOIN, INSERT, UPDATE, and DELETE) rather than relying only on the declaration header.
+
+Observed in the reviewed declarations:
+- Every relation reference found in the function bodies is schema-qualified (the application tables are referenced as `public.*`; identity lookups use the explicit `auth.uid()` schema-qualified function).
+- No dynamic SQL statement was found inside the reviewed SECURITY DEFINER function bodies.
+- The dynamic role grant in `20261027100000_restrict_direct_create_offer_rpc.sql` is migration-time SQL, not function-body SQL; the role identifier is passed through PostgreSQL `format('%I', ...)`, and the target function/schema are explicitly qualified.
+- No function-body relation lookup in this bounded review depends on resolving an unqualified table name through `search_path`.
+
+Interpretation and limits:
+- This reduces the specific concern that a caller-controlled search path or a shadow relation could redirect the reviewed table references. It does not certify all expression/operator/type resolution, function ownership, effective schema CREATE privileges, function logic, or live Supabase ACL/RLS state.
+- The fixed `search_path = public` inventory remains a static migration finding only. The live project's current schema ACLs and RLS remain unavailable because the QIMA Supabase project is INACTIVE.
+- No vulnerability is confirmed by this source review. No code, migration, grant, policy, secret, database data, or persistent configuration was changed.
+
+Next:
+- Preserve this as a bounded source baseline. Revisit if a reviewed function body gains unqualified relation references or dynamic SQL, or when an approved read-only live schema/privilege snapshot becomes available.
