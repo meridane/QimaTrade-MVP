@@ -50,3 +50,20 @@ The automated Chromium test is not a substitute for real assistive-technology te
 1. Complete QIMA CI #2372 and inspect all three cycles in the Playwright log.
 2. If successful, record the full Verify and PostgreSQL results. If it fails, use the per-cycle active-element diagnostic before changing application code.
 3. Keep the diagnostic until repeatability is established; do not claim NVDA/VoiceOver certification from Chromium results.
+
+
+## Final validation closeout — QIMA CI #2372 (2026-11-30 11:44 KST)
+
+- QIMA CI #2372: [run 46341954867](https://github.com/meridane/QimaTrade-MVP/actions/runs/46341954867) completed **SUCCESS** on code commit `bac1b7afb58ca8d5ce03fc88d0485d9c74934c86`.
+- Verify job `141595430835`: **SUCCESS**, **453/453 Playwright tests passed (42.2s)**. Dependency audit, TypeScript, Next.js production build, Chromium browser tests, and the isolated QIMA security-contract fixture all succeeded.
+- The repeated focus test passed all three cycles. The job log recorded the active element after the second Tab as the South Korea `BUTTON` in cycles 1, 2, and 3. Each cycle then selected the country, closed the options group, and restored focus to the trigger.
+- PostgreSQL 16 integration job `141595431052`: **SUCCESS**. PostgreSQL 17.6 compatibility job `141595431056`: **SUCCESS**. Both completed the CREATE_OFFER integration, concurrency, ACL, and full runner privilege checks.
+- CodeQL [#2294](https://github.com/meridane/QimaTrade-MVP/actions/runs/46341954938): **SUCCESS**. Vercel Preview for the code commit: **SUCCESS**.
+- Prepared-transaction setup-failure and cleanup-failure harness jobs concluded with their intentionally injected failures; their separate blocking assertions succeeded. The skipped-result harness was SKIPPED as designed and its assertion succeeded.
+- The Playwright log also contains two synthetic authentication `ECONNRESET` messages in unrelated test execution. The overall browser job succeeded; no causal connection to the focus regression is established.
+- Current QUALITY branch documentation HEAD at this checkpoint is `156af5254e1ba81f75366f1b559609fb738cd8ab`, whose parent is the validated code commit `bac1b7af`. The CI result applies to the code/test parent; this journal-only append does not change application or test behavior.
+- No application component, runtime, schema, migration, Supabase Production data, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+## Conclusion
+
+The three-cycle Chromium regression is validated. The historical focus failure was not reproduced in the repeated run; this does not prove NVDA/VoiceOver behavior or rule out every timing-dependent browser flake. Keep the manual screen-reader checklist as a separate pending certification task.
