@@ -62,49 +62,139 @@ function unwrapCallbackExpression(expression: ts.Expression): ts.Expression {
   return current;
 }
 
-function getNamedIterationCallbacks(
+function getStaticPropertyName(name: ts.PropertyName): string | null {
+  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
+    return name.text;
+  }
+  if (ts.isComputedPropertyName(name)) {
+    const expression = unwrapCallbackExpression(name.expression);
+    if (
+      ts.isStringLiteral(expression)
+      || ts.isNoSubstitutionTemplateLiteral(expression)
+      || ts.isNumericLiteral(expression)
+    ) {
+      return expression.text;
+    }
+  }
+  return null;
+}
+
+function getStaticCallbackPropertyAccess(
+  expression: ts.Expression,
+): { objectName: string; propertyName: string } | null {
+  if (
+    ts.isPropertyAccessExpression(expression)
+    && ts.isIdentifier(expression.expression)
+  ) {
+    return {
+      objectName: expression.expression.text,
+      propertyName: expression.name.text,
+    };
+  }
+
+  if (
+    ts.isElementAccessExpression(expression)
+    && ts.isIdentifier(expression.expression)
+    && expression.argumentExpression
+  ) {
+    const argument = unwrapCallbackExpression(expression.argumentExpression);
+    if (
+      ts.isStringLiteral(argument)
+      || ts.isNoSubstitutionTemplateLiteral(argument)
+      || ts.isNumericLiteral(argument)
+    ) {
+      return {
+        objectName: expression.expression.text,
+        propertyName: argument.text,
+      };
+    }
+  }
+
+  return null;
+}
+
+function getIterationCallbacksFromExpression(
   root: ts.Node,
-  name: string,
+  expression: ts.Expression,
   visited = new Set<string>(),
 ): ts.FunctionLikeDeclaration[] {
-  if (visited.has(name)) return [];
-  visited.add(name);
+  const callback = unwrapCallbackExpression(expression);
+  if (ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) {
+    return [callback];
+  }
 
-  const callbacks: ts.FunctionLikeDeclaration[] = [];
-  const visit = (node: ts.Node) => {
-    if (ts.isFunctionDeclaration(node) && node.name?.text === name) {
-      callbacks.push(node);
-    } else if (
+  if (ts.isIdentifier(callback)) {
+    const key = `identifier:${callback.text}`;
+    if (visited.has(key)) return [];
+    visited.add(key);
+
+    const functions = findNodes(
+      root,
+      (node): node is ts.FunctionDeclaration =>
+        ts.isFunctionDeclaration(node) && node.name?.text === callback.text,
+    );
+    const declarations = findNodes(
+      root,
+      (node): node is ts.VariableDeclaration =>
+        ts.isVariableDeclaration(node)
+        && ts.isIdentifier(node.name)
+        && node.name.text === callback.text
+        && node.initializer !== undefined,
+    );
+
+    return [
+      ...functions,
+      ...declarations.flatMap((declaration) =>
+        getIterationCallbacksFromExpression(root, declaration.initializer!, visited),
+      ),
+    ];
+  }
+
+  const propertyAccess = getStaticCallbackPropertyAccess(callback);
+  if (!propertyAccess) return [];
+
+  const key = `property:${propertyAccess.objectName}.${propertyAccess.propertyName}`;
+  if (visited.has(key)) return [];
+  visited.add(key);
+
+  const objectDeclarations = findNodes(
+    root,
+    (node): node is ts.VariableDeclaration =>
       ts.isVariableDeclaration(node)
       && ts.isIdentifier(node.name)
-      && node.name.text === name
-      && node.initializer
-    ) {
-      const initializer = unwrapCallbackExpression(node.initializer);
-      if (ts.isArrowFunction(initializer) || ts.isFunctionExpression(initializer)) {
-        callbacks.push(initializer);
-      } else if (ts.isIdentifier(initializer)) {
-        callbacks.push(...getNamedIterationCallbacks(root, initializer.text, visited));
+      && node.name.text === propertyAccess.objectName
+      && node.initializer !== undefined
+      && ts.isObjectLiteralExpression(unwrapCallbackExpression(node.initializer)),
+  );
+
+  return objectDeclarations.flatMap((declaration) => {
+    const initializer = unwrapCallbackExpression(declaration.initializer!);
+    if (!ts.isObjectLiteralExpression(initializer)) return [];
+
+    return initializer.properties.flatMap((property) => {
+      if (
+        !ts.isPropertyAssignment(property)
+        && !ts.isMethodDeclaration(property)
+        && !ts.isShorthandPropertyAssignment(property)
+      ) {
+        return [];
       }
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(root);
-  return callbacks;
+      if (getStaticPropertyName(property.name) !== propertyAccess.propertyName) {
+        return [];
+      }
+      if (ts.isPropertyAssignment(property)) {
+        return getIterationCallbacksFromExpression(root, property.initializer, visited);
+      }
+      if (ts.isMethodDeclaration(property)) return [property];
+      return getIterationCallbacksFromExpression(root, property.name, visited);
+    });
+  });
 }
 
 function getIterationCallbacks(root: ts.Node): ts.FunctionLikeDeclaration[] {
   const callbacks = findNodes(root, isCollectionIterationCall).flatMap((call) => {
     const argument = call.arguments[0];
-    if (!argument) return [];
-    const callback = unwrapCallbackExpression(argument);
-    if (ts.isArrowFunction(callback) || ts.isFunctionExpression(callback)) {
-      return [callback];
-    }
-    if (ts.isIdentifier(callback)) {
-      return getNamedIterationCallbacks(root, callback.text);
-    }
-    return [];
+    return argument ? getIterationCallbacksFromExpression(root, argument) : [];
   });
   return [...new Set(callbacks)];
 }
@@ -170,6 +260,15 @@ test("query budget guard detects Supabase calls in array callbacks, named aliase
         const loadRpcAlias2 = loadRpcAlias;
         const cycleA = cycleB;
         const cycleB = cycleA;
+        function loadFromObject(item: string) { return supabase.from("object-function-declaration"); }
+        const callbackHandlers = {
+          table: (item: string) => supabase.from("object-property-arrow"),
+          rpc(item: string) { return supabase.rpc("object-property-method"); },
+          declared: loadFromObject,
+        };
+        const tableHandlerAlias = callbackHandlers.table;
+        const indexedHandlerAlias = callbackHandlers["table"];
+        const cycleHandlers = { run: cycleHandlers.run };
         const wrappedArgumentAs = (item: string) => supabase.from("wrapped-as");
         const wrappedArgumentSatisfies = (item: string) => supabase.rpc("wrapped-satisfies");
         const wrappedArgumentNonNull = (item: string) => supabase.from("wrapped-non-null");
@@ -177,6 +276,12 @@ test("query budget guard detects Supabase calls in array callbacks, named aliase
         items.map(loadTableAlias);
         items.forEach(loadRpcAlias2);
         items.map(cycleA);
+        items.map(callbackHandlers.table);
+        items.forEach(callbackHandlers.rpc);
+        items.flatMap(callbackHandlers.declared);
+        items.map(tableHandlerAlias);
+        items.forEach(indexedHandlerAlias);
+        items.map(cycleHandlers.run);
         items.map((wrappedArgumentAs as (item: string) => unknown));
         items.forEach(wrappedArgumentSatisfies satisfies (item: string) => unknown);
         items.flatMap(wrappedArgumentNonNull!);
@@ -194,7 +299,7 @@ test("query budget guard detects Supabase calls in array callbacks, named aliase
     ...findCallsInsideIteration(sourceFile, isFromCall),
     ...findCallsInsideIteration(sourceFile, isRpcCall),
   ];
-  expect(repeatedCalls).toHaveLength(10);
+  expect(repeatedCalls).toHaveLength(13);
 });
 
 test("getOfferContext keeps Supabase reads grouped outside per-attribute map callbacks", () => {
