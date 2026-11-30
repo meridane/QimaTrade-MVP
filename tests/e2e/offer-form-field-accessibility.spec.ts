@@ -63,7 +63,8 @@ test("missing target market is announced and blocks API submission until selecte
   });
 
   const market = form.locator("#market");
-  const submit = form.getByRole("button", { name: "Create offer", exact: true });
+  // The accessible name changes to "Creating..." while the request is pending.
+  const submit = form.locator('button[type="submit"]');
   await submit.click();
 
   await expect(market).toBeFocused();
