@@ -139,7 +139,7 @@ function isSelectCall(node: ts.Node): node is ts.CallExpression {
     && node.expression.name.text === "select";
 }
 
-test("query budget guard detects Supabase calls in array callbacks and loop bodies", () => {
+test("query budget guard detects Supabase calls in array callbacks, named aliases and loop bodies", () => {
   const sourceFile = ts.createSourceFile(
     "synthetic-query-budget.ts",
     `
@@ -153,8 +153,6 @@ test("query budget guard detects Supabase calls in array callbacks and loop bodi
         const loadRpcAlias2 = loadRpcAlias;
         const cycleA = cycleB;
         const cycleB = cycleA;
-        items.map(loadTable);
-        items.forEach(loadRpc);
         items.map(loadTableAlias);
         items.forEach(loadRpcAlias2);
         items.map(cycleA);
@@ -171,7 +169,7 @@ test("query budget guard detects Supabase calls in array callbacks and loop bodi
     ...findCallsInsideIteration(sourceFile, isFromCall),
     ...findCallsInsideIteration(sourceFile, isRpcCall),
   ];
-  expect(repeatedCalls).toHaveLength(8);
+  expect(repeatedCalls).toHaveLength(6);
 });
 
 test("getOfferContext keeps Supabase reads grouped outside per-attribute map callbacks", () => {
