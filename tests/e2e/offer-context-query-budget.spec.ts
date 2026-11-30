@@ -48,13 +48,41 @@ function isCollectionIterationCall(node: ts.Node): node is ts.CallExpression {
     && collectionIterationMethods.has(node.expression.name.text);
 }
 
+function getNamedIterationCallbacks(
+  root: ts.Node,
+  name: string,
+): ts.FunctionLikeDeclaration[] {
+  const callbacks: ts.FunctionLikeDeclaration[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isFunctionDeclaration(node) && node.name?.text === name) {
+      callbacks.push(node);
+    } else if (
+      ts.isVariableDeclaration(node)
+      && ts.isIdentifier(node.name)
+      && node.name.text === name
+      && node.initializer
+      && (ts.isArrowFunction(node.initializer) || ts.isFunctionExpression(node.initializer))
+    ) {
+      callbacks.push(node.initializer);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(root);
+  return callbacks;
+}
+
 function getIterationCallbacks(root: ts.Node): ts.FunctionLikeDeclaration[] {
-  return findNodes(root, isCollectionIterationCall).flatMap((call) =>
-    call.arguments.filter(
-      (argument): argument is ts.ArrowFunction | ts.FunctionExpression =>
-        ts.isArrowFunction(argument) || ts.isFunctionExpression(argument),
-    ),
-  );
+  const callbacks = findNodes(root, isCollectionIterationCall).flatMap((call) => {
+    const argument = call.arguments[0];
+    if (argument && (ts.isArrowFunction(argument) || ts.isFunctionExpression(argument))) {
+      return [argument];
+    }
+    if (argument && ts.isIdentifier(argument)) {
+      return getNamedIterationCallbacks(root, argument.text);
+    }
+    return [];
+  });
+  return [...new Set(callbacks)];
 }
 
 function hasIterationAncestor(node: ts.Node): boolean {
@@ -111,6 +139,10 @@ test("query budget guard detects Supabase calls in array callbacks and loop bodi
       function sample(items: string[]) {
         items.forEach(() => supabase.from("per-item"));
         items.flatMap(() => supabase.rpc("per-item"));
+        function loadTable(item: string) { return supabase.from("named-per-item"); }
+        const loadRpc = (item: string) => supabase.rpc("named-per-item");
+        items.map(loadTable);
+        items.forEach(loadRpc);
         for (const item of items) supabase.from("loop");
         while (false) supabase.rpc("loop");
       }
@@ -124,7 +156,7 @@ test("query budget guard detects Supabase calls in array callbacks and loop bodi
     ...findCallsInsideIteration(sourceFile, isFromCall),
     ...findCallsInsideIteration(sourceFile, isRpcCall),
   ];
-  expect(repeatedCalls).toHaveLength(4);
+  expect(repeatedCalls).toHaveLength(6);
 });
 
 test("getOfferContext keeps Supabase reads grouped outside per-attribute map callbacks", () => {
