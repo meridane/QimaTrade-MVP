@@ -122,6 +122,7 @@ function CountrySelect({
             {allowInternational && (
               <button
                 type="button"
+                aria-pressed={value === "International Market"}
                 onClick={() => choose("International Market")}
                 className={`w-full rounded-lg px-3 py-2.5 text-left text-sm font-bold hover:bg-orange-50 ${value === "International Market" ? "bg-orange-50 text-orange-600" : "text-slate-700"}`}
               >
@@ -132,6 +133,7 @@ function CountrySelect({
               <button
                 type="button"
                 key={country}
+                aria-pressed={value === country}
                 onClick={() => choose(country)}
                 className={`w-full rounded-lg px-3 py-2.5 text-left text-sm hover:bg-orange-50 ${value === country ? "bg-orange-50 font-bold text-orange-600" : "text-slate-700"}`}
               >
