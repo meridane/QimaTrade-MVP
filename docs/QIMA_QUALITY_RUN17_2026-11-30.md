@@ -101,3 +101,15 @@ Validation for the diagnostic commit:
 - Vercel Preview reports the provider build-rate limit; this is separate from GitHub Actions.
 
 No new accessibility certification is claimed. Next: inspect the emitted active-element diagnostic, then make the smallest evidence-based correction or revise the test only if the expected sequential focus order is disproven.
+
+
+## Diagnostic Verify result — QIMA CI #2371 (2026-11-30 10:27 KST)
+
+- Verify job `141571170774` is now **SUCCESS**: **453 Playwright passed (36.2s)**; dependency audit, TypeScript, Next.js production build, Chromium and the isolated QIMA security fixture all succeeded.
+- The instrumented keyboard test passed. Its diagnostic line reports the active element after the second Tab as a native `BUTTON` whose text is `South Korea`; the subsequent focus assertion passed.
+- This means the prior #2119 focus-order failure did **not** reproduce in #2371. One earlier failure remains on record, so this single successful rerun is not treated as proof that the scenario can never be flaky.
+- CodeQL [#46334366712](https://github.com/meridane/QimaTrade-MVP/actions/runs/46334366712): **SUCCESS**.
+- PostgreSQL 16 integration and PostgreSQL 17.6 compatibility jobs remain **IN PROGRESS** at this checkpoint. Overall QIMA CI #2371 is not yet closed.
+- Vercel Preview remains provider-rate-limited; it is independent of the successful Verify and CodeQL checks.
+
+Next: close both PostgreSQL jobs, then decide whether a repeat-only stability check is warranted before removing the diagnostic line. No application component change is justified by the current evidence.
