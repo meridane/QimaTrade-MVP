@@ -18,6 +18,15 @@ test("login page explains a failed OAuth callback through an alert", async ({ pa
   ).toHaveText("We could not complete your Google sign-in. Please try again.");
 });
 
+test("login page does not expose unknown OAuth callback error codes", async ({ page }) => {
+  const providerDiagnostic = "provider_internal_error_qa";
+  await page.goto(`/login?error=${encodeURIComponent(providerDiagnostic)}`);
+
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.locator("body")).not.toContainText(providerDiagnostic);
+});
+
+
 test("login controls are reachable by keyboard and expose accessible names", async ({ page }) => {
   await page.goto("/login");
 
