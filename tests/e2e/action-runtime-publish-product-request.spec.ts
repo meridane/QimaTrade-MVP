@@ -322,7 +322,7 @@ test("PUBLISH_PRODUCT_REQUEST runtime trims surrounding request ID whitespace be
     null,
     200,
     undefined,
-    { requestId: " \\t60000000-0000-4000-8000-000000000001\\n " },
+    { requestId: " \t60000000-0000-4000-8000-000000000001\n " },
   );
 
   expect(outcome.errorMessage).toBeNull();
