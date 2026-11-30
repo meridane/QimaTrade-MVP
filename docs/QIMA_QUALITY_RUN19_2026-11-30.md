@@ -1,0 +1,32 @@
+# QIMA QUALITY — Run 19 — 2026-11-30
+
+## Starting state
+
+- Source baseline: PR #26 HEAD `61002cb21aaa738a7f018794ab84bff41a2c6eb2`.
+- Mission branch before this change: `caa9927fa485c9899200212658b83e6314268c93`.
+- QUALITY PR #30 remained OPEN / DRAFT and targeted the temporary CI validation base.
+- Previous QUALITY validation: QIMA CI #2372 SUCCESS (453 Playwright passed), PostgreSQL 16 and 17.6 SUCCESS, CodeQL #2294 SUCCESS.
+
+## Change
+
+- Code commit: `52552e871a3b67529cf9e38b5623b1a2587ec684`.
+- File: `tests/e2e/offer-form-field-accessibility.spec.ts`.
+- Added one focused browser regression for the two existing multi-select fieldsets on `/offers/new`.
+- Commercial terms: verifies the fieldset/legend accessible group, native `aria-pressed` state transitions for FOB, and that the Other button focuses the labelled custom-term input.
+- Documentation available: verifies the fieldset/legend accessible group, Other option `aria-pressed` transitions, and conditional rendering/removal of the labelled custom-documentation input.
+- No application component or business behavior changed.
+- No overlap with SECURITY, TESTS, or PERFORMANCE files was introduced.
+
+## Validation status at checkpoint
+
+- The new code commit was pushed to the isolated QUALITY branch.
+- GitHub Actions workflow runs were not yet visible for this exact commit at the first post-push read.
+- Combined status: Vercel Preview PENDING.
+- Playwright, PostgreSQL 16/17.6 and CodeQL for this new commit: PENDING / not yet reported. No pass is claimed for the new test.
+- No local test command was run in this documentation-only automation environment.
+
+## Safety
+
+- No Supabase Production data, schema, migrations, secrets, grants, RLS policies, or persistent configuration changed.
+- No Production deployment, merge, force-push, or branch-protection change.
+- PR #26 was not modified.
