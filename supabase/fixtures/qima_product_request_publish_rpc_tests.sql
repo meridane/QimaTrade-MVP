@@ -342,3 +342,59 @@ end;
 $$;
 
 select 'PASS: publish RPC ACL and tenant-specific membership are enforced by the migration' as result;
+
+
+-- QA: repeated publish of the same owned request replays its persisted demand.
+-- This RPC's idempotency is resource-state based (product_requests.demand_id),
+-- not keyed by the optional HTTP idempotencyKey accepted by the route.
+-- Exercise the actual SECURITY DEFINER function twice under the same owner.
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', false);
+set role authenticated;
+
+do $repeat_publish$
+declare
+  v_first jsonb;
+  v_second jsonb;
+  v_demand_id uuid;
+begin
+  v_first := public.dt_publish_product_request(
+    '55555555-5555-4555-8555-555555555555',
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  );
+  v_second := public.dt_publish_product_request(
+    '55555555-5555-4555-8555-555555555555',
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+  );
+
+  v_demand_id := (v_first ->> 'demandId')::uuid;
+  if v_demand_id is null then
+    raise exception 'repeated publish did not return the original demand ID';
+  end if;
+  if v_second ->> 'demandId' is distinct from v_demand_id::text then
+    raise exception 'repeated publish returned a different demand ID: %', v_second;
+  end if;
+  if v_first ->> 'status' <> 'published' or v_second ->> 'status' <> 'published' then
+    raise exception 'repeated publish did not preserve the published result';
+  end if;
+end;
+$repeat_publish$;
+
+reset role;
+
+do $repeat_publish_state$
+begin
+  if (select count(*) from public.demands) <> 1 then
+    raise exception 'repeated publish created a duplicate demand';
+  end if;
+  if (select demand_id from public.product_requests
+      where id = '55555555-5555-4555-8555-555555555555') is null then
+    raise exception 'repeated publish lost the persisted demand reference';
+  end if;
+  if (select status from public.product_requests
+      where id = '55555555-5555-4555-8555-555555555555') <> 'published' then
+    raise exception 'repeated publish changed the request status';
+  end if;
+end;
+$repeat_publish_state$;
+
+select 'PASS: repeated product-request publish replays the same persisted demand without a second insert' as result;
