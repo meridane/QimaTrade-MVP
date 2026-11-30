@@ -62,3 +62,18 @@ No Supabase Production data/schema, migration, secret, grant, RLS policy, or per
 - The checklist records browser/OS/reader versions, exact spoken output, focus target and pass/fail criteria. It explicitly distinguishes browser automation from actual assistive-technology certification.
 - Status: **PREPARED, NOT EXECUTED**. No NVDA, VoiceOver or TalkBack session was available in this run; no manual certification is claimed.
 - No component or application code changed. The prior Playwright/CI evidence remains the browser-level baseline only.
+
+
+## Additional source/test audit — 2026-11-30 10:18 KST
+
+Rechecked the CountrySelect implementation and the focused Playwright coverage:
+
+- The trigger omits `aria-controls` while the options group is unmounted and exposes the matching group ID while open.
+- The existing test asserts both directions of this relationship, including that the options group is removed on close.
+- Escape and selection both restore focus to the trigger; reopening resets the search value and focuses the search input.
+- The supplier-geography test checks the same controls lifecycle and the polite empty-results status.
+- Form tests already cover focus on invalid market/quantity/name, associated error text, assertive submission alert, alert clearing during a retry, and `aria-busy` reset.
+
+No distinct browser-level gap or unused code was established by this pass, so no duplicate test or refactor was added. The manual NVDA/VoiceOver checklist remains **PREPARED, NOT EXECUTED**; real assistive-technology certification is still outstanding.
+
+This is a source/test review only. No application code changed and no new test execution is claimed.
