@@ -78,3 +78,16 @@ Interpretation:
 - The fixture log explicitly contains: `PASS: repeated product-request publish replays the same persisted demand without a second insert`. It also reports the membership-revocation and `FOR KEY SHARE` checks passing, followed by automatic Compose container/volume cleanup.
 - CodeQL [#2318](https://github.com/meridane/QimaTrade-MVP/actions/runs/46462057855) completed **SUCCESS**. Vercel Preview for code commit `30c2ff35` completed **SUCCESS**.
 - PostgreSQL 16 job `142000651983` and PostgreSQL 17.6 job `142000651353` are still **IN PROGRESS** at the final full-runner write-privilege characterization. Overall QIMA CI #2396 is therefore not yet declared SUCCESS.
+
+
+## Final validation closeout — QIMA CI #2396
+
+- QIMA CI [#2396](https://github.com/meridane/QimaTrade-MVP/actions/runs/46462058215) completed **SUCCESS** on code/test commit [`30c2ff35`](https://github.com/meridane/QimaTrade-MVP/commit/30c2ff355f2ceae96ad4c2debd8481fcd549dd4b).
+- Verify job `142000651750` completed **SUCCESS** with **470 Playwright tests passed (36.0s)**. Dependency audit, TypeScript, Next.js production build, browser tests, and the isolated QIMA security-contract fixture all succeeded.
+- The fixture log explicitly reports `PASS: repeated product-request publish replays the same persisted demand without a second insert`. It also confirms the membership-revocation / `FOR KEY SHARE` concurrency checks passed. The disposable fixture cleanup completed.
+- PostgreSQL 16 integration job `142000651983` completed **SUCCESS** (48/48 steps, no failed steps). PostgreSQL 17.6 compatibility job `142000651353` completed **SUCCESS** (33/33 steps, no failed steps).
+- CodeQL [#2318](https://github.com/meridane/QimaTrade-MVP/actions/runs/46462057855) completed **SUCCESS**. Vercel Preview for code commit `30c2ff35` completed **SUCCESS**.
+- The two prepared-transaction failure-injection harness jobs have expected **FAILURE** conclusions; their independent assertion jobs are **SUCCESS**. The skipped-result harness is **SKIPPED** as expected. The overall QIMA CI run is **SUCCESS** with no unexpected failed job.
+- The PR branch's current documentation HEAD at the time of closeout was `f7cac74f`; CI #2396 validates its code/test parent `30c2ff35`. This journal update is documentation-only and does not transfer the parent test result to a later code change.
+- The repeated-publish test remains a disposable PostgreSQL characterization. It does not establish live Supabase behavior or prove a Production vulnerability. The authoritative Production `idempotency_keys` schema and RLS/ACL state remain unverified because the project is INACTIVE.
+- No Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
