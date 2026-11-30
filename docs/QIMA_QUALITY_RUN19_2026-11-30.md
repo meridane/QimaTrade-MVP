@@ -40,3 +40,14 @@
 - CodeQL run [46367455231](https://github.com/meridane/QimaTrade-MVP/actions/runs/46367455231) completed **SUCCESS**.
 - Vercel Preview for the code commit is **SUCCESS**.
 - No Playwright result is claimed for the new commercial/documentation toggle test until the Verify job completes.
+
+
+## Verify closeout — QIMA CI run 46367455135
+
+- The TypeScript/audit/build/browser job `141676341508` completed **SUCCESS**.
+- Playwright reports **454 passed (39.9s)**.
+- The new test `commercial terms and documentation toggles expose pressed state and conditional custom fields` is explicitly **PASS** (test 430).
+- The Verify log contains two synthetic Auth `ECONNRESET` messages in unrelated tests; the browser job completed successfully and no causal relation to the new test is established.
+- CodeQL job `141676341370` completed **SUCCESS**.
+- Vercel Preview for code commit `52552e871a3b67529cf9e38b5623b1a2587ec684` is **SUCCESS**.
+- PostgreSQL 16 and PostgreSQL 17.6 jobs remain **IN PROGRESS** at this checkpoint. The overall QIMA CI run is therefore not yet closed; no full-CI success is claimed.
