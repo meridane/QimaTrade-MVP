@@ -32,7 +32,7 @@ async function executePublishProductRequestRuntime(
     version: 1,
     status: "published",
   }],
-  publishInputOverrides: { userId?: string; tenantId?: string; requestId?: ActionInputValue; omitRequestId?: boolean } = {},
+  publishInputOverrides: { userId?: string; tenantId?: string; requestId?: ActionInputValue; omitRequestId?: boolean; contextObjectId?: string } = {},
 ) {
   const requestId = "60000000-0000-4000-8000-000000000001";
   const userId = "40000000-0000-4000-8000-000000000001";
@@ -249,7 +249,7 @@ async function executePublishProductRequestRuntime(
     actionKey: "PUBLISH_PRODUCT_REQUEST",
     actionVersion: 1,
     objectType: "ProductRequest",
-    objectId: requestId,
+    objectId: publishInputOverrides.contextObjectId ?? requestId,
     correlationId,
     idempotencyKey: "90000000-0000-4000-8000-000000000001",
   };
@@ -258,7 +258,7 @@ async function executePublishProductRequestRuntime(
     let result: ActionResult | null = null;
     let errorMessage: string | null = null;
     try {
-      const { omitRequestId, ...inputOverrides } = publishInputOverrides;
+      const { omitRequestId, contextObjectId, ...inputOverrides } = publishInputOverrides;
       const actionInput = omitRequestId ? inputOverrides : { requestId, ...inputOverrides };
       result = await executeUniversalAction(context, actionInput, accessToken);
     } catch (error) {
@@ -453,6 +453,37 @@ test("PUBLISH_PRODUCT_REQUEST runtime falls back to the trusted context object I
     p_user_id: outcome.userId,
   });
   expect(outcome.redirectTargetHits).toBe(0);
+});
+
+test("PUBLISH_PRODUCT_REQUEST runtime rejects a blank trusted context object ID when requestId is omitted", async () => {
+  for (const contextObjectId of ["", " \\t\\n ", "\\u00a0\\u2003"]) {
+    const outcome = await executePublishProductRequestRuntime(
+      null,
+      "publish",
+      200,
+      undefined,
+      null,
+      null,
+      null,
+      200,
+      undefined,
+      { omitRequestId: true, contextObjectId },
+    );
+
+    expect(outcome.result, JSON.stringify(contextObjectId)).toBeNull();
+    expect(outcome.errorMessage, JSON.stringify(contextObjectId)).toBe("PRODUCT_REQUEST_ID_REQUIRED");
+    expect(
+      outcome.requests.map(({ path, method }) => ({ path, method })),
+      JSON.stringify(contextObjectId),
+    ).toEqual([
+      { path: "/rest/v1/rpc/get_action_definition_v1", method: "POST" },
+    ]);
+    expect(
+      outcome.requests.some(({ path }) => path === "/rest/v1/rpc/dt_publish_product_request"),
+      JSON.stringify(contextObjectId),
+    ).toBe(false);
+    expect(outcome.redirectTargetHits, JSON.stringify(contextObjectId)).toBe(0);
+  }
 });
 
 test("PUBLISH_PRODUCT_REQUEST runtime does not follow action-definition RPC redirects", async () => {
