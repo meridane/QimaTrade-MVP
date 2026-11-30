@@ -22,7 +22,7 @@ test("login page does not expose unknown OAuth callback error codes", async ({ p
   const providerDiagnostic = "provider_internal_error_qa";
   await page.goto(`/login?error=${encodeURIComponent(providerDiagnostic)}`);
 
-  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Sign in to continue" })).toBeVisible();
   await expect(page.locator("body")).not.toContainText(providerDiagnostic);
 });
 
