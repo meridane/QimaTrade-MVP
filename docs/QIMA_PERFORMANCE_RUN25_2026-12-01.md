@@ -33,3 +33,11 @@ Related PR: [#31 PERFORMANCE](https://github.com/meridane/QimaTrade-MVP/pull/31)
 - Test-only TypeScript AST guard and synthetic fixture. No application query, RPC, SQL migration, database schema, business contract, or runtime behavior changed.
 - The detector remains a conservative static regression aid, not a production profiler. It does not establish that a production N+1 exists or that all dynamic callback forms are resolved.
 - No Supabase Production data/schema, secret, grant, RLS policy, persistent configuration, Production deployment, PR merge, force-push, or branch-protection setting was changed.
+
+
+## Progress update — 2026-12-01 07:38 KST
+
+- CodeQL [#2325](https://github.com/meridane/QimaTrade-MVP/actions/runs/46529474339) for code/test commit `bb87073d` has completed **SUCCESS**.
+- QIMA CI [#2403](https://github.com/meridane/QimaTrade-MVP/actions/runs/46529474446) remains **IN PROGRESS**. Verify job `142239253464` has passed dependency audit, TypeScript, production build, and Chromium installation; Playwright browser smoke tests are now running. PostgreSQL 16 job `142239253595` remains in its integration/concurrency suite; PostgreSQL 17.6 job `142239253384` is running the supported-currency acceptance/exact-replay regression. No Playwright or PostgreSQL final result is claimed yet.
+- The documentation-head push `a5caa404` also triggered QIMA CI [#2404](https://github.com/meridane/QimaTrade-MVP/actions/runs/46529603463) (**PENDING**) and CodeQL run `46529603327` (**IN PROGRESS**); its Vercel status is **PENDING**. These checks are tracked separately from #2403 and do not replace the code/test commit's results.
+- The expected setup/cleanup harness failures and skipped-result harness remain intentional; their separate assertion jobs are **SUCCESS**. No unexpected failure is currently recorded.
