@@ -58,3 +58,10 @@ The missing negative boundary was a blank trusted `ActionContext.objectId` when 
 - The source now uses single TypeScript escape sequences for tab/newline and Unicode whitespace: `" \\t\\n "` and `"\\u00a0\\u2003"`.
 - The new commit's initial post-push state had a queued CodeQL check and Vercel Preview pending; a new QIMA CI run had not yet appeared at that read.
 - The corrected test remains **UNVALIDATED** until its new Playwright run completes. The previous failure is retained in this journal rather than overwritten.
+
+
+## Corrected commit check update
+
+- The corrected code commit `8d60e01964fb8540cbad3ef2545548874c5cfca2` now has QIMA CI [#2374](https://github.com/meridane/QimaTrade-MVP/actions/runs/46354500191) **PENDING** and CodeQL [#2296](https://github.com/meridane/QimaTrade-MVP/actions/runs/46354500199) **IN PROGRESS**.
+- Vercel Preview for the corrected commit is **PENDING**.
+- The prior #2372 Verify failure remains a fixture-encoding failure as diagnosed above; the corrected whitespace values have not yet been validated by Playwright.
