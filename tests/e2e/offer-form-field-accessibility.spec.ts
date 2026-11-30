@@ -225,6 +225,7 @@ test("commercial terms and documentation options support keyboard activation", a
   await expect(otherDocumentationInput).toBeVisible();
   await otherDocumentationInput.fill("Keyboard-selected supplemental certificate");
 
+  await otherDocumentation.focus();
   await page.keyboard.press("Space");
   await expect(otherDocumentation).toHaveAttribute("aria-pressed", "false");
   await expect(otherDocumentationInput).toHaveCount(0);
