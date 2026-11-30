@@ -50,3 +50,15 @@ Related PR: [#31 PERFORMANCE](https://github.com/meridane/QimaTrade-MVP/pull/31)
 ## Next step
 
 Wait for CI #46506602759 and CodeQL #46506602753. If the alias-only fixture passes, append the exact Verify, PostgreSQL, CodeQL and Preview outcomes to this journal. If it fails, inspect the actual assertion/log before making another change.
+
+
+## Final validation closeout — 2026-12-01
+
+- The corrected code/test commit [`900ea774134effabda8f74c13106c0806dadf9f7`](https://github.com/meridane/QimaTrade-MVP/commit/900ea774134effabda8f74c13106c0806dadf9f7) completed QIMA CI [#2401](https://github.com/meridane/QimaTrade-MVP/actions/runs/46506602759) with overall **SUCCESS**.
+- Verify job `142161631817` is **SUCCESS**. The Playwright log reports **440 passed (36.4s)**; the alias-aware synthetic query-budget test is explicitly PASS. Dependency audit reports 0 vulnerabilities at the configured threshold; TypeScript, production build, Chromium, browser tests, and the isolated QIMA security-contract fixture all succeeded.
+- PostgreSQL 16 integration job `142161631751` is **SUCCESS**; PostgreSQL 17.6 compatibility job `142161631748` is **SUCCESS**. Their completed step summaries show successful CREATE_OFFER integration, runner privilege characterization, and wrapper/ACL regression steps.
+- CodeQL [#2323](https://github.com/meridane/QimaTrade-MVP/actions/runs/46506602753) is **SUCCESS**. Vercel Preview for corrected code/test commit `900ea774` is **SUCCESS**.
+- The preceding run [#46506152585](https://github.com/meridane/QimaTrade-MVP/actions/runs/46506152585) remains a useful diagnostic record: Verify failed only because the first synthetic fixture expected eight AST nodes while the detector correctly returned six unique call nodes. Its PostgreSQL 16 and 17.6 jobs both subsequently completed **SUCCESS**. The corrected fixture removed duplicate direct invocations and passed in #2401.
+- The two prepared-transaction harness jobs with injected setup/cleanup failures retain their expected **FAILURE** conclusions; their separate blocking assertion jobs are **SUCCESS**. The skipped-result harness is **SKIPPED** as designed, with its assertion job **SUCCESS**. No unexpected failing job remains in #2401.
+- This closeout is documentation-only. The current PR #31 branch HEAD before this update was `8c6fbb78d57ae5a0dcf3000c0e954c5a70c2ad33`; the validated code/test parent is `900ea774`. The new documentation commit does not change the tested source or test fixture.
+- Scope remains limited to the static AST regression guard and its synthetic detector tests. No production query, application behavior, RPC, migration, database schema, Supabase Production data, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, merge, force-push, or branch-protection change was performed.
