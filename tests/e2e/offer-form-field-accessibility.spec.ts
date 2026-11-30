@@ -156,3 +156,37 @@ test("native required and minimum constraints block offer API submission", async
   expect(await offerName.evaluate((element) => (element as HTMLInputElement).validity.valueMissing)).toBe(true);
   expect(apiRequests).toBe(0);
 });
+
+test("commercial terms and documentation toggles expose pressed state and conditional custom fields", async ({ page, request }) => {
+  await authenticatePage(page, request, `/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+  await page.goto(`/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+
+  const form = page.locator('form[action="/api/offers"]');
+  const commercialTerms = form.getByRole("group", { name: "Commercial terms" });
+  const fob = commercialTerms.getByRole("button", { name: "FOB", exact: true });
+
+  await expect(fob).toHaveAttribute("aria-pressed", "false");
+  await fob.click();
+  await expect(fob).toHaveAttribute("aria-pressed", "true");
+  await fob.click();
+  await expect(fob).toHaveAttribute("aria-pressed", "false");
+
+  await commercialTerms.getByRole("button", { name: "Other", exact: true }).click();
+  const otherCommercialTerm = form.getByRole("textbox", { name: "Other commercial term" });
+  await expect(otherCommercialTerm).toBeFocused();
+  await otherCommercialTerm.fill("QA negotiated commercial term");
+
+  const documentation = form.getByRole("group", { name: "Documentation available" });
+  const otherDocumentation = documentation.getByRole("button", { name: "Other", exact: true });
+  await expect(otherDocumentation).toHaveAttribute("aria-pressed", "false");
+  await otherDocumentation.click();
+  await expect(otherDocumentation).toHaveAttribute("aria-pressed", "true");
+
+  const otherDocumentationInput = form.getByRole("textbox", { name: "Other documentation" });
+  await expect(otherDocumentationInput).toBeVisible();
+  await otherDocumentationInput.fill("QA supplemental certificate");
+
+  await otherDocumentation.click();
+  await expect(otherDocumentation).toHaveAttribute("aria-pressed", "false");
+  await expect(otherDocumentationInput).toHaveCount(0);
+});
