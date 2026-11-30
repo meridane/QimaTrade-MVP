@@ -75,3 +75,17 @@ The test checks ACL state in the isolated CI database after branch migrations. I
 ## Next
 
 - Keep the ACL fixture as the regression guard. Revisit only if a distinct RPC boundary or authorized live-environment evidence becomes available.
+
+
+## Open tenant-visibility dependency — 2026-11-30
+
+This is an audit dependency to resolve, **not a confirmed vulnerability**.
+
+- Current branch review of `app/offers/actions.ts` shows that `getOfferContext` obtains the authenticated profile and membership context, then reads `demands` by ID through the user-scoped Supabase server client. It does not add an explicit tenant predicate to that read; access therefore depends on the effective `demands` RLS policy.
+- The same file's `createOffer` path also reads the demand by ID before dispatching CREATE_OFFER. The legacy `app/demands/conversation/actions.ts` path likewise relies on RLS for its demand lookup.
+- The historical `docs/LIVE_SUPABASE_CREATE_OFFER_SECURITY_REVIEW.md` (read-only review dated 2026-10-27) recorded that the inspected `demands` table had no `tenant_id` column and that supplier answerability/publication semantics were unresolved. It also recorded a small then-current sample of draft/incomplete demands. These are historical observations, not a current schema or data assertion.
+- The Supabase project metadata was rechecked during this run and reports `INACTIVE`; effective current RLS policies and table columns cannot be revalidated.
+- Do not infer a cross-tenant exposure from the absence of an explicit predicate alone: the server client is user-scoped and RLS may enforce the intended visibility. Conversely, do not claim the boundary is proven without current policy evidence.
+- Do not invent a `tenant_id` column, alter RLS, or define supplier eligibility in code. The next safe gate is an approved read-only schema/policy snapshot plus the product decision defining when a demand is answerable by a supplier.
+
+No code, migration, data, grant, secret, or policy was changed for this note.
