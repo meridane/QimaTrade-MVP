@@ -39,6 +39,14 @@ Related PR: [#31 PERFORMANCE](https://github.com/meridane/QimaTrade-MVP/pull/31)
 - The detector is a static regression guard. Synthetic tests do not prove a production N+1 or a production performance defect.
 - No Supabase Production data/schema, secret, grant, RLS policy, deployment, PR merge, force-push, or branch-protection setting was changed.
 
+## Post-push status update — 2026-12-01
+
+- CodeQL [#46506602753](https://github.com/meridane/QimaTrade-MVP/actions/runs/46506602753) for corrected code/test commit `900ea774134effabda8f74c13106c0806dadf9f7`: **SUCCESS**.
+- QIMA CI [#46506602759](https://github.com/meridane/QimaTrade-MVP/actions/runs/46506602759) remains **PENDING** with no jobs published. The previous pull-request CI run [#46506152585](https://github.com/meridane/QimaTrade-MVP/actions/runs/46506152585) is still in progress on its PostgreSQL 16 and 17.6 full-runner privilege characterization steps. The workflow uses a PR concurrency group with `cancel-in-progress: false`, so the corrected run is queued rather than cancelling the previous validation.
+- The previous run's Verify job is **FAILURE** solely because the synthetic test expected eight AST call nodes while the detector correctly returned six unique call nodes; its exact assertion is recorded above. Its TypeScript, dependency audit and build steps succeeded. PostgreSQL jobs remain in progress and are not attributed a result yet.
+- Vercel Preview for corrected code commit `900ea774`: **SUCCESS**. Vercel for this documentation-only journal update is pending at the last check.
+- No CI result is claimed for corrected Playwright behavior until #46506602759 starts and completes its Verify job.
+
 ## Next step
 
 Wait for CI #46506602759 and CodeQL #46506602753. If the alias-only fixture passes, append the exact Verify, PostgreSQL, CodeQL and Preview outcomes to this journal. If it fails, inspect the actual assertion/log before making another change.
