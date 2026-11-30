@@ -77,3 +77,16 @@
 - For code commit `44733336`, QIMA CI run [`46407159867`](https://github.com/meridane/QimaTrade-MVP/actions/runs/46407159867) was **QUEUED** at the checkpoint; CodeQL [`46407159838`](https://github.com/meridane/QimaTrade-MVP/actions/runs/46407159838) was **IN PROGRESS**. No Playwright, PostgreSQL, CodeQL-final, or Preview result is claimed for the new commit until those checks finish.
 - The earlier keyboard and country-selector regressions remain distinct: Enter selection is covered for Target market; this change covers Space activation for Supplier geography and focus restoration.
 - This journal update preserves all existing content and records the exact pending state. No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration changed. No Production deployment, merge, force-push, or branch-protection change. PR #26 was not modified.
+
+
+
+## Space-key regression — Verify and CodeQL partial closeout — 2026-11-30 20:15 KST
+
+- QIMA CI [`46407159867`](https://github.com/meridane/QimaTrade-MVP/actions/runs/46407159867) on code commit [`44733336`](https://github.com/meridane/QimaTrade-MVP/commit/44733336f4e73d0829bc8986c29a991df58adaab) remains **IN PROGRESS** at this checkpoint.
+- Verify job `141808376940` completed **SUCCESS**. Its fetched job log reports **456 passed (37.0s)**. Test 414, `country selectors expose the selected option through pressed state`, passed on the updated source where the France option is focused and activated with Space, then the trigger's accessible name and focus restoration are asserted.
+- CodeQL run [`46407159838`](https://github.com/meridane/QimaTrade-MVP/actions/runs/46407159838) completed **SUCCESS**.
+- PostgreSQL 16 job `141808376883` and PostgreSQL 17.6 job `141808376899` remain **IN PROGRESS**, both at `Characterize full CREATE_OFFER runner write privileges`. No final result is claimed for either job.
+- The prepared-transaction setup/cleanup harness jobs show their injected **FAILURE** outcomes by design; their corresponding assertion jobs completed **SUCCESS**. The skipped-result harness is **SKIPPED** as expected and its blocking assertion completed **SUCCESS**.
+- The commit's check-runs show `Vercel Preview Comments` **SUCCESS**. This is not treated as a separate verified deployment URL for the new commit.
+- The browser and static-analysis evidence is now complete for the new test; overall CI remains open solely pending the two PostgreSQL compatibility/integration jobs. The journal is not marked fully closed.
+- This update is documentation-only and preserves the existing journal. No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration changed. No Production deployment, merge, force-push, or branch-protection change. PR #26 was not modified.
