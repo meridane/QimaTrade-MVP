@@ -50,3 +50,10 @@ The test checks ACL state in the isolated CI database after branch migrations. I
 - PostgreSQL 16 and 17.6 jobs have started the isolated CREATE_OFFER integration/concurrency suite; no failure is reported at this checkpoint.
 - Verify has completed TypeScript, dependency audit, and production build successfully and is running Chromium/Playwright.
 - The new low-level ACL assertions have not yet been reported by the completed PostgreSQL jobs. No PASS is claimed for them until the jobs finish.
+
+
+## Additional check update
+
+- CodeQL [#2295](https://github.com/meridane/QimaTrade-MVP/actions/runs/46354293008) completed **SUCCESS**.
+- QIMA CI [#2373](https://github.com/meridane/QimaTrade-MVP/actions/runs/46354293009) remains **IN PROGRESS**. Verify has completed the production build and is running the isolated security fixture; PostgreSQL 16/17.6 are in the full CREATE_OFFER integration/runner-permission checks. No unexpected failed step is reported in the main jobs at this read.
+- The Vercel status for code commit `f6842eff` is **FAILURE / Canceled from the Vercel Dashboard**. This is a Preview-provider cancellation, not a GitHub Actions or application-test failure. No Production deployment was attempted.
