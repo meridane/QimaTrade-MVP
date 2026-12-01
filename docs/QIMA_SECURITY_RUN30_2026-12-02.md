@@ -59,8 +59,9 @@ The temporary workflow change in `23aedbfb` is not part of the final branch diff
 ## Validation status
 
 - CodeQL [#2384](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706092410) completed SUCCESS for the intermediate code/workflow commit.
-- QIMA CI [#2462](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706092590) remained pending without jobs while an earlier run was active; it targets the superseded temporary workflow-step experiment and is not validation of the final runner self-matrix.
-- The final runner self-matrix commit `533492b1` requires its own QIMA CI and CodeQL results. No dual-version fixture success is claimed yet.
+- QIMA CI [#2462](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706092590) and #2465 were cancelled after newer SECURITY commits arrived; neither validates the final runner self-matrix.
+- Earlier QIMA CI #2460 remains IN PROGRESS on the Compose-only intermediate commit.
+- Final runner self-matrix commit `533492b1`: QIMA CI [#2466](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706943901) is PENDING with no jobs published yet; CodeQL [#2388](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706943711) is IN PROGRESS. No dual-version fixture success is claimed yet.
 - Vercel Preview has reported the provider build-rate-limit failure on recent SECURITY commits. This is an external preview quota status, not a demonstrated source/build failure.
 
 ## Separate product decision — direct session deletion
