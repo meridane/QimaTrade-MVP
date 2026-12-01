@@ -48,9 +48,8 @@ compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_sec
 
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_security_test -f /dev/stdin < supabase/fixtures/qima_product_request_publish_rpc.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_security_test -f /dev/stdin < supabase/migrations/20261127100000_harden_product_request_publish_tenant_membership.sql
-compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_security_test -f /dev/stdin < supabase/fixtures/qima_product_request_publish_rpc_tests.sql
-
 sh tests/sql/test-product-request-publish-membership-contract.sh
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_security_test -f /dev/stdin < supabase/fixtures/qima_product_request_publish_rpc_tests.sql
 QIMA_SECURITY_COMPOSE_PROJECT_NAME="$COMPOSE_PROJECT_NAME" \
   QIMA_SECURITY_COMPOSE_FILE="$COMPOSE_FILE" \
   sh tests/sql/test-product-request-publish-membership-lock.sh
