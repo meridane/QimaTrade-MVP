@@ -110,12 +110,10 @@ test("offer country selector repeatedly supports Escape, keyboard selection, and
     await page.keyboard.press("Tab");
     await expect(internationalMarket).toBeFocused();
 
-    // Country choices are native buttons (tabIndex 0); focus the selected
-    // result explicitly so this regression tests keyboard activation and the
-    // component's focus restoration without depending on a browser-specific
-    // second-Tab traversal through the scrollable options container.
+    // The options are native buttons in DOM order: International Market,
+    // then the filtered country result. Verify the complete Tab sequence.
     expect(await southKorea.evaluate((button) => button.tabIndex)).toBe(0);
-    await southKorea.focus();
+    await page.keyboard.press("Tab");
     await expect(southKorea).toBeFocused();
     await page.keyboard.press("Enter");
 
