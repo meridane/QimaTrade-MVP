@@ -17,14 +17,14 @@ fi
 COMPOSE_FILE="docker-compose.qima-security.yml"
 QIMA_SECURITY_POSTGRES_IMAGE="${QIMA_SECURITY_POSTGRES_IMAGE:-postgres:17.6}"
 case "$QIMA_SECURITY_POSTGRES_IMAGE" in
-  postgres:16|postgres:17.6) ;;
+  postgres:16) COMPOSE_PROJECT_NAME="qima-security-fixture-pg16" ;;
+  postgres:17.6) COMPOSE_PROJECT_NAME="qima-security-fixture-pg176" ;;
   *)
     echo "ERROR: QIMA_SECURITY_POSTGRES_IMAGE must be postgres:16 or postgres:17.6." >&2
     exit 2
     ;;
 esac
 export QIMA_SECURITY_POSTGRES_IMAGE
-COMPOSE_PROJECT_NAME="qima-security-fixture-$"
 
 compose() {
   docker compose --project-name "$COMPOSE_PROJECT_NAME" --file "$COMPOSE_FILE" "$@"
