@@ -3,7 +3,18 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    let parsedBody: unknown;
+    try {
+      parsedBody = await request.json();
+    } catch {
+      return NextResponse.json({ error: "INVALID_REQUEST_BODY" }, { status: 400 });
+    }
+
+    if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+      return NextResponse.json({ error: "INVALID_REQUEST_BODY" }, { status: 400 });
+    }
+
+    const body = parsedBody as Record<string, unknown>;
     const title = typeof body.title === "string" ? body.title.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : null;
     const quantity = body.quantity === null || body.quantity === undefined || body.quantity === "" ? null : Number(body.quantity);
@@ -66,8 +77,7 @@ export async function POST(request: NextRequest) {
     if (error) throw error;
 
     return NextResponse.json({ request: data }, { status: 201 });
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unable to create product request";
-    return NextResponse.json({ error: message }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Unable to create product request." }, { status: 500 });
   }
 }
