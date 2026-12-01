@@ -41,3 +41,24 @@ test("Decision Tree answer rejects malformed UUID identifiers before session loo
     expect(await response.json()).toEqual({ error: "Invalid answer command" });
   }
 });
+
+test("Decision Tree answer rejects invalid field, value, and revision before session lookup", async ({ request }) => {
+  const invalidCommands = [
+    { field: "other" },
+    { field: null },
+    { value: "" },
+    { value: 42 },
+    { expectedRevision: -1 },
+    { expectedRevision: 0.5 },
+    { expectedRevision: "0" },
+  ];
+
+  for (const invalid of invalidCommands) {
+    const response = await request.post("/api/decision-tree/answer", {
+      data: { ...VALID_COMMAND, ...invalid },
+    });
+
+    expect(response.status(), JSON.stringify(invalid)).toBe(400);
+    expect(await response.json()).toEqual({ error: "Invalid answer command" });
+  }
+});
