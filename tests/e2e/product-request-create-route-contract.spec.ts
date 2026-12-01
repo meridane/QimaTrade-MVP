@@ -122,6 +122,11 @@ test("product-request create route resolves one tenant before session lookup or 
   expect(tenantResolution).toBeGreaterThan(membershipLookup);
   expect(missingMembershipGuard).toBeGreaterThan(tenantResolution);
   expect(multipleTenantGuard).toBeGreaterThan(tenantResolution);
+  expect(source.slice(missingMembershipGuard, multipleTenantGuard)).toContain("{ status: 403 }");
+  expect(source.slice(multipleTenantGuard, sessionLookup)).toContain("{ status: 409 }");
+  expect(source.slice(multipleTenantGuard, sessionLookup)).toContain(
+    "Select an active tenant before creating a product request.",
+  );
   expect(sessionLookup).toBeGreaterThan(multipleTenantGuard);
   expect(productRequestInsert).toBeGreaterThan(sessionLookup);
   expect(source).not.toContain(".limit(1)");
