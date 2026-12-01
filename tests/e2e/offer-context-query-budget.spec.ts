@@ -555,11 +555,11 @@ test("query budget AST detector records a reproducible source-size baseline", ()
         ? `supabase.from("table-${index}")`
         : `supabase.rpc("rpc-${index}")`;
       return `handler${index}: () => ${call},`;
-    }).join("\\n");
+    }).join("\n");
     const iterations = Array.from(
       { length: callbackCount },
       (_, index) => `items.forEach(handlers.handler${index});`,
-    ).join("\\n");
+    ).join("\n");
     const source = `
       const handlers = {
         ${properties}
