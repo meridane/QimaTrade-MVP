@@ -3,6 +3,7 @@ import { getProductMastersForNode, loadSession, submitAnswer } from "@/lib/decis
 import { loadTreeForSession } from "@/lib/decision-tree/session-tree";
 
 const canonicalUuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const maxPostgresInt4 = 2_147_483_647;
 
 function badRequest(message: string) {
   return NextResponse.json({ error: message }, { status: 400 });
@@ -36,6 +37,7 @@ export async function POST(request: NextRequest) {
       || !field
       || !value
       || expectedRevision < 0
+      || expectedRevision > maxPostgresInt4
       || !canonicalUuidPattern.test(clientCommandId)
     ) {
       return badRequest("Invalid answer command");
