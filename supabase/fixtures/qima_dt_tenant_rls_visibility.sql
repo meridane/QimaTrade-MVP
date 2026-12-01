@@ -250,6 +250,7 @@ begin
         '13131313-1313-4313-8313-131313131313'::uuid,
         '22222222-2222-4222-8222-222222222222'::uuid,
         '33333333-3333-4333-8333-333333333333'::uuid,
+        'dddddddd-dddd-4ddd-8ddd-dddddddddddd'::uuid,
         '44444444-4444-4444-8444-444444444444'::uuid,
         'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'::uuid,
         '66666666-6666-4666-8666-666666666666'::uuid,
@@ -266,6 +267,7 @@ begin
         '77777777-7777-4777-8777-777777777777'::uuid,
         'cccccccc-cccc-4ccc-8ccc-cccccccccccc'::uuid,
         'dddddddd-dddd-4ddd-8ddd-dddddddddddd'::uuid,
+        '33333333-3333-4333-8333-333333333333'::uuid,
         'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'::uuid,
         '44444444-4444-4444-8444-444444444444'::uuid,
         '12121212-1212-4212-8212-121212121212'::uuid,
@@ -275,7 +277,7 @@ begin
       )
     ) as cases(
       user_id, own_tenant, other_tenant, other_user,
-      own_session, other_session, own_tree, own_tree_version,
+      own_session, other_session, own_tree, own_tree_version, other_tree_version,
       own_node, other_node, own_rule, own_observation, own_transition, other_transition
     )
   loop
@@ -409,6 +411,33 @@ begin
     exception when insufficient_privilege then
       raise notice 'PASS: dt_sessions WITH CHECK rejects another user on INSERT for user %.', v_case.user_id;
     end;
+
+    -- The policy checks the session tenant and user, while the foreign keys
+    -- independently check that the referenced version and node exist. This
+    -- characterization records whether those independent references can cross tenants.
+    insert into public.dt_sessions (
+      id, tenant_id, tree_version_id, user_id, current_node_id
+    ) values (
+      gen_random_uuid(), v_case.own_tenant, v_case.other_tree_version,
+      v_case.user_id, v_case.other_node
+    );
+    get diagnostics v_rows = row_count;
+    if v_rows <> 1 then
+      raise exception 'FAIL: expected synthetic cross-tenant session reference to be inserted (rows=%)', v_rows;
+    end if;
+    raise notice 'CHARACTERIZATION: session INSERT accepts own tenant/user with another tenant tree version and node for user %.', v_case.user_id;
+
+    insert into public.dt_sessions (
+      id, tenant_id, tree_version_id, user_id, current_node_id
+    ) values (
+      gen_random_uuid(), v_case.own_tenant, v_case.own_tree_version,
+      v_case.user_id, v_case.other_node
+    );
+    get diagnostics v_rows = row_count;
+    if v_rows <> 1 then
+      raise exception 'FAIL: expected synthetic session version/node mismatch to be inserted (rows=%)', v_rows;
+    end if;
+    raise notice 'CHARACTERIZATION: session INSERT accepts a current_node_id outside its tree version for user %.', v_case.user_id;
   end loop;
 end
 $qima_write_policy$;
