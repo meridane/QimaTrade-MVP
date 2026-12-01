@@ -55,3 +55,13 @@ Related PR: [#27 SECURITY](https://github.com/meridane/QimaTrade-MVP/pull/27)
 
 - The tenant-selection inconsistency is confirmed in the prior route code and corrected fail-closed. The new tests are synthetic/source-contract checks; they do not prove a Production cross-tenant access incident or a Production vulnerability.
 - No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+
+## CREATE_OFFER server-action quantity validation — 2026-12-01
+
+- Commit [`a532c429`](https://github.com/meridane/QimaTrade-MVP/commit/a532c429ddcb41e5d34a7254572a2bebda30326f) adds `lib/offers/create-offer-input.ts` and changes `app/offers/actions.ts` to parse the raw quantity as a string before profile lookup, demand read, or action dispatch.
+- The previous `Number(input.quantity)` conversion accepted non-string runtime values such as boolean `true` (which becomes numeric 1), despite the TypeScript-only `string` annotation. The server action is an untrusted boundary, so its runtime input must be checked explicitly. This is a confirmed input-validation gap in source code; no Production misuse or security incident is established.
+- New test file `tests/e2e/create-offer-server-action-input.spec.ts` covers valid decimal/scientific numeric strings, rejects booleans, arrays, objects, null/undefined, blank, zero, negative and non-finite values, and asserts validation precedes profile lookup and action dispatch.
+- The previous focused route-status test commit [`53229438`](https://github.com/meridane/QimaTrade-MVP/commit/532294380b7bdbb3937109a5ba6e193b9044de78) completed its Verify job in QIMA CI [#46569996169](https://github.com/meridane/QimaTrade-MVP/actions/runs/46569996169): **474/474 Playwright passed (37.2 s)**. PostgreSQL 16 and 17.6 jobs were still **IN PROGRESS** at the latest read. CodeQL [#46569996164](https://github.com/meridane/QimaTrade-MVP/actions/runs/46569996164) was **SUCCESS**.
+- For the new quantity guard commit `a532c429`, QIMA CI [#46570464260](https://github.com/meridane/QimaTrade-MVP/actions/runs/46570464260) was **PENDING**, CodeQL [#46570464263](https://github.com/meridane/QimaTrade-MVP/actions/runs/46570464263) **IN PROGRESS**, and Vercel Preview **SUCCESS**. No test result is claimed for the new helper until its own Verify job runs.
+- No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
