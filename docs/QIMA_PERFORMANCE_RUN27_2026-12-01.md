@@ -79,3 +79,31 @@ The 8-callback p50 is effectively flat and slightly higher. The larger fixtures 
 - The three `[QIMA_AST_BASELINE]` samples are confirmed in the Verify log: 8 callbacks (detector p50/p95 0.287/0.340 ms), 24 callbacks (0.638/0.909 ms), and 48 callbacks (1.204/1.559 ms), each using 20 measured samples after 3 warm-ups. These remain synthetic detector measurements, not application or database latency measurements.
 - The earlier baseline and optimized runs used separate hosted runners; comparisons are directional only. No timing threshold or application-runtime optimization is claimed.
 - This closeout changes documentation only. No Supabase Production data/schema, migration, secret, grant, RLS policy or persistent configuration was changed. No Production deployment, PR merge, force-push or branch-protection change was performed.
+
+
+## QA486 PostgreSQL 16/17.6 measured results — QIMA CI #2414
+
+The PostgreSQL profiling step completed successfully on both disposable CI services. Each dataset uses a temporary table with a composite unique index on `(tenant_id, key)`; the same idempotency key appears in 100 tenants, while the tenant-scoped lookup must return exactly one row. Each size records 200 `EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON)` samples after five warm-up lookups, and the enclosing transaction is rolled back.
+
+| PostgreSQL | Rows | Execution p50 / p95 ms | Planning p50 / p95 ms | Plan guard |
+|---|---:|---:|---:|---|
+| 16.16 | 1,000 | 0.003 / 0.004 | 0.007 / 0.007 | PASS — one-row composite Index Scan |
+| 16.16 | 10,000 | 0.004 / 0.004 | 0.008 / 0.008 | PASS — one-row composite Index Scan |
+| 16.16 | 100,000 | 0.004 / 0.004 | 0.007 / 0.008 | PASS — one-row composite Index Scan |
+| 17.6 | 1,000 | 0.007 / 0.009 | 0.013 / 0.0151 | PASS — one-row composite Index Scan |
+| 17.6 | 10,000 | 0.007 / 0.010 | 0.014 / 0.017 | PASS — one-row composite Index Scan |
+| 17.6 | 100,000 | 0.008 / 0.009 | 0.013 / 0.018 | PASS — one-row composite Index Scan |
+
+Both environments reported 100 same-key tenants and exactly one tenant/key row at all three sizes. The measured plans used `qima_idempotency_bench_tenant_key`, with 4–5 local buffer hits and zero local reads; shared-buffer hits/reads were zero. PostgreSQL 16.16 and 17.6 used the same recorded CI settings (8 KiB block size, 128 MB shared buffers, 4 MB work_mem, 4 GB effective_cache_size, random_page_cost 4, seq_page_cost 1, effective_io_concurrency 1, JIT on, track_io_timing off).
+
+These results validate the disposable benchmark's expected composite-index access path and provide a reproducible CI baseline. They do **not** measure the live `public.idempotency_keys` table, production request latency, lock contention, or Supabase Production. No production schema, data, migration, grant, or policy was inspected or changed.
+
+### QIMA CI #2414 closeout
+
+- QIMA CI [#2414](https://github.com/meridane/QimaTrade-MVP/actions/runs/46560169505): **SUCCESS**. Verify **441/441 Playwright passed (37.9 s)**; TypeScript, dependency audit, Next.js build, Chromium and isolated QIMA security-contract fixture succeeded.
+- PostgreSQL 16 integration job `142345314139`: **SUCCESS**; QA486 benchmark and all integration/regression steps succeeded.
+- PostgreSQL 17.6 compatibility job `142345313935`: **SUCCESS**; QA486 benchmark and all compatibility/regression steps succeeded.
+- CodeQL [#2336](https://github.com/meridane/QimaTrade-MVP/actions/runs/46560169544): **SUCCESS**. Vercel Preview for code and documentation HEADs: **SUCCESS**.
+- Prepared-transaction setup/cleanup harnesses retained their injected FAILURE outcomes by design; independent assertions passed. The expected SKIPPED harness was also accepted by its successful assertion job. No unexpected failing or pending job remains.
+
+No additional application optimization is justified by this benchmark alone. The next performance task remains measurement of the actual application query path in an authorized non-production environment; that environment is not currently available.
