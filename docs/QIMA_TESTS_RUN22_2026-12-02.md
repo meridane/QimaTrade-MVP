@@ -64,3 +64,14 @@ The test now uses a whitespace-tolerant regular expression that recognizes both 
 
 
 The scanner fixture's source strings are joined with an actual newline (rather than a literal backslash-n) for readability. This is a test-only formatting correction in commit `844e9ee723206ed71cd627bcf80802cc941062b8`; it does not change the assertions or application behavior. The new HEAD requires its own Verify result.
+
+
+## Quote-style scanner checkpoint — 2026-12-02
+
+The scanner-hardening code is published in `c5b6649b8461f31b89bc47d7266170f54d7454b6`, with the readable newline fixture follow-up in `844e9ee723206ed71cd627bcf80802cc941062b8`. The documentation HEAD is `21d6886faa8bebeb04c4f05200cd87e5f084c268`.
+
+- QIMA CI [#2452](https://github.com/meridane/QimaTrade-MVP/actions/runs/46699249813): PENDING; no jobs were published at the last check.
+- CodeQL [#2374](https://github.com/meridane/QimaTrade-MVP/actions/runs/46699250126): SUCCESS.
+- Vercel reports the provider build-rate-limit failure; this is separate from TypeScript/Playwright validation.
+
+The single/double-quote synthetic scanner assertion remains pending its fresh Verify execution. The earlier source-boundary test remains validated by QIMA CI #2438 (481/481), but that result does not validate the new scanner-hardening commit.
