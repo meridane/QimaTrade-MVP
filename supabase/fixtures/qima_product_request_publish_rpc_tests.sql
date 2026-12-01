@@ -20,7 +20,44 @@ begin
     raise exception 'anon role unexpectedly inherits EXECUTE on the product-request publish RPC';
   end if;
 end;
-$$;
+$;
+
+-- The SECURITY DEFINER entry point must not be owned by a client-facing role
+-- or by a role inherited by anon/authenticated. Pin its function-local path.
+do $function_owner$
+declare
+  v_owner_oid oid;
+  v_owner_name name;
+  v_security_definer boolean;
+  v_config text[];
+begin
+  select p.proowner, r.rolname, p.prosecdef,
+         coalesce(p.proconfig, array[]::text[])
+  into v_owner_oid, v_owner_name, v_security_definer, v_config
+  from pg_proc p
+  join pg_roles r on r.oid = p.proowner
+  where p.oid = to_regprocedure(
+    'public.dt_publish_product_request(uuid, uuid)'
+  );
+
+  if not found then
+    raise exception 'product-request publish RPC is missing from pg_proc';
+  end if;
+  if not coalesce(v_security_definer, false) then
+    raise exception 'product-request publish RPC must remain SECURITY DEFINER';
+  end if;
+  if not (v_config @> array['search_path=public']) then
+    raise exception 'product-request publish RPC must pin search_path to public';
+  end if;
+  if v_owner_name in ('anon', 'authenticated') then
+    raise exception 'product-request publish RPC must not be owned by a client-facing role';
+  end if;
+  if pg_has_role('anon', v_owner_oid, 'MEMBER')
+     or pg_has_role('authenticated', v_owner_oid, 'MEMBER') then
+    raise exception 'client-facing roles must not inherit the publish RPC owner role';
+  end if;
+end;
+$function_owner$;
 
 do $q$
 begin
