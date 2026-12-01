@@ -61,3 +61,6 @@ The test now uses a whitespace-tolerant regular expression that recognizes both 
 - Validation: pending fresh QIMA CI; no pass is claimed before the Verify job completes.
 - This remains a source-level regression guard and does not replace the PostgreSQL RLS/grant fixture.
 - No runtime code, Supabase schema/data, grants, policies, secrets, Production deployment, merge, force-push, or protection rule was changed.
+
+
+The scanner fixture's source strings are joined with an actual newline (rather than a literal backslash-n) for readability. This is a test-only formatting correction in commit `844e9ee723206ed71cd627bcf80802cc941062b8`; it does not change the assertions or application behavior. The new HEAD requires its own Verify result.
