@@ -94,6 +94,7 @@ compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_rls_test -f /dev/stdin < supabase/migrations/20260829090000_create_decision_tree_v1.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_rls_test -f /dev/stdin < supabase/migrations/20260901090000_security_gate_dt_v1.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_rls_test -f /dev/stdin < supabase/migrations/20261201170000_revalidate_dt_submit_answer_membership.sql
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_rls_test -f /dev/stdin < supabase/migrations/20261202003800_enforce_dt_session_tree_reference_consistency.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_rls_test -f /dev/stdin < supabase/fixtures/qima_dt_tenant_rls_visibility.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
   -c "DROP DATABASE qima_dt_rls_test WITH (FORCE)"
