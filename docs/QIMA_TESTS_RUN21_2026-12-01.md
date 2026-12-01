@@ -43,3 +43,14 @@ The server-side retry contract is covered. A client-side retry policy, key reten
 ## Safety boundary
 
 No application/runtime code, SQL migration, Supabase Production data/schema, secret, grant, RLS policy, persistent configuration, Production deployment, PR merge, force-push, or protection rule was changed. No local tests were run for this documentation-only update.
+
+
+## PUBLISH_PRODUCT_REQUEST idempotency boundary — static contract review — 2026-12-01
+
+- The publish route constructs an `ActionContext.idempotencyKey` from a supplied nonblank `body.idempotencyKey`, or generates a UUID when absent.
+- The `PUBLISH_PRODUCT_REQUEST` runtime handler does not forward that key to `dt_publish_product_request`. Its RPC payload contains only `p_request_id` and `p_user_id`; the branch-only SQL fixture defines the same two-argument signature.
+- The current same-request idempotency mechanism is therefore the locked `product_requests` row and its `demand_id` state: after the first publish, a subsequent call for the same request returns the existing demand instead of inserting another one. The generic action-context key is not persisted by this RPC path.
+- The handler also shapes `executionId` from `actionContext.correlationId`; the publish RPC response itself supplies request/demand identifiers and status, not a persisted action-execution ID.
+- Existing tests prove request-ID validation, one RPC attempt, no automatic retry, authenticated actor binding, and response validation. They do not prove durable idempotency-key storage or cross-request key-reuse semantics.
+- This is a contract/observability ambiguity, not a confirmed vulnerability. No behavior was changed: deciding whether PUBLISH_PRODUCT_REQUEST needs the generic idempotency-key ledger or request-row idempotency as its sole mechanism requires an architecture/product decision.
+- No Supabase Production data/schema, migration application, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or protection-rule change was performed.
