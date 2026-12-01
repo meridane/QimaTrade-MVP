@@ -93,4 +93,18 @@ grep -Fq "grant execute on function public.dt_publish_product_request(uuid, uuid
   echo "FAIL: authenticated execute grant is missing"; exit 1;
 }
 
+
+fixture_tests="supabase/fixtures/qima_product_request_publish_rpc_tests.sql"
+[ -f "$fixture_tests" ] || { echo "FAIL: publish RPC fixture assertions are missing"; exit 1; }
+
+awk '
+  $0 == "do $function_owner$" { owner_seen = 1; exit }
+  $0 == "do $" { first_do_open = 1; next }
+  first_do_open && $0 == "$;" { first_do_closed = 1; first_do_open = 0 }
+  END { if (!owner_seen || !first_do_closed || first_do_open) exit 1 }
+' "$fixture_tests" || {
+  echo "FAIL: the first publish-fixture DO block must close with a complete dollar quote before the owner assertion"
+  exit 1
+}
+
 echo "PASS: product-request publish RPC pins its SECURITY DEFINER context and enforces current membership for the exact request tenant."
