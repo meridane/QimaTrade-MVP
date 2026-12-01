@@ -70,7 +70,7 @@ test("session query scanner recognizes both single- and double-quoted table name
   const source = [
     'client.from("dt_sessions").select("id");',
     "client.from('dt_sessions').update({ status: \"completed\" });",
-  ].join("\\n");
+  ].join("\n");
 
   const queries = collectSessionQueries(source);
   expect(queries).toHaveLength(2);
