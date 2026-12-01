@@ -57,5 +57,26 @@ QIMA_SECURITY_COMPOSE_PROJECT_NAME="$COMPOSE_PROJECT_NAME" \
   QIMA_SECURITY_COMPOSE_FILE="$COMPOSE_FILE" \
   sh tests/sql/test-product-request-publish-revocation-before-membership-lock.sh
 
+# Apply the canonical Decision Tree migrations in a separate disposable database.
+# This avoids mixing their real table definitions with the simplified publish-RPC fixture.
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
+  -c "CREATE DATABASE qima_dt_submit_test"
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_local_test_bootstrap.sql
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_dt_submit_answer_preflight.sql
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/migrations/20260829090000_create_decision_tree_v1.sql
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/migrations/20260901090000_security_gate_dt_v1.sql
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_dt_submit_answer_seed.sql
+QIMA_SECURITY_COMPOSE_PROJECT_NAME="$COMPOSE_PROJECT_NAME" \
+  QIMA_SECURITY_COMPOSE_FILE="$COMPOSE_FILE" \
+  sh tests/sql/test-dt-submit-answer-membership-revocation-race.sh
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres \
+  -c "DROP DATABASE qima_dt_submit_test WITH (FORCE)"
+remaining_db_count="$(compose exec -T qima-security-db psql -At -U postgres -d postgres \
+  -c "select count(*) from pg_database where datname = 'qima_dt_submit_test';" | tr -d '[:space:]')"
+[ "$remaining_db_count" = "0" ] || {
+  echo "ERROR: disposable Decision Tree database remains after the regression." >&2
+  exit 1
+}
+
 echo "PASS: local QIMA security-contract fixture assertions completed."
 echo "The isolated Compose project and its named volume will be removed and checked automatically."
