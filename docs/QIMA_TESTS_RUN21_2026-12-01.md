@@ -54,3 +54,40 @@ No application/runtime code, SQL migration, Supabase Production data/schema, sec
 - Existing tests prove request-ID validation, one RPC attempt, no automatic retry, authenticated actor binding, and response validation. They do not prove durable idempotency-key storage or cross-request key-reuse semantics.
 - This is a contract/observability ambiguity, not a confirmed vulnerability. No behavior was changed: deciding whether PUBLISH_PRODUCT_REQUEST needs the generic idempotency-key ledger or request-row idempotency as its sole mechanism requires an architecture/product decision.
 - No Supabase Production data/schema, migration application, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or protection-rule change was performed.
+
+
+---
+
+## Follow-up — Decision Tree session write-boundary source regression (2026-12-01 23:35 KST)
+
+Reviewed the complete Decision Tree application path set on PR #26 HEAD `61002cb21aaa738a7f018794ab84bff41a2c6eb2`.
+
+- `lib/decision-tree/server.ts`: one direct `dt_sessions` INSERT in `createDecisionSession`, one direct SELECT in `loadSession`; answer and product-selection writes use `dt_submit_answer` and `dt_select_product_master`.
+- `lib/decision-tree/session-tree.ts`: SELECT only.
+- `app/api/decision-tree/session/route.ts` and `app/api/decision-tree/service-provider/session/route.ts`: call `createDecisionSession`.
+- `app/api/decision-tree/answer/route.ts`: calls `submitAnswer`.
+- `app/api/decision-tree/select-product/route.ts`: calls `selectProductMaster`.
+- Both Decision Tree pages and the remaining `lib/decision-tree` helpers were inspected; no direct `dt_sessions` write was found in those paths.
+
+Added `tests/e2e/decision-tree-session-write-boundary.spec.ts` on the TESTS branch. It guards the reviewed application boundary: one centralized session INSERT, SELECT-only session reads, no direct UPDATE/DELETE/UPSERT in the central helpers, and answer/product state changes routed through the existing RPCs. This is a source-level regression guard only; it does not enforce database ACL/RLS and does not replace the SECURITY fixture.
+
+### Commit and validation history
+
+- Initial attempt `7e53c5d606b34f9b7fa2372004f03295458fc450` had an over-escaped regular-expression matcher. QIMA CI [#46669906979](https://github.com/meridane/QimaTrade-MVP/actions/runs/46669906979) reported TypeScript TS1005 in the new test file. This was a test-code syntax failure, not an application failure.
+- Follow-up `546604c7563e61313fc4b1bc2723b2bc355c874e` replaced the over-escaped matcher with a regex form, but the parser still rejected the expression; it was superseded before being treated as validated.
+- Current simplified source-chain matcher commit: `e6af76993e524b6c704c3d44a7a7e6fcebebe1ae`. It uses string-based query-chain extraction rather than regex literals.
+- Current QIMA CI [#46670198137](https://github.com/meridane/QimaTrade-MVP/actions/runs/46670198137): **PENDING** at this checkpoint; no jobs published yet.
+- Current CodeQL [#46670198354](https://github.com/meridane/QimaTrade-MVP/actions/runs/46670198354): **IN PROGRESS**.
+- Vercel Preview for the current code/test HEAD: **PENDING**.
+
+No PASS is claimed for the new source-level regression until the Verify job completes. The first failed attempt is retained in the record rather than hidden.
+
+### Related SECURITY result (separate branch)
+
+The SECURITY fixture on code/test commit `a5c75bbdb229ef78bbedb70d7fdb67d9ff906c6d` completed QIMA CI [#46657046685](https://github.com/meridane/QimaTrade-MVP/actions/runs/46657046685) **SUCCESS**: 476 Playwright passed, the fixture completed, PostgreSQL 16 and 17.6 passed, and CodeQL [#46657046628](https://github.com/meridane/QimaTrade-MVP/actions/runs/46657046628) succeeded. The fixture characterized two accepted cross-tenant session-reference INSERT patterns for both synthetic users. This is a repository/fixture behavior, not evidence of live Production exposure.
+
+### Safety
+
+- No application runtime, migration, grant, or policy was changed by this TESTS addition.
+- No Supabase Production data/schema/migration, secret, grant, or persistent RLS policy was modified.
+- No Production deployment, merge, force-push, or branch-protection change was performed.
