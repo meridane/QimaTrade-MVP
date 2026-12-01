@@ -126,3 +126,13 @@ Validation for code/test commit `c2bb9d86`:
 - Vercel Preview Comments check: **SUCCESS**.
 
 The new RLS catalog assertion has not yet produced a CI result; no PASS is claimed for it until the fixture step completes. All checks are synthetic and disposable. They do not establish the live Supabase Production grants, role attributes, RLS policies, or data state.
+
+
+## Checkpoint after CodeQL completion
+
+A later status refresh confirmed:
+
+- QIMA CodeQL [#46615009140](https://github.com/meridane/QimaTrade-MVP/actions/runs/46615009140) on code/test commit `c2bb9d86`: **SUCCESS**.
+- Vercel Preview Comments on documentation HEAD `c31748f9`: **SUCCESS**.
+- QIMA CI [#46615009155](https://github.com/meridane/QimaTrade-MVP/actions/runs/46615009155) remains **IN PROGRESS**. In Verify, npm audit, TypeScript, Next.js production build, Chromium installation, and browser smoke tests are **SUCCESS**. The isolated QIMA security-contract fixture is currently **IN PROGRESS**. PostgreSQL 16 and PostgreSQL 17.6 jobs are also still **IN PROGRESS**.
+- The new `dt_has_tenant_access` ACL/RLS catalog assertion is part of the active fixture step; its result is not yet available and is not claimed as PASS.
