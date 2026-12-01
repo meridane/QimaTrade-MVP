@@ -65,19 +65,6 @@ begin
     raise exception using errcode = 'P0002', message = 'SESSION_NOT_FOUND';
   end if;
 
-  -- Revalidate and lock the exact tenant membership after the session lock.
-  -- A revocation committed while this call waited for the session must fail closed;
-  -- once this lock is acquired, concurrent membership deletion waits for commit.
-  perform 1
-  from public.dt_memberships m
-  where m.tenant_id = v_session.tenant_id
-    and m.user_id = p_user_id
-  for key share;
-
-  if not found then
-    raise exception using errcode = 'P0002', message = 'SESSION_NOT_FOUND';
-  end if;
-
   if v_session.status <> 'active' then
     raise exception using errcode = 'P0001', message = 'SESSION_NOT_ACTIVE';
   end if;
