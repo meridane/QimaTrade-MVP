@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { parseOptionalPositiveQuantity } from "@/lib/product-requests/create-request-input";
+import { resolveSingleTenantSelection } from "@/lib/product-requests/tenant-selection";
 
 export async function POST(request: NextRequest) {
   try {
@@ -35,20 +36,32 @@ export async function POST(request: NextRequest) {
     const { data: authData, error: authError } = await supabase.auth.getUser();
     if (authError || !authData.user) return NextResponse.json({ error: "UNAUTHENTICATED" }, { status: 401 });
 
-    const { data: membership, error: membershipError } = await supabase
+    const { data: memberships, error: membershipError } = await supabase
       .from("dt_memberships")
       .select("tenant_id")
-      .eq("user_id", authData.user.id)
-      .limit(1)
-      .maybeSingle();
+      .eq("user_id", authData.user.id);
     if (membershipError) throw membershipError;
-    if (!membership) return NextResponse.json({ error: "TENANT_MEMBERSHIP_REQUIRED" }, { status: 403 });
+
+    const tenantSelection = resolveSingleTenantSelection(memberships);
+    if (!tenantSelection.ok && tenantSelection.reason === "missing") {
+      return NextResponse.json({ error: "TENANT_MEMBERSHIP_REQUIRED" }, { status: 403 });
+    }
+    if (!tenantSelection.ok) {
+      return NextResponse.json(
+        {
+          error: "TENANT_SELECTION_REQUIRED",
+          message: "Select an active tenant before creating a product request.",
+        },
+        { status: 409 },
+      );
+    }
+    const tenantId = tenantSelection.tenantId;
 
     const { data: session, error: sessionError } = await supabase
       .from("dt_sessions")
       .select("id")
       .eq("id", decisionSessionId)
-      .eq("tenant_id", membership.tenant_id)
+      .eq("tenant_id", tenantId)
       .eq("user_id", authData.user.id)
       .single();
     if (sessionError || !session) return NextResponse.json({ error: "INVALID_DECISION_SESSION" }, { status: 400 });
@@ -64,7 +77,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await supabase
       .from("product_requests")
       .insert({
-        tenant_id: membership.tenant_id,
+        tenant_id: tenantId,
         user_id: authData.user.id,
         decision_session_id: decisionSessionId,
         product_master_id: productMasterId,

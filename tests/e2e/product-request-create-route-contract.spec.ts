@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { parseOptionalPositiveQuantity } from "../../lib/product-requests/create-request-input";
+import { resolveSingleTenantSelection } from "../../lib/product-requests/tenant-selection";
 
 test("product-request create route validates JSON shape and hides internal errors", () => {
   const source = readFileSync(
@@ -76,4 +77,54 @@ test("product-request quantity parser accepts only optional finite positive scal
   for (const input of rejected) {
     expect(parseOptionalPositiveQuantity(input)).toEqual({ ok: false });
   }
+});
+
+
+test("product-request tenant selection deduplicates one tenant and fails closed for missing or multiple tenants", () => {
+  const tenantA = "10000000-0000-4000-8000-000000000001";
+  const tenantB = "10000000-0000-4000-8000-000000000002";
+
+  expect(resolveSingleTenantSelection(null)).toEqual({ ok: false, reason: "missing" });
+  expect(resolveSingleTenantSelection([])).toEqual({ ok: false, reason: "missing" });
+  expect(
+    resolveSingleTenantSelection([
+      { tenant_id: tenantA },
+      { tenant_id: ` ${tenantA} ` },
+    ]),
+  ).toEqual({ ok: true, tenantId: tenantA });
+  expect(
+    resolveSingleTenantSelection([
+      { tenant_id: tenantA },
+      { tenant_id: tenantB },
+    ]),
+  ).toEqual({ ok: false, reason: "multiple" });
+  expect(
+    resolveSingleTenantSelection([
+      { tenant_id: null },
+      { tenant_id: "   " },
+    ]),
+  ).toEqual({ ok: false, reason: "missing" });
+});
+
+test("product-request create route resolves one tenant before session lookup or persistence", () => {
+  const source = readFileSync(
+    `${process.cwd()}/app/api/product-requests/route.ts`,
+    "utf8",
+  );
+  const membershipLookup = source.indexOf('.from("dt_memberships")');
+  const tenantResolution = source.indexOf("resolveSingleTenantSelection(memberships)", membershipLookup);
+  const missingMembershipGuard = source.indexOf('error: "TENANT_MEMBERSHIP_REQUIRED"', tenantResolution);
+  const multipleTenantGuard = source.indexOf('error: "TENANT_SELECTION_REQUIRED"', tenantResolution);
+  const sessionLookup = source.indexOf('.from("dt_sessions")');
+  const productRequestInsert = source.indexOf('.from("product_requests")');
+
+  expect(membershipLookup).toBeGreaterThanOrEqual(0);
+  expect(tenantResolution).toBeGreaterThan(membershipLookup);
+  expect(missingMembershipGuard).toBeGreaterThan(tenantResolution);
+  expect(multipleTenantGuard).toBeGreaterThan(tenantResolution);
+  expect(sessionLookup).toBeGreaterThan(multipleTenantGuard);
+  expect(productRequestInsert).toBeGreaterThan(sessionLookup);
+  expect(source).not.toContain(".limit(1)");
+  expect(source).toContain('.eq("tenant_id", tenantId)');
+  expect(source).toContain("tenant_id: tenantId");
 });
