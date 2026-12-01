@@ -212,11 +212,13 @@ jobs:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
-      - name: Run isolated QIMA security-contract fixture
+      - name: Run isolated QIMA security fixtures on PostgreSQL 16 and 17.6
         id: qima_security_fixture
         if: always() && steps.checkout.outcome == 'success'
-        timeout-minutes: 5
-        run: sh scripts/test-qima-security-fixture.sh
+        timeout-minutes: 10
+        run: |
+          QIMA_SECURITY_POSTGRES_IMAGE=postgres:16 sh scripts/test-qima-security-fixture.sh
+          QIMA_SECURITY_POSTGRES_IMAGE=postgres:17.6 sh scripts/test-qima-security-fixture.sh
       - name: Enforce dependency audit result
         if: always()
         env:
