@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { parseOptionalPositiveQuantity } from "@/lib/product-requests/create-request-input";
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,16 +18,17 @@ export async function POST(request: NextRequest) {
     const body = parsedBody as Record<string, unknown>;
     const title = typeof body.title === "string" ? body.title.trim() : "";
     const description = typeof body.description === "string" ? body.description.trim() : null;
-    const quantity = body.quantity === null || body.quantity === undefined || body.quantity === "" ? null : Number(body.quantity);
+    const quantityResult = parseOptionalPositiveQuantity(body.quantity);
+    if (!quantityResult.ok) {
+      return NextResponse.json({ error: "quantity must be a positive number" }, { status: 400 });
+    }
+    const quantity = quantityResult.value;
     const unit = typeof body.unit === "string" ? body.unit.trim() : null;
     const productMasterId = typeof body.productMasterId === "string" ? body.productMasterId : "";
     const decisionSessionId = typeof body.decisionSessionId === "string" ? body.decisionSessionId : "";
 
     if (!title || !productMasterId || !decisionSessionId) {
       return NextResponse.json({ error: "title, productMasterId and decisionSessionId are required" }, { status: 400 });
-    }
-    if (quantity !== null && (!Number.isFinite(quantity) || quantity <= 0)) {
-      return NextResponse.json({ error: "quantity must be a positive number" }, { status: 400 });
     }
 
     const supabase = await createSupabaseServerClient();
