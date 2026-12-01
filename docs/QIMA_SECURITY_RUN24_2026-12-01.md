@@ -45,3 +45,13 @@ This is an input-validation inconsistency. No exploit, cross-tenant access, or P
 
 - No Production data, schema, migration, secret, grant, RLS policy, or persistent configuration was changed.
 - No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+## Validation progress update — 2026-12-01 09:52 KST
+
+- QIMA CI [#2410](https://github.com/meridane/QimaTrade-MVP/actions/runs/46548141656), on code/test HEAD `445ba018`, has completed the Verify job successfully: **472/472 Playwright passed (35.9s)**.
+- The log explicitly records both `product-request create route validates JSON shape and hides internal errors` and `product-request quantity parser accepts only optional finite positive scalar values` as **PASS**.
+- npm audit, TypeScript, production build, Chromium installation, and the isolated QIMA security-contract fixture all completed successfully in Verify.
+- PostgreSQL 16 and PostgreSQL 17.6 jobs remain **IN PROGRESS**, both at the final full CREATE_OFFER runner write-privilege characterization. Their preceding integration, concurrency, replay, bootstrap, and catalog-visibility steps are **SUCCESS**.
+- The two prepared-transaction harness jobs still have expected injected-failure conclusions; their independent assertion jobs are **SUCCESS**. The skipped-result harness is intentionally **SKIPPED** with its assertion **SUCCESS**.
+- CodeQL #2332 and Vercel Preview are **SUCCESS**.
+- The current PR #27 documentation HEAD is `a4a29168`; its Vercel Preview is **SUCCESS**. The PostgreSQL final results are not yet claimed.
