@@ -1,0 +1,69 @@
+# QimaTrade SECURITY — Run26 (2026-12-01)
+
+## Scope and provenance
+
+- Repository: `meridane/QimaTrade-MVP`
+- Mission branch before this run: `work/qima-security-error-boundary-20261127-0441`
+- Verified prior branch HEAD: `e27cd4f2f746445f7eec9173d7d1ba1830bd65b3`
+- PR #26 source HEAD remains `61002cb21aaa738a7f018794ab84bff41a2c6eb2`.
+- This checkpoint is isolated to the SECURITY branch. No PR #26 branch, other mission branch, Supabase Production object, or protection rule was changed.
+
+## Defensive RPC owner-boundary audit
+
+Reviewed the branch-local sources:
+
+- `supabase/migrations/20261127100000_harden_product_request_publish_tenant_membership.sql`
+- `supabase/migrations/20260829110000_product_request_to_demand_bridge_v1.sql`
+- `supabase/migrations/20260829100000_product_requests_v1.sql`
+- `supabase/fixtures/qima_product_request_publish_rpc.sql`
+- `supabase/fixtures/qima_product_request_publish_rpc_tests.sql`
+- `tests/sql/test-product-request-publish-membership-contract.sh`
+- `tests/sql/test-product-request-publish-membership-lock.sh`
+- `tests/sql/test-product-request-publish-revocation-before-membership-lock.sh`
+
+The reviewed `dt_publish_product_request(uuid, uuid)` body currently:
+
+1. Rejects a null `auth.uid()` and a caller-supplied `p_user_id` that differs from it.
+2. Selects the request by request ID, owner user ID, and membership in that exact request tenant.
+3. Locks the request row and then takes `FOR KEY SHARE` on the exact membership row, closing the tested revocation window.
+4. Returns the persisted demand for an already-published request whose `demand_id` remains non-null.
+5. Uses schema-qualified `public.*` relations and `auth.uid()`.
+6. Revokes EXECUTE from PUBLIC and anon, then grants EXECUTE to authenticated.
+7. Declares `SECURITY DEFINER` and `SET search_path = public`.
+
+### Small test-only hardening added
+
+The prior SQL fixture checked effective EXECUTE privileges and RLS but did not explicitly assert the function's owner boundary.
+
+Added a catalog assertion to `supabase/fixtures/qima_product_request_publish_rpc_tests.sql` that fails unless:
+
+- the exact RPC exists;
+- it remains SECURITY DEFINER;
+- its function-local `search_path=public` setting is present;
+- its owner is neither `anon` nor `authenticated`;
+- neither client-facing role is a member of the owner role.
+
+This is a disposable PostgreSQL fixture assertion. It does not query or establish the actual Production function owner.
+
+## Lifecycle contract questions — deliberately not changed
+
+Two code/schema behaviors require a product decision before changing the RPC:
+
+1. `product_requests.status` permits `draft`, `published`, and `closed`, while the publish function's initial lookup does not require `status = 'draft'`. A closed row with a null `demand_id` therefore appears eligible for publication in the current function body.
+2. The bridge migration declares `product_requests.demand_id` with `ON DELETE SET NULL`. If a linked demand is deleted, the request's status is not reset by that FK action; a later publish call can enter the create-demand path again.
+
+These are confirmed source/schema control-flow facts, not evidence of a Production exploit or of an incorrect business policy. No behavior was changed pending the intended lifecycle rule.
+
+## Validation
+
+- Existing SECURITY code/test snapshot `a532c429ddcb41e5d34a7254572a2bebda30326f`: QIMA CI #2419 **SUCCESS**, 476/476 Playwright; TypeScript, audit, build, Chromium, fixture security, PostgreSQL 16 and 17.6 all successful; CodeQL #2341 **SUCCESS**.
+- This run adds a new SQL fixture assertion after that validated snapshot. Its result is **PENDING** until a new QIMA CI run completes.
+- No local Docker/PostgreSQL execution is claimed in this checkpoint.
+- Synthetic fixtures do not prove Production ownership, grants, RLS state, or exploitability.
+
+## Safety
+
+- No Supabase Production data or schema was read or modified.
+- No migration was applied to Production.
+- No secrets, grants, RLS policies, or persistent configuration were changed.
+- No Production deployment, PR merge, force-push, or branch-protection change.
