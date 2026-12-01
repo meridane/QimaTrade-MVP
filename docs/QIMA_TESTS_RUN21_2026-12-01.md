@@ -74,7 +74,7 @@ Added `tests/e2e/decision-tree-session-write-boundary.spec.ts` on the TESTS bran
 ### Commit and validation history
 
 - Initial attempt `7e53c5d606b34f9b7fa2372004f03295458fc450` had an over-escaped regular-expression matcher. QIMA CI [#46669906979](https://github.com/meridane/QimaTrade-MVP/actions/runs/46669906979) reported TypeScript TS1005 in the new test file. This was a test-code syntax failure, not an application failure.
-- Follow-up `546604c7563e61313fc4b1bc2723b2bc355c874e` replaced the over-escaped matcher with a regex form, but the parser still rejected the expression; it was superseded before being treated as validated.
+- Follow-up `546604c7563e61313fc4b1bc2723b2bc355c874e` replaced the matcher with a regex form. QIMA CI [#46669965834](https://github.com/meridane/QimaTrade-MVP/actions/runs/46669965834) was cancelled before jobs were published, so no syntax or test result is attributed to that commit; it was superseded before validation.
 - Current simplified source-chain matcher commit: `e6af76993e524b6c704c3d44a7a7e6fcebebe1ae`. It uses string-based query-chain extraction rather than regex literals.
 - Current QIMA CI [#46670198137](https://github.com/meridane/QimaTrade-MVP/actions/runs/46670198137): **PENDING** at this checkpoint; no jobs published yet.
 - Current CodeQL [#46670198354](https://github.com/meridane/QimaTrade-MVP/actions/runs/46670198354): **IN PROGRESS**.
