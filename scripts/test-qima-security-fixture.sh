@@ -1,6 +1,18 @@
 #!/usr/bin/env sh
 set -eu
 
+# By default, run the complete disposable fixture on both supported PostgreSQL versions.
+# An explicit QIMA_SECURITY_POSTGRES_IMAGE runs only that selected version.
+if [ "${QIMA_SECURITY_FIXTURE_SINGLE_RUN:-0}" != "1" ]; then
+  if [ -n "${QIMA_SECURITY_POSTGRES_IMAGE:-}" ]; then
+    QIMA_SECURITY_FIXTURE_SINGLE_RUN=1 sh "$0"
+  else
+    QIMA_SECURITY_FIXTURE_SINGLE_RUN=1 QIMA_SECURITY_POSTGRES_IMAGE=postgres:16 sh "$0"
+    QIMA_SECURITY_FIXTURE_SINGLE_RUN=1 QIMA_SECURITY_POSTGRES_IMAGE=postgres:17.6 sh "$0"
+  fi
+  exit 0
+fi
+
 # Disposable standalone PostgreSQL fixture only; this script never contacts Supabase Cloud.
 COMPOSE_FILE="docker-compose.qima-security.yml"
 QIMA_SECURITY_POSTGRES_IMAGE="${QIMA_SECURITY_POSTGRES_IMAGE:-postgres:17.6}"
