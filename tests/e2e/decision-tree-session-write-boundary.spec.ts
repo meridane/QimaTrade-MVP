@@ -3,6 +3,12 @@ import { readFileSync } from "node:fs";
 
 const readSource = (path: string) => readFileSync(path, "utf8");
 
+const collectSessionQueries = (source: string) =>
+  source
+    .split('.from("dt_sessions")')
+    .slice(1)
+    .map((query) => query.split(";")[0]);
+
 test("Decision Tree session persistence keeps state writes behind the RPC boundary", () => {
   const serverSource = readSource("lib/decision-tree/server.ts");
   const sessionTreeSource = readSource("lib/decision-tree/session-tree.ts");
@@ -15,30 +21,28 @@ test("Decision Tree session persistence keeps state writes behind the RPC bounda
     "app/api/decision-tree/select-product/route.ts",
   );
 
-  const sessionQueries = [
-    ...serverSource.matchAll(
-      /\.from\(\s*["']dt_sessions["']\s*\)([\s\S]*?);/g,
-    ),
-  ];
-  const sessionTreeQueries = [
-    ...sessionTreeSource.matchAll(
-      /\.from\(\s*["']dt_sessions["']\s*\)([\s\S]*?);/g,
-    ),
-  ];
+  const sessionQueries = collectSessionQueries(serverSource);
+  const sessionTreeQueries = collectSessionQueries(sessionTreeSource);
 
   expect(sessionQueries).toHaveLength(2);
-  expect(sessionQueries.filter((match) => /\.insert\s*\(/.test(match[1]))).toHaveLength(1);
-  expect(sessionQueries.filter((match) => /\.select\s*\(/.test(match[1]))).toHaveLength(2);
+  expect(sessionQueries.filter((query) => query.includes(".insert("))).toHaveLength(1);
+  expect(sessionQueries.filter((query) => query.includes(".select("))).toHaveLength(2);
   expect(
-    sessionQueries.some((match) => /\.(?:update|delete|upsert)\s*\(/.test(match[1])),
+    sessionQueries.some((query) =>
+      [".update(", ".delete(", ".upsert("].some((method) => query.includes(method)),
+    ),
   ).toBe(false);
 
   expect(sessionTreeQueries).toHaveLength(1);
-  expect(sessionTreeQueries[0][1]).toMatch(/\.select\s*\(/);
-  expect(sessionTreeQueries[0][1]).not.toMatch(/\.(?:insert|update|delete|upsert)\s*\(/);
+  expect(sessionTreeQueries[0]).toContain(".select(");
+  expect(
+    [".insert(", ".update(", ".delete(", ".upsert("].some((method) =>
+      sessionTreeQueries[0].includes(method),
+    ),
+  ).toBe(false);
 
-  expect(serverSource).toMatch(/rpc\(["']dt_submit_answer["']/);
-  expect(serverSource).toMatch(/rpc\(["']dt_select_product_master["']/);
+  expect(serverSource).toContain('rpc("dt_submit_answer"');
+  expect(serverSource).toContain('rpc("dt_select_product_master"');
 
   expect(sessionRouteSource).toContain("createDecisionSession(");
   expect(serviceProviderSessionRouteSource).toContain("createDecisionSession(");
@@ -51,5 +55,5 @@ test("Decision Tree session persistence keeps state writes behind the RPC bounda
     answerRouteSource,
     selectProductRouteSource,
   ].join("\n");
-  expect(routeSources).not.toMatch(/\.from\(\s*["']dt_sessions["']\s*\)/);
+  expect(routeSources).not.toContain('.from("dt_sessions")');
 });
