@@ -37,7 +37,7 @@ The earlier int4 range guard remains in place: values above 2,147,483,647 are re
 - CI #2476 is FAILURE only because of the single maximum-int4 downstream-status assertion described above; its PostgreSQL 16 and 17.6 jobs succeeded and its isolated SECURITY fixture succeeded.
 - New QIMA CI #2479 (`46772108867`) for commit `a40d8ac7` is PENDING with no jobs published at the latest check.
 - CodeQL #2401 (`46772108971`) is IN PROGRESS.
-- Vercel Preview for the new code commit was not yet available at the latest check.
+- Vercel Preview for code commit `a40d8ac7` is now SUCCESS (commit status reports deployment completed).
 - No local test run is claimed. The new mapper and corrected Playwright expectations remain unvalidated until CI #2479 completes.
 
 ## Remaining separate work
