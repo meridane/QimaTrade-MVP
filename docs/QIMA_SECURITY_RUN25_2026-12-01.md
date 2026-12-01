@@ -32,3 +32,26 @@ Related PR: [#27 SECURITY](https://github.com/meridane/QimaTrade-MVP/pull/27)
 - No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed.
 - No Production deployment, PR merge, force-push, or branch-protection change was performed.
 - The change is confined to the SECURITY mission branch; PR #26 was not modified.
+
+
+## QIMA CI #2415 closeout and HTTP status contract follow-up — 2026-12-01
+
+### Completed tenant-selection correction
+
+- Commit [`ff0427df`](https://github.com/meridane/QimaTrade-MVP/commit/ff0427df207f259d93b79ee179020d339c236f6c) requires exactly one unique tenant for product-request creation and rejects missing/multiple memberships before session lookup or insertion.
+- QIMA CI [#2415](https://github.com/meridane/QimaTrade-MVP/actions/runs/46560460544) completed **SUCCESS** on that code HEAD. The Verify job passed **474/474 Playwright tests (36.1 s)**; npm audit, TypeScript, Next.js build, Chromium, and the isolated QIMA security-contract fixture succeeded.
+- PostgreSQL 16 integration job `142346301037` and PostgreSQL 17.6 compatibility job `142346301029` both completed **SUCCESS**. The disposable fixtures covered CREATE_OFFER integration/concurrency, replay and membership-lock regressions, function EXECUTE ACL characterization, legacy-message RLS, and participant self-enrollment RLS.
+- CodeQL [#2337](https://github.com/meridane/QimaTrade-MVP/actions/runs/46560460528) completed **SUCCESS**. Vercel Preview for `ff0427df` was **SUCCESS**.
+- Prepared-transaction setup/cleanup harness jobs retained injected FAILURE conclusions by design; their separate assertion jobs were SUCCESS. The expected skipped-result job was SKIPPED and its blocking assertion was SUCCESS. No unexpected failing job remained.
+
+### Additional focused test assertion
+
+- Commit [`53229438`](https://github.com/meridane/QimaTrade-MVP/commit/532294380b7bdbb3937109a5ba6e193b9044de78) updates only `tests/e2e/product-request-create-route-contract.spec.ts`.
+- The existing source-contract test now explicitly requires HTTP 403 for `TENANT_MEMBERSHIP_REQUIRED`, HTTP 409 for `TENANT_SELECTION_REQUIRED`, and the stable public multiple-tenant message before the decision-session lookup.
+- QIMA CI [#46569996169](https://github.com/meridane/QimaTrade-MVP/actions/runs/46569996169) on `53229438` is **IN PROGRESS** at the latest read: browser tests and PostgreSQL 16/17.6 jobs are still running. No result is attributed to the new assertions yet.
+- CodeQL [#46569996164](https://github.com/meridane/QimaTrade-MVP/actions/runs/46569996164) on `53229438` is **SUCCESS**. Vercel Preview was **PENDING** at the latest status read.
+
+### Interpretation and safety
+
+- The tenant-selection inconsistency is confirmed in the prior route code and corrected fail-closed. The new tests are synthetic/source-contract checks; they do not prove a Production cross-tenant access incident or a Production vulnerability.
+- No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
