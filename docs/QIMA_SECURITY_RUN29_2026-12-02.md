@@ -56,3 +56,24 @@ This keeps both disposable databases on the same Decision Tree migration sequenc
 At this checkpoint, QIMA CI #2447 is PENDING and CodeQL #2369 is IN PROGRESS. The earlier QIMA CI #2445 was cancelled before jobs were published when the runner update superseded its HEAD; no test result is attributed to #2445. Vercel reports the provider build-rate-limit failure, separate from GitHub Actions.
 
 No new migration has been applied to Production.
+
+
+## Same-tenant alternate-version coverage — 2026-12-02
+
+A review of the first cross-reference fixture found that its "node outside selected version" cases used a node from the other tenant. Those cases proved tenant isolation but did not independently prove the exact-version predicate, because the tenant predicate could reject them first.
+
+The disposable fixture now creates a second published version under each tenant's existing tree, with one node belonging only to that second version. For each authenticated user it first verifies that this alternate-version node is visible within the same tenant, then asserts:
+
+- UPDATE of the owned session to a node from the other tenant is rejected;
+- UPDATE to a node from another version in the same tenant is rejected;
+- INSERT using the user's own tenant/version and a node from the other version in that same tenant is rejected;
+- the existing INSERT using the other tenant's version/node remains separately covered.
+
+This isolates the exact `node.tree_version_id = session.tree_version_id` condition rather than relying on cross-tenant denial alone.
+
+- Fixture path: `supabase/fixtures/qima_dt_tenant_rls_visibility.sql`
+- Fixture blob before change: `a82448b227ccf3182ebcbf888482fcc9420eb0b0`
+- Fixture commit: `512854ef7a42198ee2093063af9abc385e02c24d`
+- Validation: pending fresh QIMA CI on the updated SECURITY branch; no PostgreSQL pass is claimed before that run.
+- All rows, JWT claims, and grants remain synthetic and inside the disposable fixture transaction ending in ROLLBACK.
+- No Supabase Production data/schema, migration application, secret, grant, persistent policy, deployment, merge, force-push, or protection rule was changed.
