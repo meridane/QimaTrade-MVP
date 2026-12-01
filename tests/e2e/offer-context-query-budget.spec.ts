@@ -113,9 +113,45 @@ function getStaticCallbackPropertyAccess(
   return null;
 }
 
+type CallbackDeclarationIndex = {
+  functionDeclarationsByName: Map<string, ts.FunctionDeclaration[]>;
+  variableDeclarationsByName: Map<string, ts.VariableDeclaration[]>;
+};
+
+function createCallbackDeclarationIndex(root: ts.Node): CallbackDeclarationIndex {
+  const functionDeclarationsByName = new Map<string, ts.FunctionDeclaration[]>();
+  const variableDeclarationsByName = new Map<string, ts.VariableDeclaration[]>();
+
+  const add = <T>(map: Map<string, T[]>, name: string, declaration: T) => {
+    const declarations = map.get(name);
+    if (declarations) {
+      declarations.push(declaration);
+    } else {
+      map.set(name, [declaration]);
+    }
+  };
+
+  const visit = (node: ts.Node) => {
+    if (ts.isFunctionDeclaration(node) && node.name) {
+      add(functionDeclarationsByName, node.name.text, node);
+    }
+    if (
+      ts.isVariableDeclaration(node)
+      && ts.isIdentifier(node.name)
+      && node.initializer !== undefined
+    ) {
+      add(variableDeclarationsByName, node.name.text, node);
+    }
+    ts.forEachChild(node, visit);
+  };
+
+  visit(root);
+  return { functionDeclarationsByName, variableDeclarationsByName };
+}
+
 function getIterationCallbacksFromExpression(
-  root: ts.Node,
   expression: ts.Expression,
+  index: CallbackDeclarationIndex,
   visited = new Set<string>(),
 ): ts.FunctionLikeDeclaration[] {
   const callback = unwrapCallbackExpression(expression);
@@ -128,24 +164,13 @@ function getIterationCallbacksFromExpression(
     if (visited.has(key)) return [];
     visited.add(key);
 
-    const functions = findNodes(
-      root,
-      (node): node is ts.FunctionDeclaration =>
-        ts.isFunctionDeclaration(node) && node.name?.text === callback.text,
-    );
-    const declarations = findNodes(
-      root,
-      (node): node is ts.VariableDeclaration =>
-        ts.isVariableDeclaration(node)
-        && ts.isIdentifier(node.name)
-        && node.name.text === callback.text
-        && node.initializer !== undefined,
-    );
+    const functions = index.functionDeclarationsByName.get(callback.text) ?? [];
+    const declarations = index.variableDeclarationsByName.get(callback.text) ?? [];
 
     return [
       ...functions,
       ...declarations.flatMap((declaration) =>
-        getIterationCallbacksFromExpression(root, declaration.initializer!, visited),
+        getIterationCallbacksFromExpression(declaration.initializer!, index, visited),
       ),
     ];
   }
@@ -157,15 +182,10 @@ function getIterationCallbacksFromExpression(
   if (visited.has(key)) return [];
   visited.add(key);
 
-  const objectDeclarations = findNodes(
-    root,
-    (node): node is ts.VariableDeclaration =>
-      ts.isVariableDeclaration(node)
-      && ts.isIdentifier(node.name)
-      && node.name.text === propertyAccess.objectName
-      && node.initializer !== undefined
-      && ts.isObjectLiteralExpression(unwrapCallbackExpression(node.initializer)),
-  );
+  const objectDeclarations = (index.variableDeclarationsByName.get(propertyAccess.objectName) ?? [])
+    .filter((declaration) =>
+      ts.isObjectLiteralExpression(unwrapCallbackExpression(declaration.initializer!)),
+    );
 
   return objectDeclarations.flatMap((declaration) => {
     const initializer = unwrapCallbackExpression(declaration.initializer!);
@@ -183,18 +203,24 @@ function getIterationCallbacksFromExpression(
         return [];
       }
       if (ts.isPropertyAssignment(property)) {
-        return getIterationCallbacksFromExpression(root, property.initializer, visited);
+        return getIterationCallbacksFromExpression(property.initializer, index, visited);
       }
       if (ts.isMethodDeclaration(property)) return [property];
-      return getIterationCallbacksFromExpression(root, property.name, visited);
+      return getIterationCallbacksFromExpression(property.name, index, visited);
     });
   });
 }
 
 function getIterationCallbacks(root: ts.Node): ts.FunctionLikeDeclaration[] {
-  const callbacks = findNodes(root, isCollectionIterationCall).flatMap((call) => {
+  const iterationCalls = findNodes(root, isCollectionIterationCall);
+  if (iterationCalls.length === 0) return [];
+
+  // Build one declaration index per source tree instead of rescanning the whole AST
+  // for every named callback or object-property callback.
+  const index = createCallbackDeclarationIndex(root);
+  const callbacks = iterationCalls.flatMap((call) => {
     const argument = call.arguments[0];
-    return argument ? getIterationCallbacksFromExpression(root, argument) : [];
+    return argument ? getIterationCallbacksFromExpression(argument, index) : [];
   });
   return [...new Set(callbacks)];
 }
