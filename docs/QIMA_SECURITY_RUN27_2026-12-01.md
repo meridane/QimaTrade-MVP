@@ -273,3 +273,26 @@ Source review of `lib/decision-tree/server.ts` found direct session INSERT and S
 A product/security decision is still required: should authenticated users be allowed to update their own `dt_sessions` rows directly, or should session state be RPC-only? If RPC-only is confirmed, a narrowly scoped additive migration could revoke UPDATE/DELETE on `dt_sessions` from `authenticated` while preserving the INSERT path used by session creation and SELECT access. No such migration or policy change has been made.
 
 The synthetic result is recorded as a **confirmed repository/fixture behavior with Production exposure unverified**, not as a confirmed Production vulnerability. No Production data, migration, secret, grant, RLS policy, or deployment was accessed or changed.
+
+
+## Follow-up — cross-tenant session INSERT characterization (2026-12-01)
+
+Added two additional synthetic cases to `supabase/fixtures/qima_dt_tenant_rls_visibility.sql`:
+
+1. Insert a session with the authenticated user's own `tenant_id` and `user_id`, but a `tree_version_id` and `current_node_id` belonging to the other tenant.
+2. Insert a session with the user's own tenant and tree version, but a `current_node_id` belonging to the other tenant's tree version.
+
+The cases run for both synthetic users. They are explicit characterizations of the current schema/policy contract: the session policy checks tenant membership and `user_id = auth.uid()`, while the foreign keys independently verify referenced row existence. No composite tenant/version/node constraint is declared in the inspected migration.
+
+Code commit:
+- [`a5c75bbd`](https://github.com/meridane/QimaTrade-MVP/commit/a5c75bbdb229ef78bbedb70d7fdb67d9ff906c6d) — add the two cross-tenant session INSERT characterizations.
+
+Validation:
+- QIMA CI [#46657046685](https://github.com/meridane/QimaTrade-MVP/actions/runs/46657046685): IN PROGRESS at documentation closeout; Verify and PostgreSQL 16/17.6 jobs are running. No result is claimed yet for the new INSERT assertions.
+- CodeQL [#46657046628](https://github.com/meridane/QimaTrade-MVP/actions/runs/46657046628): QUEUED at this checkpoint.
+- Prior QIMA CI [#46639032699](https://github.com/meridane/QimaTrade-MVP/actions/runs/46639032699) remains SUCCESS for the preceding code snapshot, including 476 Playwright tests, PostgreSQL 16/17.6 and CodeQL [#46639032647](https://github.com/meridane/QimaTrade-MVP/actions/runs/46639032647).
+
+Interpretation and safety:
+- These tests characterize behavior only in disposable PostgreSQL with synthetic users and tenants. They do not establish whether Production currently has the same effective grants, nor do they demonstrate a Production exploit.
+- No application migration, data, persistent grant, policy, secret, or Supabase Production resource was changed.
+- The next decision is whether the intended session contract is RPC-only for state transitions and whether direct INSERT must additionally bind `tree_version_id` and `current_node_id` to the same tenant/version. No policy or grant change is proposed without that decision.
