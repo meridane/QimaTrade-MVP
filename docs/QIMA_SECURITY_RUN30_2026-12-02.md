@@ -6,8 +6,8 @@ Extend the isolated Decision Tree RLS fixture from its previous PostgreSQL 17.6-
 
 - Branch: `work/qima-security-error-boundary-20261127-0441`
 - Prior verified branch HEAD: `66784543acb9016043fd418f8582e65e12f0d48f`
-- Current code/workflow HEAD: `23aedbfb841a172a0692067f63abb8982932e647`
-- PR #26 remains at `61002cb21aaa738a7f018794ab84bff41a2c6eb2`
+- Current code HEAD: `533492b13405e055b38d55f497634317eaddcd29`
+- PR #26 remains at `61002cb21aaa738a7f018794ab84bff41a2c6eb2`.
 
 ## Evidence closed from QIMA CI #2457
 
@@ -40,25 +40,28 @@ This review is scoped to the listed Decision Tree paths; it is not a claim that 
 
 ## CI portability change
 
-The isolated Compose fixture now supports an explicit PostgreSQL image while retaining PostgreSQL 17.6 as the local default.
+The disposable Compose fixture accepts an explicit PostgreSQL image while retaining PostgreSQL 17.6 as the default.
 
 - `docker-compose.qima-security.yml`: image interpolation uses `QIMA_SECURITY_POSTGRES_IMAGE`.
 - `scripts/test-qima-security-fixture.sh`: accepts only `postgres:16` or `postgres:17.6`, exports the selected image to Compose, and rejects other values before starting containers.
-- `.github/workflows/ci.yml`: the existing blocking fixture step runs the complete disposable security fixture once on PostgreSQL 16 and once on PostgreSQL 17.6. The step id remains `qima_security_fixture`, so the existing CI summary continues to enforce the combined result.
+- By default, the runner invokes itself once on PostgreSQL 16 and once on PostgreSQL 17.6. Each invocation gets its own Compose project and cleanup lifecycle. Setting `QIMA_SECURITY_POSTGRES_IMAGE` explicitly runs only that selected version.
+- The shared `.github/workflows/ci.yml` file was restored byte-for-byte to the PR #26 baseline after the branch comparison identified that PERFORMANCE also changes this shared workflow file. The dual-version behavior now lives entirely in the SECURITY-owned runner, avoiding a cross-mission file overlap.
 
 Commits:
 - `dabdee01c0d838ef52296a76e765da7c693d46cb` — Compose image override.
-- `069a4d3c39fab6c3b769c25bdcb98f3248642f40` — runner allowlist and export.
-- `23aedbfb841a172a0692067f63abb8982932e647` — dual-version workflow invocation.
+- `069a4d3c39fab6c3b769c25bdcb98f3248642f40` — runner image allowlist and export.
+- `23aedbfb841a172a0692067f63abb8982932e647` — temporary workflow-step experiment, superseded below.
+- `6c0408d9157edc0d78940567cf352e62bb06c0f4` — restore shared workflow file to its PR #26 baseline (blob `558c350b9cb8d7cb54042bc350932bfa1f2ff8c8`).
+- `533492b13405e055b38d55f497634317eaddcd29` — runner self-invokes the fixture on PostgreSQL 16 and 17.6 by default.
 
-## Validation status for the new HEAD
+The temporary workflow change in `23aedbfb` is not part of the final branch diff.
 
-- CodeQL [#2384](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706092410): SUCCESS.
-- QIMA CI [#2462](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706092590): PENDING at this closeout; no jobs had been published while an earlier run remained active.
-- Earlier run #2460 was still IN PROGRESS on the Compose-only intermediate commit; run #2461 was cancelled after a newer commit arrived.
-- Vercel Preview reports the provider build-rate-limit failure. This is an external preview quota status, not a demonstrated source/build failure.
+## Validation status
 
-No PostgreSQL 16/17.6 dual-fixture success is claimed until QIMA CI #2462 completes.
+- CodeQL [#2384](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706092410) completed SUCCESS for the intermediate code/workflow commit.
+- QIMA CI [#2462](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706092590) remained pending without jobs while an earlier run was active; it targets the superseded temporary workflow-step experiment and is not validation of the final runner self-matrix.
+- The final runner self-matrix commit `533492b1` requires its own QIMA CI and CodeQL results. No dual-version fixture success is claimed yet.
+- Vercel Preview has reported the provider build-rate-limit failure on recent SECURITY commits. This is an external preview quota status, not a demonstrated source/build failure.
 
 ## Separate product decision — direct session deletion
 
