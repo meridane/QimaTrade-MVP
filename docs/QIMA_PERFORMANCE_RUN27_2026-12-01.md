@@ -107,3 +107,11 @@ These results validate the disposable benchmark's expected composite-index acces
 - Prepared-transaction setup/cleanup harnesses retained their injected FAILURE outcomes by design; independent assertions passed. The expected SKIPPED harness was also accepted by its successful assertion job. No unexpected failing or pending job remains.
 
 No additional application optimization is justified by this benchmark alone. The next performance task remains measurement of the actual application query path in an authorized non-production environment; that environment is not currently available.
+
+
+## Documentation HEAD post-push checkpoint — 2026-12-01
+
+- Documentation commit [`c3821b90`](https://github.com/meridane/QimaTrade-MVP/commit/c3821b90df9f6f510342c4fae35e634b1a227b04) records the QA486 PostgreSQL 16.16/17.6 results above; it does not change application code, SQL benchmark logic, or test code.
+- QIMA CI [#46570104916](https://github.com/meridane/QimaTrade-MVP/actions/runs/46570104916) on this documentation HEAD is **IN PROGRESS** at the latest read. The prior code/test HEAD `2de3d106` already completed QIMA CI #2414 **SUCCESS**, including 441/441 Playwright and both PostgreSQL benchmark jobs.
+- CodeQL [#46570105328](https://github.com/meridane/QimaTrade-MVP/actions/runs/46570105328) and Vercel Preview for `c3821b90` are **SUCCESS**.
+- The documentation-only revalidation does not supersede or invalidate the completed code/test validation on #2414. No new application performance claim is made from the documentation commit.
