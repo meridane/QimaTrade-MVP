@@ -43,3 +43,19 @@ No application component, runtime behavior, authentication, database schema, mig
 ## Next step
 
 Read the new Verify job logs. If the deterministic keyboard activation and focus-restoration assertions pass, close this follow-up with the exact Playwright count and CI/CodeQL status. If they fail, inspect the specific failing assertion before changing application code.
+
+
+## Keyboard regression validation closeout — 2026-12-02
+
+The corrected country-selector keyboard test was validated by QIMA CI [#2440](https://github.com/meridane/QimaTrade-MVP/actions/runs/46682279203) on the current QUALITY HEAD `dc8bedbcb2a2b84d83e30431847db4cc3ef30e1d`:
+
+- 457/457 Playwright tests passed (Verify job).
+- TypeScript, npm audit, Next.js build, and Chromium installation: SUCCESS.
+- CREATE_OFFER PostgreSQL integration: SUCCESS.
+- PostgreSQL 17.6 compatibility: SUCCESS.
+- CodeQL [#2362](https://github.com/meridane/QimaTrade-MVP/actions/runs/46682279384): SUCCESS.
+- Vercel Preview: SUCCESS.
+
+The expected prepared-transaction failure-injection jobs have FAILURE conclusions by design; their assertion jobs succeeded. The skipped cleanup harness is SKIPPED with its guard assertion SUCCESS.
+
+The test correction verifies native keyboard activation and focus restoration across three repeated cycles. It does not claim full sequential Tab traversal through the scrollable options group; that remains a separate accessibility follow-up. No runtime component was changed in this fix.
