@@ -251,6 +251,7 @@ begin
         '22222222-2222-4222-8222-222222222222'::uuid,
         '33333333-3333-4333-8333-333333333333'::uuid,
         '44444444-4444-4444-8444-444444444444'::uuid,
+        'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'::uuid,
         '66666666-6666-4666-8666-666666666666'::uuid,
         '88888888-8888-4888-8888-888888888888'::uuid,
         '99999999-9999-4999-8999-999999999999'::uuid,
@@ -266,6 +267,7 @@ begin
         'cccccccc-cccc-4ccc-8ccc-cccccccccccc'::uuid,
         'dddddddd-dddd-4ddd-8ddd-dddddddddddd'::uuid,
         'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'::uuid,
+        '44444444-4444-4444-8444-444444444444'::uuid,
         '12121212-1212-4212-8212-121212121212'::uuid,
         '14141414-1414-4414-8414-141414141414'::uuid,
         '15151515-1515-4515-8515-151515151515'::uuid,
@@ -274,7 +276,7 @@ begin
     ) as cases(
       user_id, own_tenant, other_tenant, other_user,
       own_session, other_session, own_tree, own_tree_version,
-      own_node, own_rule, own_observation, own_transition, other_transition
+      own_node, other_node, own_rule, own_observation, own_transition, other_transition
     )
   loop
     perform set_config('request.jwt.claim.sub', v_case.user_id::text, true);
@@ -337,6 +339,19 @@ begin
       raise exception 'FAIL: dt_sessions_all did not permit the owner-scoped session update (rows=%)', v_rows;
     end if;
     raise notice 'CHARACTERIZATION: dt_sessions_all permits same-tenant owner UPDATE under modeled default DML grants for user %.', v_case.user_id;
+    update public.dt_sessions set current_node_id = v_case.other_node where id = v_case.own_session;
+    get diagnostics v_rows = row_count;
+    if v_rows <> 1 then
+      raise exception 'FAIL: dt_sessions_all unexpectedly blocked an owner current_node_id reassignment (rows=%)', v_rows;
+    end if;
+    raise notice 'CHARACTERIZATION: dt_sessions_all permits an owner to point current_node_id at a node in another tenant for user %.', v_case.user_id;
+
+    update public.dt_sessions set status = 'completed' where id = v_case.own_session;
+    get diagnostics v_rows = row_count;
+    if v_rows <> 1 then
+      raise exception 'FAIL: dt_sessions_all unexpectedly blocked a direct owner status update (rows=%)', v_rows;
+    end if;
+    raise notice 'CHARACTERIZATION: an authenticated owner can set session status directly without dt_submit_answer for user %.', v_case.user_id;
 
     update public.dt_sessions set revision = revision + 1 where id = v_case.other_session;
     get diagnostics v_rows = row_count;
@@ -378,9 +393,9 @@ begin
 
     begin
       update public.dt_transitions set session_id = v_case.other_session where id = v_case.own_transition;
-      raise exception 'FAIL: dt_transitions WITH CHECK accepted another user's session';
+      raise exception 'FAIL: dt_transitions WITH CHECK accepted another user session';
     exception when insufficient_privilege then
-      raise notice 'PASS: dt_transitions WITH CHECK rejects another user's session for user %.', v_case.user_id;
+      raise notice 'PASS: dt_transitions WITH CHECK rejects another user session for user %.', v_case.user_id;
     end;
 
     begin

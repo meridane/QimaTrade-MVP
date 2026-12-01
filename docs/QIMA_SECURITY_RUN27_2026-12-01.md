@@ -218,3 +218,29 @@ The next isolated fixture extension is being prepared on this SECURITY branch:
 - No application migration, Production grant, Production policy, secret, or data is changed.
 
 Static review is complete; validation of the new write-boundary assertions is pending the fresh QIMA CI and CodeQL triggered by this code change. The synthetic `dt_sessions_all` and `dt_transitions_all` policy behavior is being characterized, not declared a Production vulnerability. In particular, same-tenant/session updates may be permitted by the policies when table DML is available; the effective Production grants and intended direct-write contract remain unverified.
+
+
+## QIMA CI #2430 write-fixture syntax correction and session-write finding — 2026-12-01 20:42 KST
+
+QIMA CI [#46638311843](https://github.com/meridane/QimaTrade-MVP/actions/runs/46638311843) started on code/test commit `bcb10553` and the Verify job reached the new write-boundary fixture. Before the fixture parse error:
+
+- 476 Playwright tests passed (37.0 s); dependency audit, TypeScript, and production build completed successfully.
+- The existing QIMA security-contract checks, Decision Tree concurrency checks, and the two-tenant SELECT visibility checks passed.
+- The log explicitly reports tenant A and tenant B each see only their own rows across all nine Decision Tree tables.
+- The new runtime-history ACL baseline assertion passed.
+- The write-policy DO block then failed to parse at fixture line 399 because two diagnostic strings contained an unescaped apostrophe in the phrase another user's session. This is a test-fixture syntax defect, not an application or RLS failure.
+- CodeQL [#46638311976](https://github.com/meridane/QimaTrade-MVP/actions/runs/46638311976) completed **SUCCESS**. PostgreSQL 16 and 17.6 jobs were still running at the last status read; their results are not inferred from Verify.
+
+The fixture strings have been corrected, and the write characterization now also checks two important session fields:
+- whether an authenticated owner can point their own session's current_node_id at a node belonging to the other synthetic tenant;
+- whether the owner can set status to completed directly, without calling dt_submit_answer.
+
+Source review found a concrete repository-level capability that needs an explicit product/security decision:
+- Migration `20260829102000_grant_authenticated_v1_decision_tree_access.sql` grants INSERT, UPDATE, DELETE on `dt_sessions`, `dt_observations`, and `dt_transitions` to authenticated.
+- Migration `20260901090000_security_gate_dt_v1.sql` later revokes direct DML on `dt_observations` and `dt_transitions`, but does not revoke it on `dt_sessions`.
+- The `dt_sessions_all` policy's USING and WITH CHECK expressions constrain tenant membership and `user_id = auth.uid()`, but do not bind `current_node_id` to the session's tenant or restrict direct status changes.
+- Application code in `lib/decision-tree/server.ts` creates sessions with direct INSERT, reads with SELECT, and routes answers/product selection through `dt_submit_answer` / `dt_select_product_master`; no direct UPDATE call site was found in that file.
+
+This establishes a code/migration-level write capability in the repository contract, not a verified Production exposure. The new synthetic fixture characterizes it; no Production grant, policy, data, or migration was changed. The decision whether all session state changes must be RPC-only is left open rather than silently changing the policy.
+
+The corrected write-boundary fixture is awaiting a fresh QIMA CI run. No vulnerability is declared confirmed in Supabase Production.
