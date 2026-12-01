@@ -3,6 +3,7 @@
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { executeUniversalAction } from "@/lib/actions/runtime";
 import { toPublicCreateOfferError, toPublicOfferContextError, toPublicOfferContextRuntimeError } from "@/lib/offers/public-errors";
+import { parsePositiveOfferQuantity } from "@/lib/offers/create-offer-input";
 
 export type OfferAttributeInput = { key: string; value: string };
 type CreateOfferInput = { demandId: string; name: string; quantity: string; price: string; currency: string; conditions: string; market: string; geography: string; attributes: OfferAttributeInput[] };
@@ -67,7 +68,7 @@ export async function createOffer(input: CreateOfferInput): Promise<CreateOfferR
   
     const demandId = input.demandId.trim();
     const name = input.name.trim();
-    const quantity = Number(input.quantity);
+    const quantity = parsePositiveOfferQuantity(input.quantity);
     const priceRaw = input.price.trim();
     const price = priceRaw ? Number(priceRaw) : null;
     const currency = input.currency.trim();
@@ -76,7 +77,7 @@ export async function createOffer(input: CreateOfferInput): Promise<CreateOfferR
     const geography = input.geography.trim();
     const attributes = Array.isArray(input.attributes) ? input.attributes.filter((item) => item && typeof item.key === "string" && typeof item.value === "string" && item.value.trim()).map((item) => ({ key: item.key.trim(), value: item.value.trim() })) : [];
   
-    if (!demandId || !name || !Number.isFinite(quantity) || quantity <= 0) return { ok: false, error: "Please provide a valid demand, offer name and quantity." };
+    if (!demandId || !name || quantity === null) return { ok: false, error: "Please provide a valid demand, offer name and quantity." };
     if (price === null) return { ok: false, error: "Please enter a price when responding to a buyer demand." };
     if (!Number.isFinite(price) || price < 0) return { ok: false, error: "Price must be a valid number greater than or equal to zero." };
     if (!currencies.has(currency)) return { ok: false, error: "Please select a valid currency." };
