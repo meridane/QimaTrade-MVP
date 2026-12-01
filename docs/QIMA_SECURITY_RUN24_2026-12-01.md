@@ -1,0 +1,47 @@
+# SECURITY Run24 — scalar validation for product-request quantity
+
+Date: 2026-12-01 (KST)
+
+## Verified starting point
+
+- PR #26 remains OPEN / DRAFT / not merged at HEAD `61002cb21aaa738a7f018794ab84bff41a2c6eb2`.
+- SECURITY branch before this change: `9444f1d1d09c36c74107d7f946d2575d1cd0d0d2`.
+- The previous SECURITY workflow on that HEAD, QIMA CI #2408, completed SUCCESS with 471/471 Playwright tests; PostgreSQL 16 and 17.6 jobs completed SUCCESS. CodeQL #2330 and Vercel Preview also completed SUCCESS.
+- The #2408 log explicitly records `product-request create route validates JSON shape and hides internal errors` as PASS.
+
+## Finding
+
+The create route converted arbitrary JSON values with `Number(body.quantity)`. JavaScript coercion means values such as `true` and a one-element array such as `[1]` can become a positive number. The route contract expects an optional positive numeric quantity, not arbitrary coercible JSON values.
+
+This is an input-validation inconsistency. No exploit, cross-tenant access, or Production exposure was observed or established.
+
+## Change
+
+- Commit [`445ba018`](https://github.com/meridane/QimaTrade-MVP/commit/445ba018d240dce2304014f433b17bfe018c63a1) adds `lib/product-requests/create-request-input.ts`.
+- `parseOptionalPositiveQuantity` accepts only:
+  - `undefined`, `null`, and the empty string as an absent quantity;
+  - finite positive JSON numbers;
+  - numeric strings that convert to finite positive numbers.
+- It rejects booleans, arrays, objects, zero, negative values, whitespace-only strings, non-numeric strings, and non-finite numbers.
+- `app/api/product-requests/route.ts` now runs this validation before creating the Supabase client, so invalid quantity shapes return HTTP 400 without authentication or database access.
+- `tests/e2e/product-request-create-route-contract.spec.ts` now includes direct table-driven tests of the pure parser and checks that the route invokes it before Supabase access.
+
+## Validation status
+
+- Previous HEAD validation: QIMA CI #2408 SUCCESS, 471/471 Playwright; PostgreSQL 16 and 17.6 SUCCESS; CodeQL #2330 SUCCESS.
+- New code/test HEAD `445ba018`: QIMA CI [#2410](https://github.com/meridane/QimaTrade-MVP/actions/runs/46548141656) was IN PROGRESS at the time of this snapshot. The Typecheck/audit/build/browser job and both PostgreSQL jobs were still running; the new quantity parser test is not yet claimed as passing.
+- CodeQL #2332: SUCCESS.
+- Vercel Preview for the code/test HEAD: SUCCESS.
+- The new test is a unit-level pure-function regression plus a source-contract check; it is not an end-to-end live Supabase test.
+
+## Remaining security/product questions
+
+- The create route still selects one membership using `.limit(1).maybeSingle()`, while the publish route fails closed when multiple tenant memberships exist. This is an ambiguous tenant-selection contract, not proof of cross-tenant access. Do not change it until the intended selected-tenant source is established.
+- The product decision about deletion and republication of a linked demand remains open.
+- The PUBLISH route accepts `idempotencyKey`, but the current publish handler/RPC replay behavior is based on `demand_id`; the intended client-key contract remains unresolved.
+- Live RLS, grants, and deployed schema remain unverified because the Supabase project metadata last reported INACTIVE. Disposable PostgreSQL CI fixtures are not Production evidence.
+
+## Safety
+
+- No Production data, schema, migration, secret, grant, RLS policy, or persistent configuration was changed.
+- No Production deployment, PR merge, force-push, or branch-protection change was performed.
