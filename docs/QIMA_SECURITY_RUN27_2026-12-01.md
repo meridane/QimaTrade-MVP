@@ -296,3 +296,18 @@ Interpretation and safety:
 - These tests characterize behavior only in disposable PostgreSQL with synthetic users and tenants. They do not establish whether Production currently has the same effective grants, nor do they demonstrate a Production exploit.
 - No application migration, data, persistent grant, policy, secret, or Supabase Production resource was changed.
 - The next decision is whether the intended session contract is RPC-only for state transitions and whether direct INSERT must additionally bind `tree_version_id` and `current_node_id` to the same tenant/version. No policy or grant change is proposed without that decision.
+
+
+## CI progress checkpoint — cross-tenant session INSERT tests (2026-12-01)
+
+The code commit `a5c75bbdb229ef78bbedb70d7fdb67d9ff906c6d` is being validated by QIMA CI [#46657046685](https://github.com/meridane/QimaTrade-MVP/actions/runs/46657046685).
+
+At this checkpoint:
+- CodeQL [#46657046628](https://github.com/meridane/QimaTrade-MVP/actions/runs/46657046628): **SUCCESS**.
+- Verify: dependency audit, TypeScript and Next.js production build **SUCCESS**; browser smoke tests **IN PROGRESS**; the isolated QIMA security-contract fixture has not started yet.
+- PostgreSQL 16 CREATE_OFFER integration job: **IN PROGRESS**.
+- PostgreSQL 17.6 compatibility job: **IN PROGRESS**.
+- Prepared-transaction negative harness jobs report expected injected **FAILURE**; their separate assertion jobs are **SUCCESS**. The expected skipped-result harness remains **SKIPPED** with its assertion **SUCCESS**.
+- No result is claimed yet for the two new cross-tenant session INSERT characterizations.
+
+The current branch documentation HEAD is `63e3b2aa8ecf2eba840a3872a9b71a36a0f0947e`, a documentation-only child of the tested code commit. The CI run is intentionally attached to the code/test parent `a5c75bbd`; the documentation-only commit is excluded by the workflow's `docs/**` path-ignore rule.
