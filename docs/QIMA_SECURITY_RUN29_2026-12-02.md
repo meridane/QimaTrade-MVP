@@ -42,3 +42,17 @@ No Supabase Production data/schema, migration application, secret, grant, persis
 ## Next step
 
 Run the new disposable fixture on PostgreSQL 16 and 17.6. If the RLS subqueries or policy replacement fail, correct the branch-only migration and re-run. If they pass, separately request the decision on whether direct UPDATE/DELETE of `dt_sessions` should be revoked in favor of RPC-only state transitions.
+
+
+## Runner wiring follow-up — 2026-12-02
+
+The disposable runner was updated so the new migration is applied in **both** canonical Decision Tree test databases, not only the two-tenant RLS database:
+
+- `qima_dt_submit_test`: apply the migration after `20261201170000_revalidate_dt_submit_answer_membership.sql`.
+- `qima_dt_rls_test`: apply the same migration before `qima_dt_tenant_rls_visibility.sql`.
+
+This keeps both disposable databases on the same Decision Tree migration sequence. The runner change is in commits `ee750e0399151cb2bd96a41f0e9f3718fee20aa5` and `d25bd50e509d245c718ac177be038fbcbbe167a2`.
+
+At this checkpoint, QIMA CI #2447 is PENDING and CodeQL #2369 is IN PROGRESS. The earlier QIMA CI #2445 was cancelled before jobs were published when the runner update superseded its HEAD; no test result is attributed to #2445. Vercel reports the provider build-rate-limit failure, separate from GitHub Actions.
+
+No new migration has been applied to Production.
