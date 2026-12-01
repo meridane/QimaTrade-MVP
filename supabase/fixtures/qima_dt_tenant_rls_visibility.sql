@@ -469,5 +469,97 @@ begin
 end
 $qima_write_policy$;
 
+-- Restore the migration's explicit runtime-history DML revokes before testing
+-- whether a session DELETE can still cascade through those protected tables.
+revoke insert, update, delete on
+  public.dt_observations,
+  public.dt_transitions
+from authenticated;
+
+reset role;
+select set_config('request.jwt.claim.sub', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', true);
+set local role authenticated;
+
+do $qima_session_delete_a$
+declare
+  v_rows integer;
+begin
+  if current_user <> 'authenticated' or auth.uid() <> 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid then
+    raise exception 'FAIL: session DELETE fixture did not execute as tenant A';
+  end if;
+
+  delete from public.dt_sessions
+  where id = '77777777-7777-4777-8777-777777777777'::uuid;
+  get diagnostics v_rows = row_count;
+  if v_rows <> 1 then
+    raise exception 'FAIL: tenant A owner could not delete its own session under modeled default DML grants (rows=%)', v_rows;
+  end if;
+  raise notice 'CHARACTERIZATION: authenticated tenant A owner can DELETE its own dt_sessions row after runtime-history direct DML is revoked.';
+end
+$qima_session_delete_a$;
+
+reset role;
+
+do $qima_session_delete_a_cascade$
+declare
+  v_observations integer;
+  v_transitions integer;
+begin
+  select count(*) into v_observations
+  from public.dt_observations
+  where id = '88888888-8888-4888-8888-888888888888'::uuid;
+  select count(*) into v_transitions
+  from public.dt_transitions
+  where id = '99999999-9999-4999-8999-999999999999'::uuid;
+
+  if v_observations <> 0 or v_transitions <> 0 then
+    raise exception 'FAIL: tenant A session DELETE did not cascade to runtime history (observations=%, transitions=%)', v_observations, v_transitions;
+  end if;
+  raise notice 'CHARACTERIZATION: tenant A session DELETE cascades to observation and transition history despite authenticated direct history DML revokes.';
+end
+$qima_session_delete_a_cascade$;
+
+select set_config('request.jwt.claim.sub', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', true);
+set local role authenticated;
+
+do $qima_session_delete_b$
+declare
+  v_rows integer;
+begin
+  if current_user <> 'authenticated' or auth.uid() <> 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid then
+    raise exception 'FAIL: session DELETE fixture did not execute as tenant B';
+  end if;
+
+  delete from public.dt_sessions
+  where id = '13131313-1313-4313-8313-131313131313'::uuid;
+  get diagnostics v_rows = row_count;
+  if v_rows <> 1 then
+    raise exception 'FAIL: tenant B owner could not delete its own session under modeled default DML grants (rows=%)', v_rows;
+  end if;
+  raise notice 'CHARACTERIZATION: authenticated tenant B owner can DELETE its own dt_sessions row after runtime-history direct DML is revoked.';
+end
+$qima_session_delete_b$;
+
+reset role;
+
+do $qima_session_delete_b_cascade$
+declare
+  v_observations integer;
+  v_transitions integer;
+begin
+  select count(*) into v_observations
+  from public.dt_observations
+  where id = '14141414-1414-4414-8414-141414141414'::uuid;
+  select count(*) into v_transitions
+  from public.dt_transitions
+  where id = '15151515-1515-4515-8515-151515151515'::uuid;
+
+  if v_observations <> 0 or v_transitions <> 0 then
+    raise exception 'FAIL: tenant B session DELETE did not cascade to runtime history (observations=%, transitions=%)', v_observations, v_transitions;
+  end if;
+  raise notice 'CHARACTERIZATION: tenant B session DELETE cascades to observation and transition history despite authenticated direct history DML revokes.';
+end
+$qima_session_delete_b_cascade$;
+
 reset role;
 rollback;
