@@ -63,9 +63,9 @@ All requests use the local Playwright base URL. No Supabase Production or live u
 The first validation run, QIMA CI [#2472](https://github.com/meridane/QimaTrade-MVP/actions/runs/46738051921), was started on code/test commit `8e9bad68`. Its Verify job reported the TypeScript check as FAILURE. The first implementation had typed the parsed body as `Record<string, unknown>` but used `Number.isInteger` without an explicit `typeof number` guard. The route was corrected in `1fd3772a` to narrow the value explicitly. The original run was still executing its independent database jobs when this journal was written; it is stale relative to the corrected commit and must not be treated as final validation.
 
 The corrected HEAD `1fd3772a` has new checks:
-- QIMA CI [#2473](https://github.com/meridane/QimaTrade-MVP/actions/runs/46738263494): PENDING at the last read; no jobs published yet.
-- CodeQL [#2395](https://github.com/meridane/QimaTrade-MVP/actions/runs/46738263715): IN PROGRESS.
-- The previous CodeQL #2394 on `8e9bad68` completed SUCCESS, but it does not validate the corrected HEAD.
+- QIMA CI [#2473](https://github.com/meridane/QimaTrade-MVP/actions/runs/46738263494): PENDING at the last read; no jobs published yet. The older #2472 remains IN PROGRESS on the superseded commit.
+- CodeQL [#2395](https://github.com/meridane/QimaTrade-MVP/actions/runs/46738263715): SUCCESS.
+- The previous CodeQL #2394 on `8e9bad68` completed SUCCESS, and CodeQL #2395 on corrected code commit `1fd3772a` also completed SUCCESS. The combined Vercel status on the latest documentation HEAD is a provider build-rate-limit failure (`build-rate-limit`), not an application build result.
 
 No successful test result is claimed for the new route/test change until QIMA CI #2473 completes. No local Playwright or TypeScript run is claimed.
 
