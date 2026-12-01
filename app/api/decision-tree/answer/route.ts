@@ -24,7 +24,10 @@ export async function POST(request: NextRequest) {
     const nodeId = typeof body.nodeId === "string" ? body.nodeId : "";
     const field = body.field === "category" || body.field === "subcategory" ? body.field : "";
     const value = typeof body.value === "string" ? body.value : "";
-    const expectedRevision = Number.isInteger(body.expectedRevision) ? body.expectedRevision : -1;
+    const expectedRevision =
+      typeof body.expectedRevision === "number" && Number.isInteger(body.expectedRevision)
+        ? body.expectedRevision
+        : -1;
     const clientCommandId = typeof body.clientCommandId === "string" ? body.clientCommandId : "";
 
     if (
