@@ -115,3 +115,16 @@ No additional application optimization is justified by this benchmark alone. The
 - QIMA CI [#46570104916](https://github.com/meridane/QimaTrade-MVP/actions/runs/46570104916) on this documentation HEAD is **IN PROGRESS** at the latest read. The prior code/test HEAD `2de3d106` already completed QIMA CI #2414 **SUCCESS**, including 441/441 Playwright and both PostgreSQL benchmark jobs.
 - CodeQL [#46570105328](https://github.com/meridane/QimaTrade-MVP/actions/runs/46570105328) and Vercel Preview for `c3821b90` are **SUCCESS**.
 - The documentation-only revalidation does not supersede or invalidate the completed code/test validation on #2414. No new application performance claim is made from the documentation commit.
+
+
+## Repeated AST baseline from QIMA CI #2414
+
+The Verify job log for QIMA CI [#2414](https://github.com/meridane/QimaTrade-MVP/actions/runs/46560169505), job `142345314300`, contains a second 20-sample run of the same post-indexing detector benchmark (3 warm-ups per size). The exact `[QIMA_AST_BASELINE]` records are:
+
+| Callbacks | Source chars | AST nodes | Parse p50 / p95 ms | Detector p50 / p95 ms |
+|---:|---:|---:|---:|---:|
+| 8 | 700 | 150 | 0.383 / 0.560 | 0.235 / 0.290 |
+| 24 | 1,934 | 422 | 0.563 / 0.800 | 0.537 / 0.703 |
+| 48 | 3,794 | 830 | 0.594 / 0.836 | 0.764 / 1.392 |
+
+Compared with the previous post-indexing sample in #2413, detector p50 was lower by approximately 18.1%, 15.8%, and 36.5% for 8, 24, and 48 callbacks respectively. The p95 changes were approximately -14.7%, -22.7%, and -10.7%. These are separate GitHub-hosted runner executions, so the differences are directional repeatability evidence rather than a controlled same-machine benchmark. The detector still returns the exact expected callback count at every size; no threshold or additional optimization was introduced.
