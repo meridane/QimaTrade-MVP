@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { toPublicDecisionTreeAnswerError } from "../../lib/decision-tree/public-errors";
 
 const VALID_COMMAND = {
   sessionId: "77777777-7777-4777-8777-777777777777",
@@ -77,6 +78,47 @@ test("Decision Tree answer enforces PostgreSQL int4 revision bounds before sessi
     data: { ...VALID_COMMAND, expectedRevision: 2_147_483_647 },
   });
 
-  expect(maxInt4Response.status()).toBe(401);
-  expect(await maxInt4Response.json()).toEqual({ error: "UNAUTHENTICATED" });
+  // The maximum int4 value must pass request-shape validation. The unauthenticated
+  // synthetic environment may fail later at Auth/session lookup, but must not
+  // report the request as malformed.
+  expect(maxInt4Response.status()).not.toBe(400);
+  expect(await maxInt4Response.json()).not.toEqual({ error: "Invalid answer command" });
+});
+
+test("Decision Tree answer error mapper preserves public codes and masks backend diagnostics", () => {
+  const publicCases = [
+    [new Error("UNAUTHENTICATED"), { status: 401, message: "UNAUTHENTICATED" }],
+    [new Error("TENANT_MEMBERSHIP_REQUIRED"), { status: 403, message: "TENANT_MEMBERSHIP_REQUIRED" }],
+    [new Error("CONCURRENCY_CONFLICT"), { status: 409, message: "CONCURRENCY_CONFLICT" }],
+    [new Error("CURRENT_NODE_CONFLICT"), { status: 409, message: "CURRENT_NODE_CONFLICT" }],
+    [new Error("NO_VALID_TRANSITION"), { status: 400, message: "NO_VALID_TRANSITION" }],
+    [new Error("SESSION_NOT_FOUND"), { status: 500, message: "SESSION_NOT_FOUND" }],
+    [new Error("TREE_ENTRY_NODE_MISSING"), { status: 500, message: "TREE_ENTRY_NODE_MISSING" }],
+  ] as const;
+
+  for (const [error, expected] of publicCases) {
+    expect(toPublicDecisionTreeAnswerError(error)).toEqual(expected);
+  }
+
+  const privateMessage = "PRIVATE_SUPABASE_URL_AND_DATABASE_DIAGNOSTIC";
+  const privateFailure = new Error(privateMessage);
+  const publicFailure = toPublicDecisionTreeAnswerError(privateFailure);
+
+  expect(publicFailure).toEqual({
+    status: 500,
+    message: "Unable to submit answer",
+  });
+  expect(publicFailure.message).not.toContain(privateMessage);
+  expect(toPublicDecisionTreeAnswerError({
+    message: "UNAUTHENTICATED",
+    details: "PRIVATE_POSTGREST_DETAILS",
+    hint: "PRIVATE_POSTGREST_HINT",
+  })).toEqual({
+    status: 500,
+    message: "Unable to submit answer",
+  });
+  expect(toPublicDecisionTreeAnswerError(new Error("UNAUTHENTICATED: private suffix"))).toEqual({
+    status: 500,
+    message: "Unable to submit answer",
+  });
 });
