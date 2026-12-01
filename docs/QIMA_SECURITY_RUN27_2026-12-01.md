@@ -196,3 +196,25 @@ Validation of the new fixture and runner is pending the fresh QIMA CI triggered 
 - The previous code/test commit c2bb9d86 is validated by QIMA CI #466150 and CodeQL #2348.
 - The current SECURITY branch's Vercel combined status at the previous documentation HEAD reported the provider build-rate-limit failure. This is a Preview capacity issue, not evidence of an application build failure.
 - No Production database access, Production migration, data, secret, grant, RLS policy, Production deployment, PR merge, force-push, or branch-protection change occurred.
+
+
+## Write-boundary characterization after the two-tenant visibility test — 2026-12-01 20:29 KST
+
+QIMA CI [#46628238829](https://github.com/meridane/QimaTrade-MVP/actions/runs/46628238829) has now completed **SUCCESS** on the prior code/test snapshot `2def499d`:
+
+- Verify: **476 Playwright tests passed (37.5 s)**; npm audit, TypeScript, Next.js production build, Chromium and the isolated QIMA security fixture all succeeded.
+- The fixture log explicitly reports **PASS for tenant A** and **PASS for tenant B**: each authenticated identity sees only its own rows across all nine Decision Tree tables.
+- PostgreSQL 16 integration and PostgreSQL 17.6 compatibility jobs both completed **SUCCESS**.
+- CodeQL [#46628238813](https://github.com/meridane/QimaTrade-MVP/actions/runs/46628238813): **SUCCESS**.
+- Vercel Preview status on the current SECURITY documentation HEAD `28e9b55f`: **SUCCESS**.
+- The prepared-transaction failure-injection jobs remain intentional FAILURE outcomes with their dedicated assertions SUCCESS; the skipped-result harness is SKIPPED as designed.
+
+The next isolated fixture extension is being prepared on this SECURITY branch:
+
+- Simulate broad default table DML grants in the disposable RLS database before applying the canonical Decision Tree migrations. This lets the fixture distinguish table ACL restrictions from RLS policy restrictions.
+- Assert the migrations' explicit INSERT/UPDATE/DELETE revokes on `dt_observations` and `dt_transitions`.
+- Exercise SELECT-only configuration policies with DML privileges present, and exercise `WITH CHECK` on session/transition writes using both synthetic users.
+- Temporarily widen only runtime-history DML grants inside the fixture transaction to characterize the RLS policy independently of the migration ACL; the transaction rolls back before database cleanup.
+- No application migration, Production grant, Production policy, secret, or data is changed.
+
+Static review is complete; validation of the new write-boundary assertions is pending the fresh QIMA CI and CodeQL triggered by this code change. The synthetic `dt_sessions_all` and `dt_transitions_all` policy behavior is being characterized, not declared a Production vulnerability. In particular, same-tenant/session updates may be permitted by the policies when table DML is available; the effective Production grants and intended direct-write contract remain unverified.

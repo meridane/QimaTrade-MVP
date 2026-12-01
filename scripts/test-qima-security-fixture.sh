@@ -87,6 +87,10 @@ compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres
   -c "CREATE DATABASE qima_dt_rls_test"
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_rls_test -f /dev/stdin < supabase/fixtures/qima_local_test_bootstrap.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_rls_test -f /dev/stdin < supabase/fixtures/qima_dt_submit_answer_preflight.sql
+# Model broad default table grants before creating the Decision Tree tables.
+# The following migration must then explicitly revoke runtime-history DML.
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_rls_test \
+  -c "ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO authenticated"
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_rls_test -f /dev/stdin < supabase/migrations/20260829090000_create_decision_tree_v1.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_rls_test -f /dev/stdin < supabase/migrations/20260901090000_security_gate_dt_v1.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_rls_test -f /dev/stdin < supabase/migrations/20261201170000_revalidate_dt_submit_answer_membership.sql
