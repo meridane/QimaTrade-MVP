@@ -43,9 +43,10 @@ Those results predate the restored second-Tab assertion.
 ## New HEAD validation
 
 - QIMA CI [#2464](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706388777): IN PROGRESS at closeout.
-- TypeScript and the browser test job had started; the exact new Playwright result was not yet available.
-- PostgreSQL 16 and PostgreSQL 17.6 CREATE_OFFER jobs were still IN PROGRESS.
-- CodeQL [#2386](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706388917): IN PROGRESS.
+- Verify job: SUCCESS; **457/457 Playwright tests passed (38.5 s)**. The corrected country-selector test passed with the first Tab focusing International Market and the second Tab focusing South Korea, followed by Enter selection and focus restoration.
+- TypeScript, npm audit, Next.js production build, Chromium installation, and the isolated QIMA security fixture: SUCCESS.
+- PostgreSQL 16 and PostgreSQL 17.6 CREATE_OFFER jobs were still IN PROGRESS; overall CI is not yet closed.
+- CodeQL [#2386](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706388917): SUCCESS.
 - Vercel Preview reports the provider build-rate-limit failure.
 
 No success is claimed for the new sequential Tab assertions until QIMA CI #2464 completes.
