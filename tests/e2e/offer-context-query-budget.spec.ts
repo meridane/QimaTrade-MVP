@@ -539,3 +539,90 @@ test("CREATE_OFFER idempotency benchmark is isolated and runs once per PostgreSQ
   expect(workflow).toContain("Profile CREATE_OFFER idempotency lookup on PostgreSQL 16");
   expect(workflow).toContain("Profile CREATE_OFFER idempotency lookup on PostgreSQL 17.6");
 });
+
+test("query budget AST detector records a reproducible source-size baseline", () => {
+  const summarize = (values: number[]) => {
+    const sorted = [...values].sort((left, right) => left - right);
+    return {
+      medianMs: Number(sorted[Math.floor(sorted.length / 2)].toFixed(3)),
+      p95Ms: Number(sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * 0.95) - 1)].toFixed(3)),
+    };
+  };
+
+  for (const callbackCount of [8, 24, 48]) {
+    const properties = Array.from({ length: callbackCount }, (_, index) => {
+      const call = index % 2 === 0
+        ? `supabase.from("table-${index}")`
+        : `supabase.rpc("rpc-${index}")`;
+      return `handler${index}: () => ${call},`;
+    }).join("\\n");
+    const iterations = Array.from(
+      { length: callbackCount },
+      (_, index) => `items.forEach(handlers.handler${index});`,
+    ).join("\\n");
+    const source = `
+      const handlers = {
+        ${properties}
+      };
+      function sample(items: string[]) {
+        ${iterations}
+      }
+    `;
+
+    const warmupFile = ts.createSourceFile(
+      `synthetic-query-budget-warmup-${callbackCount}.ts`,
+      source,
+      ts.ScriptTarget.Latest,
+      true,
+      ts.ScriptKind.TS,
+    );
+    for (let warmup = 0; warmup < 3; warmup += 1) {
+      const calls = [
+        ...findCallsInsideIteration(warmupFile, isFromCall),
+        ...findCallsInsideIteration(warmupFile, isRpcCall),
+      ];
+      expect(calls).toHaveLength(callbackCount);
+    }
+
+    const parseTimes: number[] = [];
+    const detectorTimes: number[] = [];
+    let nodeCount = 0;
+
+    for (let sample = 0; sample < 20; sample += 1) {
+      const parseStarted = performance.now();
+      const sourceFile = ts.createSourceFile(
+        `synthetic-query-budget-${callbackCount}-${sample}.ts`,
+        source,
+        ts.ScriptTarget.Latest,
+        true,
+        ts.ScriptKind.TS,
+      );
+      parseTimes.push(performance.now() - parseStarted);
+
+      if (sample === 0) {
+        const visit = (node: ts.Node) => {
+          nodeCount += 1;
+          ts.forEachChild(node, visit);
+        };
+        visit(sourceFile);
+      }
+
+      const detectorStarted = performance.now();
+      const calls = [
+        ...findCallsInsideIteration(sourceFile, isFromCall),
+        ...findCallsInsideIteration(sourceFile, isRpcCall),
+      ];
+      detectorTimes.push(performance.now() - detectorStarted);
+      expect(calls).toHaveLength(callbackCount);
+    }
+
+    console.info("[QIMA_AST_BASELINE] " + JSON.stringify({
+      callbackCount,
+      sourceCharacters: source.length,
+      nodeCount,
+      samples: detectorTimes.length,
+      parse: summarize(parseTimes),
+      detector: summarize(detectorTimes),
+    }));
+  }
+});
