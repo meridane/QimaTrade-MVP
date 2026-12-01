@@ -36,8 +36,9 @@ Those results predate this additional page/route coverage and are not attributed
 ## New HEAD validation
 
 - QIMA CI [#2463](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706144756): IN PROGRESS at closeout.
-- Verify job: workflow wiring, SQL contract checks, dependency audit, TypeScript, and Next.js build had completed successfully; Playwright Chromium installation was still IN PROGRESS. No new Playwright pass count is claimed.
-- PostgreSQL 16 and PostgreSQL 17.6 CREATE_OFFER jobs were still IN PROGRESS.
+- Verify job: SUCCESS; **482/482 Playwright tests passed (37.9 s)**. Both `Decision Tree session persistence keeps state writes behind the RPC boundary across app entry points` and `session query scanner recognizes both single- and double-quoted table names` passed.
+- TypeScript, npm audit, Next.js production build, Chromium installation, and the isolated QIMA security fixture: SUCCESS.
+- PostgreSQL 16 and PostgreSQL 17.6 CREATE_OFFER jobs were still IN PROGRESS; overall CI is not yet closed.
 - CodeQL [#2385](https://github.com/meridane/QimaTrade-MVP/actions/runs/46706144748): SUCCESS.
 - Vercel Preview reports the provider build-rate-limit failure.
 
