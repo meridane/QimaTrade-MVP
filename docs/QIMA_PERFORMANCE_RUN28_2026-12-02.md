@@ -90,3 +90,26 @@ Obtain an explicitly authorized non-production staging environment and disposabl
 ## Safety
 
 No Supabase Production data/schema, migration, secret, grant, RLS policy or persistent configuration was changed. No Production deployment, PR merge, force-push or branch-protection change was performed.
+
+
+## Repeat AST detector sample — QIMA CI #2470
+
+A second Verify execution on the same PERFORMANCE branch ran the unchanged synthetic detector after the documentation-only Run28 commit. Verify completed SUCCESS with 441/441 Playwright tests (38.9 s). The full QIMA CI #2470 remains IN PROGRESS because the PostgreSQL 16 and 17.6 jobs are still running; CodeQL #2392 is also IN PROGRESS at this checkpoint.
+
+The second run used the same 3 warm-ups and 20 measured samples:
+
+| Callbacks | Source chars | AST nodes | Parse p50 / p95 ms | Detector p50 / p95 ms |
+|---:|---:|---:|---:|---:|
+| 8 | 700 | 150 | 0.461 / 0.677 | 0.249 / 0.372 |
+| 24 | 1,934 | 422 | 0.697 / 1.076 | 0.840 / 1.006 |
+| 48 | 3,794 | 830 | 0.936 / 1.182 | 1.008 / 1.983 |
+
+Compare these with the first Run28 sample from CI #2417:
+
+- 8 callbacks detector p50/p95: 0.201 / 0.232 ms.
+- 24 callbacks detector p50/p95: 0.515 / 0.582 ms.
+- 48 callbacks detector p50/p95: 1.064 / 1.161 ms.
+
+The repeat run is slower for the 8- and 24-callback fixtures and has a substantially wider 48-callback p95. This demonstrates hosted-runner and sub-millisecond measurement variability; it does not support a monotonic performance trend or a new optimization. Keep the samples separate and do not average them into an application-latency claim.
+
+Evidence: [QIMA CI #2470](https://github.com/meridane/QimaTrade-MVP/actions/runs/46720989818), Verify job 142906050830. The repeat sample is documentation-only evidence; PostgreSQL benchmark results for #2470 are not yet available at this checkpoint.
