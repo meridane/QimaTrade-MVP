@@ -62,3 +62,21 @@ test("Decision Tree answer rejects invalid field, value, and revision before ses
     expect(await response.json()).toEqual({ error: "Invalid answer command" });
   }
 });
+
+test("Decision Tree answer enforces PostgreSQL int4 revision bounds before session lookup", async ({ request }) => {
+  for (const expectedRevision of [2_147_483_648, Number.MAX_SAFE_INTEGER]) {
+    const response = await request.post("/api/decision-tree/answer", {
+      data: { ...VALID_COMMAND, expectedRevision },
+    });
+
+    expect(response.status(), String(expectedRevision)).toBe(400);
+    expect(await response.json()).toEqual({ error: "Invalid answer command" });
+  }
+
+  const maxInt4Response = await request.post("/api/decision-tree/answer", {
+    data: { ...VALID_COMMAND, expectedRevision: 2_147_483_647 },
+  });
+
+  expect(maxInt4Response.status()).toBe(401);
+  expect(await maxInt4Response.json()).toEqual({ error: "UNAUTHENTICATED" });
+});
