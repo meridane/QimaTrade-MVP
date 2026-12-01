@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getProductMastersForNode, loadSession, submitAnswer } from "@/lib/decision-tree/server";
 import { loadTreeForSession } from "@/lib/decision-tree/session-tree";
+import { toPublicDecisionTreeAnswerError } from "@/lib/decision-tree/public-errors";
 
 const canonicalUuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const maxPostgresInt4 = 2_147_483_647;
@@ -73,13 +74,10 @@ export async function POST(request: NextRequest) {
       productMasters,
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unable to submit answer";
-    const status = message === "UNAUTHENTICATED" ? 401
-      : message === "TENANT_MEMBERSHIP_REQUIRED" ? 403
-      : message === "CONCURRENCY_CONFLICT" ? 409
-      : message === "CURRENT_NODE_CONFLICT" ? 409
-      : message === "NO_VALID_TRANSITION" ? 400
-      : 500;
-    return NextResponse.json({ error: message }, { status });
+    const publicError = toPublicDecisionTreeAnswerError(error);
+    return NextResponse.json(
+      { error: publicError.message },
+      { status: publicError.status },
+    );
   }
 }
