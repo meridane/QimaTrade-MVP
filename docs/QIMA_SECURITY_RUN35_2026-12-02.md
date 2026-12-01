@@ -47,7 +47,7 @@ No SQL migration, database data, grant, policy, secret or Production configurati
 
 - QIMA CI #2474 and CodeQL #2396 validate the previous test commit only.
 - QIMA CI #2476 (run `46761963262`) for test commit `b8b8c10d` is **PENDING** with no jobs published at the latest read.
-- CodeQL #2398 (run `46761963247`) is **IN PROGRESS** at the analysis step.
+- CodeQL #2398 (run `46761963247`) is **SUCCESS**.
 - Vercel Preview for documentation HEAD `774a2758` is **PENDING**.
 - No local test run is claimed.
 - The test is synthetic and does not establish a Production vulnerability.
