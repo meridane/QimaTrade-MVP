@@ -98,10 +98,16 @@ fixture_tests="supabase/fixtures/qima_product_request_publish_rpc_tests.sql"
 [ -f "$fixture_tests" ] || { echo "FAIL: publish RPC fixture assertions are missing"; exit 1; }
 
 awk '
-  $0 == "do $function_owner$" { owner_seen = 1; exit }
-  $0 == "do $" { first_do_open = 1; next }
-  first_do_open && $0 == "$;" { first_do_closed = 1; first_do_open = 0 }
-  END { if (!owner_seen || !first_do_closed || first_do_open) exit 1 }
+BEGIN {
+  delimiter = sprintf("%c%c", 36, 36)
+  owner_block = sprintf("do %cfunction_owner%c", 36, 36)
+}
+{
+  if ($0 == ("do " delimiter)) { first_do_open = 1; next }
+  if (first_do_open && $0 == (delimiter ";")) { first_do_closed = 1; first_do_open = 0 }
+  if ($0 == owner_block) { owner_seen = 1; exit }
+}
+END { if (!owner_seen || !first_do_closed || first_do_open) exit 1 }
 ' "$fixture_tests" || {
   echo "FAIL: the first publish-fixture DO block must close with a complete dollar quote before the owner assertion"
   exit 1
