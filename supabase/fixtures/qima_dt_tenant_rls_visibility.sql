@@ -341,12 +341,12 @@ begin
       raise exception 'FAIL: dt_sessions_all did not permit the owner-scoped session update (rows=%)', v_rows;
     end if;
     raise notice 'CHARACTERIZATION: dt_sessions_all permits same-tenant owner UPDATE under modeled default DML grants for user %.', v_case.user_id;
-    update public.dt_sessions set current_node_id = v_case.other_node where id = v_case.own_session;
-    get diagnostics v_rows = row_count;
-    if v_rows <> 1 then
-      raise exception 'FAIL: dt_sessions_all unexpectedly blocked an owner current_node_id reassignment (rows=%)', v_rows;
-    end if;
-    raise notice 'CHARACTERIZATION: dt_sessions_all permits an owner to point current_node_id at a node in another tenant for user %.', v_case.user_id;
+    begin
+      update public.dt_sessions set current_node_id = v_case.other_node where id = v_case.own_session;
+      raise exception 'FAIL: dt_sessions WITH CHECK accepted a current node from another tenant/version';
+    exception when insufficient_privilege then
+      raise notice 'PASS: dt_sessions WITH CHECK rejects a current node outside the session tenant/version for user %.', v_case.user_id;
+    end;
 
     update public.dt_sessions set status = 'completed' where id = v_case.own_session;
     get diagnostics v_rows = row_count;
@@ -412,32 +412,31 @@ begin
       raise notice 'PASS: dt_sessions WITH CHECK rejects another user on INSERT for user %.', v_case.user_id;
     end;
 
-    -- The policy checks the session tenant and user, while the foreign keys
-    -- independently check that the referenced version and node exist. This
-    -- characterization records whether those independent references can cross tenants.
-    insert into public.dt_sessions (
-      id, tenant_id, tree_version_id, user_id, current_node_id
-    ) values (
-      gen_random_uuid(), v_case.own_tenant, v_case.other_tree_version,
-      v_case.user_id, v_case.other_node
-    );
-    get diagnostics v_rows = row_count;
-    if v_rows <> 1 then
-      raise exception 'FAIL: expected synthetic cross-tenant session reference to be inserted (rows=%)', v_rows;
-    end if;
-    raise notice 'CHARACTERIZATION: session INSERT accepts own tenant/user with another tenant tree version and node for user %.', v_case.user_id;
+    -- RLS WITH CHECK must bind both references to the session tenant and
+    -- require the current node to belong to the exact selected tree version.
+    begin
+      insert into public.dt_sessions (
+        id, tenant_id, tree_version_id, user_id, current_node_id
+      ) values (
+        gen_random_uuid(), v_case.own_tenant, v_case.other_tree_version,
+        v_case.user_id, v_case.other_node
+      );
+      raise exception 'FAIL: dt_sessions WITH CHECK accepted another tenant tree version/node';
+    exception when insufficient_privilege then
+      raise notice 'PASS: dt_sessions WITH CHECK rejects another tenant tree version/node on INSERT for user %.', v_case.user_id;
+    end;
 
-    insert into public.dt_sessions (
-      id, tenant_id, tree_version_id, user_id, current_node_id
-    ) values (
-      gen_random_uuid(), v_case.own_tenant, v_case.own_tree_version,
-      v_case.user_id, v_case.other_node
-    );
-    get diagnostics v_rows = row_count;
-    if v_rows <> 1 then
-      raise exception 'FAIL: expected synthetic session version/node mismatch to be inserted (rows=%)', v_rows;
-    end if;
-    raise notice 'CHARACTERIZATION: session INSERT accepts a current_node_id outside its tree version for user %.', v_case.user_id;
+    begin
+      insert into public.dt_sessions (
+        id, tenant_id, tree_version_id, user_id, current_node_id
+      ) values (
+        gen_random_uuid(), v_case.own_tenant, v_case.own_tree_version,
+        v_case.user_id, v_case.other_node
+      );
+      raise exception 'FAIL: dt_sessions WITH CHECK accepted a node outside the selected tree version';
+    exception when insufficient_privilege then
+      raise notice 'PASS: dt_sessions WITH CHECK rejects a node outside the selected tree version on INSERT for user %.', v_case.user_id;
+    end;
   end loop;
 end
 $qima_write_policy$;
