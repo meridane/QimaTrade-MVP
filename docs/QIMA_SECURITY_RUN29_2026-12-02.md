@@ -91,3 +91,20 @@ The first CI execution after adding a second published version per tenant failed
 - PostgreSQL 16 and 17.6 jobs from #2449 were still running at correction time; no result from them is attributed to the corrected fixture.
 - Fresh validation is required. No PostgreSQL pass is claimed for the corrected same-tenant test yet.
 - All data remains synthetic in the disposable fixture transaction. No Supabase Production changes were made.
+
+
+## Session-delete cascade characterization — 2026-12-02
+
+A further read-only schema review found that both `dt_observations.session_id` and `dt_transitions.session_id` reference `dt_sessions(id)` with `ON DELETE CASCADE`. The current `dt_sessions_all` policy is `FOR ALL`, and the modeled default grants include DELETE on sessions. The security-gate migration revokes direct DML on observations/transitions, but referential-action triggers may still cascade when an owner deletes a session.
+
+The disposable fixture now checks this explicitly for both synthetic users:
+1. restore the explicit INSERT/UPDATE/DELETE revokes on `dt_observations` and `dt_transitions` after the separate RLS policy tests;
+2. DELETE the authenticated owner's own session under the modeled session grant and `dt_sessions_all` policy;
+3. reset to the fixture owner and inspect the physical observation/transition rows to determine whether the FK cascade removed them;
+4. repeat for tenant B.
+
+This is a characterization test, not a claim that Production history can be deleted. It runs inside the outer transaction and ends with ROLLBACK. The result is pending fresh CI.
+
+- Fixture commit: `c12e4d0ce389ce343fcec7ecd44c829c7b4bebb5`
+- The expected behavior is deliberately asserted as a characterization of the current disposable schema; if it does not occur, the test will fail rather than infer a cascade.
+- No Production grants, policies, rows, migrations, secrets, or deployments were changed.
