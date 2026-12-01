@@ -469,6 +469,8 @@ begin
 end
 $qima_write_policy$;
 
+reset role;
+
 -- Restore the migration's explicit runtime-history DML revokes before testing
 -- whether a session DELETE can still cascade through those protected tables.
 revoke insert, update, delete on
