@@ -67,3 +67,17 @@ These are confirmed source/schema control-flow facts, not evidence of a Producti
 - No migration was applied to Production.
 - No secrets, grants, RLS policies, or persistent configuration were changed.
 - No Production deployment, PR merge, force-push, or branch-protection change.
+
+
+## Next audit candidate — Decision Tree answer RPC revocation window
+
+Source review of `supabase/migrations/20260901090000_security_gate_dt_v1.sql` found this order in `dt_submit_answer`:
+
+1. Check membership with a non-locking `SELECT EXISTS` using the session tenant.
+2. Lock the owned session row with `FOR UPDATE`.
+3. Continue with duplicate/revision/rule checks and write observations/transitions.
+4. No second exact-membership check or membership row lock appears after the session lock in this function body.
+
+A concurrent membership deletion may therefore commit after the first membership check while the RPC is waiting for the session row, after which the function may continue using the earlier authorization result. This is a **TOCTOU race hypothesis from source inspection**, not a confirmed vulnerability and not evidence of Production exploitation.
+
+Recommended next non-production step: build a deterministic two-session PostgreSQL regression using a synthetic session-row lock, revoke the exact membership while the RPC is blocked, then verify that the RPC fails closed without changing revision/observations/transitions. If reproduced, add a branch-local additive migration that rechecks and takes `FOR KEY SHARE` on the exact membership after acquiring the session lock, plus the regression. Do not alter Production or infer its current deployed migration state.
