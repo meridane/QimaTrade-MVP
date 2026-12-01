@@ -128,3 +128,22 @@ The Verify job log for QIMA CI [#2414](https://github.com/meridane/QimaTrade-MVP
 | 48 | 3,794 | 830 | 0.594 / 0.836 | 0.764 / 1.392 |
 
 Compared with the previous post-indexing sample in #2413, detector p50 was lower by approximately 18.1%, 15.8%, and 36.5% for 8, 24, and 48 callbacks respectively. The p95 changes were approximately -14.7%, -22.7%, and -10.7%. These are separate GitHub-hosted runner executions, so the differences are directional repeatability evidence rather than a controlled same-machine benchmark. The detector still returns the exact expected callback count at every size; no threshold or additional optimization was introduced.
+
+
+## Additional PR merge-ref validation closeout — QIMA CI #46570104916 — 2026-12-01
+
+- The previously pending QIMA CI [#46570104916](https://github.com/meridane/QimaTrade-MVP/actions/runs/46570104916) is now fully complete. Its Verify job `142378851805` reports **441 Playwright passed (36.4 s)**; npm audit at the configured high-severity threshold, TypeScript, Next.js production build, Chromium and the isolated QIMA security-contract fixture succeeded.
+- The workflow summary identifies the PR #31 merge-ref execution as branch `31/merge`, commit `32786b028240c83b7f0f6f651d47fa67ef26ea66`. This is a GitHub-generated merge-ref validation, not a change to the mission branch.
+- PostgreSQL 16 integration job `142378851719` and PostgreSQL 17.6 compatibility job `142378851674` both completed **SUCCESS**. CodeQL [#46570105328](https://github.com/meridane/QimaTrade-MVP/actions/runs/46570105328) completed **SUCCESS**. The current PERFORMANCE branch HEAD `bf5c382c` has a successful Vercel status.
+- The Verify log contains an additional 20-sample AST baseline (three warm-ups per size):
+  
+  | Callbacks | Source chars | AST nodes | Parse p50 / p95 ms | Detector p50 / p95 ms |
+  |---:|---:|---:|---:|---:|
+  | 8 | 700 | 150 | 0.304 / 0.508 | 0.201 / 0.232 |
+  | 24 | 1,934 | 422 | 0.472 / 0.687 | 0.515 / 0.582 |
+  | 48 | 3,794 | 830 | 0.593 / 0.747 | 1.064 / 1.161 |
+
+- These observations are a separate runner sample from the earlier #2413/#2414 baselines. They add repeatability evidence but are not a controlled same-machine comparison and do not justify another optimization by themselves.
+- The prepared-transaction setup/cleanup harnesses retain their intentionally injected FAILURE conclusions; the independent assertion jobs succeeded. The skipped-result harness is intentionally SKIPPED and its assertion succeeded. No unexpected failing job remains.
+- This CI run validates the PR merge-ref snapshot and disposable PostgreSQL fixtures. It does not measure live Supabase Production latency, the Production `idempotency_keys` table, or real lock contention.
+- No Supabase Production data/schema, migration application, secret, grant, RLS policy, or persistent configuration was changed. No Production deployment, PR merge, force-push, or branch-protection change was performed.
