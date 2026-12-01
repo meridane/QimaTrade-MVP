@@ -311,3 +311,59 @@ At this checkpoint:
 - No result is claimed yet for the two new cross-tenant session INSERT characterizations.
 
 The current branch documentation HEAD is `63e3b2aa8ecf2eba840a3872a9b71a36a0f0947e`, a documentation-only child of the tested code commit. The CI run is intentionally attached to the code/test parent `a5c75bbd`; the documentation-only commit is excluded by the workflow's `docs/**` path-ignore rule.
+
+
+## Final closeout — cross-tenant session INSERT characterization, QIMA CI #466570 / #466574 — 2026-12-01 23:35 KST
+
+The new code/test commit `a5c75bbdb229ef78bbedb70d7fdb67d9ff906c6d` completed validation:
+
+- QIMA CI [#46657046685](https://github.com/meridane/QimaTrade-MVP/actions/runs/46657046685): **SUCCESS**.
+- Verify job `142676217822`: **476 Playwright tests passed (37.8 s)**; npm audit, TypeScript, Next.js production build, Chromium/browser smoke tests, and the isolated QIMA security fixture all succeeded.
+- The fixture explicitly reports that, for both synthetic authenticated users A and B:
+  - a session INSERT with the user's own tenant/user but the other tenant's tree version and node is accepted;
+  - a session INSERT with the user's own tenant/tree version but a node from the other tree version is accepted.
+- The two-tenant SELECT isolation assertions still PASS for both users across all nine Decision Tree tables.
+- Existing dt_submit_answer concurrency and both SECURITY DEFINER/ACL catalog assertions still PASS.
+- PostgreSQL 16 CREATE_OFFER integration job `142676217916`: **SUCCESS**.
+- PostgreSQL 17.6 compatibility job `142676218154`: **SUCCESS**.
+- CodeQL [#46657046628](https://github.com/meridane/QimaTrade-MVP/actions/runs/46657046628): **SUCCESS**.
+- Expected injected prepared-transaction failure jobs remain FAILURE by design; their separate blocking assertions are SUCCESS. The expected skipped-result harness is SKIPPED and its assertion is SUCCESS.
+
+The documentation-only child commit `630f5259f72bd061a52932e5c43cc1c4e4dcf07f` was also validated:
+
+- QIMA CI [#46657491684](https://github.com/meridane/QimaTrade-MVP/actions/runs/46657491684): **SUCCESS**; Verify again reports 476 Playwright passed (37.5 s), the fixture succeeds, and PostgreSQL 16/17.6 jobs succeed.
+- CodeQL [#46657491671](https://github.com/meridane/QimaTrade-MVP/actions/runs/46657491671): **SUCCESS**.
+- Vercel Preview status for the current SECURITY PR HEAD: **SUCCESS**.
+
+### Application-path inventory
+
+The complete Decision Tree application path set in the PR #26 source tree was reviewed:
+
+- `lib/decision-tree/server.ts`: one direct `dt_sessions` INSERT in `createDecisionSession`, one SELECT in `loadSession`; answer and product selection use `dt_submit_answer` and `dt_select_product_master` RPCs.
+- `lib/decision-tree/session-tree.ts`: SELECT only.
+- `app/api/decision-tree/session/route.ts` and `app/api/decision-tree/service-provider/session/route.ts`: call `createDecisionSession`.
+- `app/api/decision-tree/answer/route.ts`: calls `submitAnswer`.
+- `app/api/decision-tree/select-product/route.ts`: calls `selectProductMaster`.
+- Both Decision Tree pages and the remaining `lib/decision-tree` helpers were inspected; no direct `dt_sessions` write was found there.
+
+This is a source inventory of the Decision Tree module, not a guarantee against future call sites outside the reviewed tree.
+
+### Confirmed repository/fixture behavior and decision boundary
+
+The successful synthetic fixture confirms that the current table/policy/foreign-key combination accepts both cross-tenant/version session-reference INSERT patterns above under the explicitly modeled authenticated DML grants. The fixture also confirms the previously documented same-owner direct UPDATE capability for `current_node_id` and `status`.
+
+These are confirmed repository/fixture behaviors. They do **not** prove that the same effective grants exist in Supabase Production, nor that any Production exploit or data exposure occurred.
+
+The application-path inventory shows that session creation currently uses direct INSERT, reads use SELECT, and answer/product state transitions use RPCs. A narrowly scoped remediation proposal therefore needs two separate decisions:
+
+1. **Session state writes:** if the intended contract is RPC-only, revoke direct UPDATE/DELETE for `authenticated` while preserving the current INSERT/SELECT path, then add regression tests for all state transitions through the RPCs.
+2. **Session reference integrity:** enforce that `tree_version_id` belongs to `tenant_id` and `current_node_id` belongs to that exact tree version. Candidate implementations are a carefully backfilled composite-key constraint design or a dedicated `dt_create_session` RPC that validates the tenant/version/entry-node relationship before inserting. The current schema's independent foreign keys do not express those cross-column relationships.
+
+No migration, grant, RLS policy, application write path, or Production resource was changed in this closeout. The remediation remains a proposal pending the explicit session-write contract decision.
+
+### Current SECURITY branch snapshot
+
+- Code/test commit: `a5c75bbdb229ef78bbedb70d7fdb67d9ff906c6d`.
+- Documentation HEAD: `630f5259f72bd061a52932e5c43cc1c4e4dcf07f`.
+- PR #27 remains OPEN / DRAFT / MERGEABLE, targeting the temporary validation base.
+- No merge, rebase, cherry-pick, force-push, Production deployment, Production data/schema/migration change, secret change, persistent grant/policy change, or branch-protection change occurred.
