@@ -55,3 +55,18 @@ This is an input-validation inconsistency. No exploit, cross-tenant access, or P
 - The two prepared-transaction harness jobs still have expected injected-failure conclusions; their independent assertion jobs are **SUCCESS**. The skipped-result harness is intentionally **SKIPPED** with its assertion **SUCCESS**.
 - CodeQL #2332 and Vercel Preview are **SUCCESS**.
 - The current PR #27 documentation HEAD is `a4a29168`; its Vercel Preview is **SUCCESS**. The PostgreSQL final results are not yet claimed.
+
+
+## Final validation closeout — QIMA CI #2410 (2026-12-01 KST)
+
+- GitHub reports QIMA CI [#2410](https://github.com/meridane/QimaTrade-MVP/actions/runs/46548141656) **SUCCESS** on code/test HEAD `445ba018d240dce2304014f433b17bfe018c63a1`; CodeQL [#2332](https://github.com/meridane/QimaTrade-MVP/actions/runs/46548141570) is **SUCCESS**.
+- Verify job `142304209260` is **SUCCESS** with **472 Playwright tests passed (35.9 s)**. The two product-request create contract tests are included and explicitly PASS:
+  - `product-request create route validates JSON shape and hides internal errors`;
+  - `product-request quantity parser accepts only optional finite positive scalar values`.
+- npm audit, TypeScript, production build, Chromium installation, and the isolated QIMA security-contract fixture all completed successfully.
+- PostgreSQL 16 integration job `142304209072` is **SUCCESS**. PostgreSQL 17.6 compatibility job `142304208592` is **SUCCESS**. Their publish-RPC membership, replay, revocation/concurrency, and ACL checks completed successfully in disposable test environments.
+- Prepared-transaction setup-failure and cleanup-failure harness jobs retain their injected **FAILURE** conclusions by design; their independent assertion jobs `142304271065` and `142304254631` are **SUCCESS**. The skipped-result harness is **SKIPPED** as expected and its assertion job `142304209417` is **SUCCESS**. No unexpected failing job remains; the overall QIMA CI run is **SUCCESS**.
+- Vercel Preview for code/test HEAD `445ba018` is **SUCCESS**. The current documentation HEAD before this closeout, `f60797ba`, also had Vercel **SUCCESS**.
+- The new quantity parser rejects booleans, arrays, objects, non-finite values, zero, and negative values before Supabase client initialization. This establishes the tested input contract only; it does not prove an exploitable production vulnerability.
+- Current SECURITY PR #27 remains OPEN / DRAFT / not merged, targeting `ci/qima-mission-validation-base-20261127`. Product decisions remain open for multi-tenant creation selection, deletion/republication semantics, and PUBLISH_PRODUCT_REQUEST idempotency.
+- No Supabase Production data/schema, migration, secret, grant, persistent RLS policy, or configuration was changed. No Production deployment, merge, force-push, or branch-protection change was performed. The current Supabase Production RLS state remains unverified.
