@@ -68,22 +68,30 @@ insert into public.dt_trees (id, tenant_id, tree_key, title) values
 
 insert into public.dt_tree_versions (id, tree_id, version, status, entry_node_id) values
   ('33333333-3333-4333-8333-333333333333', '22222222-2222-4222-8222-222222222222', '1', 'published', null),
-  ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', '1', 'published', null);
+  ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', '1', 'published', null),
+  ('33333333-3333-4333-8333-333333333334', '22222222-2222-4222-8222-222222222222', '2', 'published', null),
+  ('dddddddd-dddd-4ddd-8ddd-ddddddddddde', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', '2', 'published', null);
 
 insert into public.dt_nodes (id, tree_version_id, node_key, kind, title) values
   ('44444444-4444-4444-8444-444444444444', '33333333-3333-4333-8333-333333333333', 'start', 'category', 'Tenant A start'),
   ('55555555-5555-4555-8555-555555555555', '33333333-3333-4333-8333-333333333333', 'target', 'subcategory', 'Tenant A target'),
   ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'start', 'category', 'Tenant B start'),
-  ('ffffffff-ffff-4fff-8fff-ffffffffffff', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'target', 'subcategory', 'Tenant B target');
+  ('ffffffff-ffff-4fff-8fff-ffffffffffff', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'target', 'subcategory', 'Tenant B target'),
+  ('45454545-4545-4545-8454-454545454545', '33333333-3333-4333-8333-333333333334', 'start', 'category', 'Tenant A version 2 start'),
+  ('edededed-eded-4ded-8ded-edededededed', 'dddddddd-dddd-4ddd-8ddd-ddddddddddde', 'start', 'category', 'Tenant B version 2 start');
 
 update public.dt_tree_versions
 set entry_node_id = case id
   when '33333333-3333-4333-8333-333333333333'::uuid then '44444444-4444-4444-8444-444444444444'::uuid
   when 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'::uuid then 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'::uuid
+  when '33333333-3333-4333-8333-333333333334'::uuid then '45454545-4545-4545-8454-454545454545'::uuid
+  when 'dddddddd-dddd-4ddd-8ddd-ddddddddddde'::uuid then 'edededed-eded-4ded-8ded-edededededed'::uuid
 end
 where id in (
   '33333333-3333-4333-8333-333333333333',
-  'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+  'dddddddd-dddd-4ddd-8ddd-dddddddddddd',
+  '33333333-3333-4333-8333-333333333334',
+  'dddddddd-dddd-4ddd-8ddd-ddddddddddde'
 );
 
 insert into public.dt_rules (
@@ -252,6 +260,7 @@ begin
         '33333333-3333-4333-8333-333333333333'::uuid,
         'dddddddd-dddd-4ddd-8ddd-dddddddddddd'::uuid,
         '44444444-4444-4444-8444-444444444444'::uuid,
+        '45454545-4545-4545-8454-454545454545'::uuid,
         'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'::uuid,
         '66666666-6666-4666-8666-666666666666'::uuid,
         '88888888-8888-4888-8888-888888888888'::uuid,
@@ -269,6 +278,7 @@ begin
         'dddddddd-dddd-4ddd-8ddd-dddddddddddd'::uuid,
         '33333333-3333-4333-8333-333333333333'::uuid,
         'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'::uuid,
+        'edededed-eded-4ded-8ded-edededededed'::uuid,
         '44444444-4444-4444-8444-444444444444'::uuid,
         '12121212-1212-4212-8212-121212121212'::uuid,
         '14141414-1414-4414-8414-141414141414'::uuid,
@@ -278,7 +288,7 @@ begin
     ) as cases(
       user_id, own_tenant, other_tenant, other_user,
       own_session, other_session, own_tree, own_tree_version, other_tree_version,
-      own_node, other_node, own_rule, own_observation, own_transition, other_transition
+      own_node, own_other_version_node, other_node, own_rule, own_observation, own_transition, other_transition
     )
   loop
     perform set_config('request.jwt.claim.sub', v_case.user_id::text, true);
@@ -341,11 +351,29 @@ begin
       raise exception 'FAIL: dt_sessions_all did not permit the owner-scoped session update (rows=%)', v_rows;
     end if;
     raise notice 'CHARACTERIZATION: dt_sessions_all permits same-tenant owner UPDATE under modeled default DML grants for user %.', v_case.user_id;
+    select count(*) into v_rows
+    from public.dt_nodes n
+    join public.dt_tree_versions v on v.id = n.tree_version_id
+    join public.dt_trees t on t.id = v.tree_id
+    where n.id = v_case.own_other_version_node
+      and t.tenant_id = v_case.own_tenant
+      and v.id <> v_case.own_tree_version;
+    if v_rows <> 1 then
+      raise exception 'FAIL: alternate-version node is not visible within the same tenant';
+    end if;
+
     begin
       update public.dt_sessions set current_node_id = v_case.other_node where id = v_case.own_session;
-      raise exception 'FAIL: dt_sessions WITH CHECK accepted a current node from another tenant/version';
+      raise exception 'FAIL: dt_sessions WITH CHECK accepted a current node from another tenant';
     exception when insufficient_privilege then
-      raise notice 'PASS: dt_sessions WITH CHECK rejects a current node outside the session tenant/version for user %.', v_case.user_id;
+      raise notice 'PASS: dt_sessions WITH CHECK rejects a current node from another tenant for user %.', v_case.user_id;
+    end;
+
+    begin
+      update public.dt_sessions set current_node_id = v_case.own_other_version_node where id = v_case.own_session;
+      raise exception 'FAIL: dt_sessions WITH CHECK accepted a current node from another version in the same tenant';
+    exception when insufficient_privilege then
+      raise notice 'PASS: dt_sessions WITH CHECK rejects a current node from another version in the same tenant for user %.', v_case.user_id;
     end;
 
     update public.dt_sessions set status = 'completed' where id = v_case.own_session;
@@ -431,11 +459,11 @@ begin
         id, tenant_id, tree_version_id, user_id, current_node_id
       ) values (
         gen_random_uuid(), v_case.own_tenant, v_case.own_tree_version,
-        v_case.user_id, v_case.other_node
+        v_case.user_id, v_case.own_other_version_node
       );
-      raise exception 'FAIL: dt_sessions WITH CHECK accepted a node outside the selected tree version';
+      raise exception 'FAIL: dt_sessions WITH CHECK accepted a node from another version in the same tenant';
     exception when insufficient_privilege then
-      raise notice 'PASS: dt_sessions WITH CHECK rejects a node outside the selected tree version on INSERT for user %.', v_case.user_id;
+      raise notice 'PASS: dt_sessions WITH CHECK rejects a node from another version in the same tenant on INSERT for user %.', v_case.user_id;
     end;
   end loop;
 end
