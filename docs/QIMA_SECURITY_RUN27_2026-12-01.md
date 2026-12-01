@@ -91,3 +91,38 @@ Next non-blocking step: extend the same disposable catalog assertion to verify i
 - QUALITY branch remains `work/qima-quality-review-20261127-0441` (PR #30).
 - The four mission diffs were compared against PR #26; no cross-mission file overlap was found.
 - No merge, rebase, cherry-pick, force-push, Production deployment, Production data/schema/migration change, secret change, grant change, RLS policy change, or branch-protection change was performed.
+
+
+## Follow-up — tenant helper ACL and RLS catalog assertion (2026-12-01)
+
+Added a second read-only catalog assertion to:
+
+`supabase/fixtures/qima_dt_submit_answer_security_assertions.sql`
+
+This extends the disposable Decision Tree fixture from `dt_submit_answer` to `dt_has_tenant_access(uuid)`. It verifies:
+
+- The helper exists with the exact signature and remains `SECURITY DEFINER`.
+- `search_path=public` remains pinned.
+- The function owner is not `anon` or `authenticated`.
+- PUBLIC and `anon` do not inherit/hold EXECUTE; `authenticated` retains EXECUTE.
+- The disposable `authenticated` role does not have `BYPASSRLS`.
+- RLS is enabled on all nine Decision Tree tables.
+- The expected nine policies exist, are scoped to `authenticated`, and no extra policy is present on those tables.
+- Tenant-aware policies continue to call `dt_has_tenant_access` in USING, and in both USING and WITH CHECK for ALL policies.
+- `dt_memberships_select` remains scoped to `auth.uid()` rather than the tenant helper.
+
+The policy inventory is based on the final branch migration sequence: the initial Decision Tree migration followed by `20260901090000_security_gate_dt_v1.sql`. The later branch migration `20261110080000_harden_authenticated_helper_anon_acl.sql` explicitly reasserts the same helper EXECUTE boundary; it is not applied wholesale to this isolated fixture because it also references unrelated RPCs not present in the minimal Decision Tree database. The assertion checks the resulting helper ACL contract after the canonical Decision Tree migrations, not the execution of that broader migration.
+
+Commit:
+- [`c2bb9d86`](https://github.com/meridane/QimaTrade-MVP/commit/c2bb9d86a7f153771194c8bde17962c573b81e7c) — add the helper ACL and nine-policy catalog assertion.
+
+Validation for code/test commit `c2bb9d86`:
+- QIMA CI [#46615009155](https://github.com/meridane/QimaTrade-MVP/actions/runs/46615009155): **IN PROGRESS** at the last check.
+- The full CREATE_OFFER runner write-privilege preflight completed successfully in the Verify job.
+- npm audit, TypeScript, and Next.js production build completed successfully.
+- Chromium installation was active; browser tests and the isolated QIMA security fixture had not yet run at the last step snapshot.
+- PostgreSQL 16 and PostgreSQL 17.6 compatibility jobs were still running.
+- CodeQL [#46615009140](https://github.com/meridane/QimaTrade-MVP/actions/runs/46615009140): **IN PROGRESS** at the last check.
+- Vercel Preview Comments check: **SUCCESS**.
+
+The new RLS catalog assertion has not yet produced a CI result; no PASS is claimed for it until the fixture step completes. All checks are synthetic and disposable. They do not establish the live Supabase Production grants, role attributes, RLS policies, or data state.
