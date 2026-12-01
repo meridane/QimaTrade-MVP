@@ -1,0 +1,44 @@
+# QIMA SECURITY — Run 29 (2026-12-02)
+
+## Scope
+
+Close the cross-tenant session-reference finding without changing the separate product decision about direct session state writes.
+
+- Branch: `work/qima-security-error-boundary-20261127-0441`
+- Prior HEAD: `d22fec7c071e387a937c0e70cdcd45c760b296e1`
+- Migration commit: `ebfc6428e141015321f3c45b68463c0967481349`
+- Fixture commit: `db05f9a24086460f8a797f8de2555ea47f34ecf9`
+- Migration: `supabase/migrations/20261202003800_enforce_dt_session_tree_reference_consistency.sql`
+- Fixture: `supabase/fixtures/qima_dt_tenant_rls_visibility.sql`
+
+## Change
+
+The new additive migration replaces only the `dt_sessions_all` policy definition. Its existing tenant-membership and owner checks are preserved. The `WITH CHECK` clause now additionally requires:
+
+1. the selected `tree_version_id` to resolve to a tree owned by the session tenant;
+2. the `current_node_id` to belong to that exact tree version.
+
+The migration does not rewrite rows and does not change grants. It is branch-local and has not been applied to Supabase Production.
+
+The disposable two-tenant fixture was updated for both synthetic users:
+- cross-tenant `current_node_id` UPDATE must now be rejected;
+- INSERT using another tenant's tree version/node must be rejected;
+- INSERT using the actor's own version but another version's node must be rejected.
+
+The existing characterization that a same-tenant owner can update `status` directly remains intentionally unchanged. That is a separate RPC-only contract decision and is not silently altered by this migration.
+
+## Validation status at publication
+
+- Static review of the migration and fixture: completed.
+- QIMA CI / PostgreSQL 16 and 17.6: awaiting the new branch run.
+- CodeQL: awaiting the new branch run.
+- No local PostgreSQL execution was available in this pass; no SQL pass is claimed before CI.
+- Previous baseline: QIMA CI #2437 and CodeQL #2359 passed before this new migration.
+
+## Safety
+
+No Supabase Production data/schema, migration application, secret, grant, persistent RLS policy, or configuration was changed. The policy replacement exists only as an unapplied migration on this draft SECURITY branch. No Production deployment, PR merge, force-push, or protection-rule change was performed.
+
+## Next step
+
+Run the new disposable fixture on PostgreSQL 16 and 17.6. If the RLS subqueries or policy replacement fail, correct the branch-only migration and re-run. If they pass, separately request the decision on whether direct UPDATE/DELETE of `dt_sessions` should be revoked in favor of RPC-only state transitions.
