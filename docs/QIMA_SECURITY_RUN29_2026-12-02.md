@@ -108,3 +108,6 @@ This is a characterization test, not a claim that Production history can be dele
 - Fixture commit: `c12e4d0ce389ce343fcec7ecd44c829c7b4bebb5`
 - The expected behavior is deliberately asserted as a characterization of the current disposable schema; if it does not occur, the test will fail rather than infer a cascade.
 - No Production grants, policies, rows, migrations, secrets, or deployments were changed.
+
+
+The cascade characterization restores the fixture owner role before issuing the REVOKE that reinstates the migration's explicit history-table ACLs. This avoids attempting a privilege-management statement as the authenticated test role. The correction is in commit `afd1529295d118835173d4614ab2e8c612bf212f`; the fresh CI must validate the complete fixture.
