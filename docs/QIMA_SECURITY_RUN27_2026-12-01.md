@@ -244,3 +244,32 @@ Source review found a concrete repository-level capability that needs an explici
 This establishes a code/migration-level write capability in the repository contract, not a verified Production exposure. The new synthetic fixture characterizes it; no Production grant, policy, data, or migration was changed. The decision whether all session state changes must be RPC-only is left open rather than silently changing the policy.
 
 The corrected write-boundary fixture is awaiting a fresh QIMA CI run. No vulnerability is declared confirmed in Supabase Production.
+
+
+
+## Final closeout — session write-boundary characterization, QIMA CI #2431 — 2026-12-01 21:49 KST
+
+QIMA CI [#2431](https://github.com/meridane/QimaTrade-MVP/actions/runs/46639032699) on code/test HEAD `3d67e5fe903500df31b5058c934674565f15b6cf` completed **SUCCESS**.
+
+- Verify job `142615013952`: **476 Playwright tests passed**; npm audit, TypeScript, Next.js production build, Chromium/browser smoke tests, and the isolated QIMA security-contract fixture all succeeded.
+- The two-tenant fixture explicitly reports **PASS for tenant A** and **PASS for tenant B**: each authenticated identity sees only its own rows across all nine Decision Tree tables.
+- The write-boundary fixture confirms that SELECT-only configuration policies deny direct UPDATE on tenant, membership, tree, tree-version, node, and rule rows, and deny direct INSERT into trees and observations.
+- Under the fixture's explicitly modeled default DML grants, `dt_sessions_all` permits an authenticated owner to update their own session, including setting `current_node_id` to a node belonging to the other synthetic tenant and setting `status = 'completed'` directly without calling `dt_submit_answer`.
+- The same fixture confirms that the session policy still rejects changing the session tenant or user, and rejects an INSERT assigning another user as owner. A user cannot update another tenant's session.
+- `dt_transitions_all` permits an owner-scoped UPDATE only after the fixture temporarily broadens its DML ACL; the canonical security migration's explicit DML revokes remain present. Cross-tenant and another-user session reassignment are rejected by WITH CHECK.
+- The fixture ends with ROLLBACK and runs in the isolated `qima_dt_rls_test` database, which the runner drops and verifies absent.
+- PostgreSQL 16 CREATE_OFFER integration job `142615013898`: **SUCCESS**.
+- PostgreSQL 17.6 compatibility job `142615013386`: **SUCCESS**.
+- CodeQL [#2353](https://github.com/meridane/QimaTrade-MVP/actions/runs/46639032647): **SUCCESS**.
+- Vercel Preview for the code/documentation branch HEAD: **SUCCESS**.
+- Prepared-transaction harness jobs with injected setup/cleanup failures retain their expected FAILURE conclusions; their independent blocking assertions are SUCCESS. The skipped-result harness is SKIPPED as designed and its assertion is SUCCESS.
+
+### Session-write decision boundary
+
+The result confirms a repository-level capability in the migration/policy contract under the fixture's modeled grants; it is not evidence of a live Production grant or an observed Production exploit.
+
+Source review of `lib/decision-tree/server.ts` found direct session INSERT and SELECT operations, while answer/product-selection writes go through `dt_submit_answer` / `dt_select_product_master`. No direct session UPDATE call site was found in that file. The `dt_submit_answer` RPC performs revision, node, rule, status, membership, and transaction checks that a direct table UPDATE bypasses.
+
+A product/security decision is still required: should authenticated users be allowed to update their own `dt_sessions` rows directly, or should session state be RPC-only? If RPC-only is confirmed, a narrowly scoped additive migration could revoke UPDATE/DELETE on `dt_sessions` from `authenticated` while preserving the INSERT path used by session creation and SELECT access. No such migration or policy change has been made.
+
+The synthetic result is recorded as a **confirmed repository/fixture behavior with Production exposure unverified**, not as a confirmed Production vulnerability. No Production data, migration, secret, grant, RLS policy, or deployment was accessed or changed.
