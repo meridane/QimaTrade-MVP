@@ -16,7 +16,7 @@ const collectSessionQueries = (source: string) => {
   return queries;
 };
 
-test("Decision Tree session persistence keeps state writes behind the RPC boundary", () => {
+test("Decision Tree session persistence keeps state writes behind the RPC boundary across app entry points", () => {
   const serverSource = readSource("lib/decision-tree/server.ts");
   const sessionTreeSource = readSource("lib/decision-tree/session-tree.ts");
   const sessionRouteSource = readSource("app/api/decision-tree/session/route.ts");
@@ -26,6 +26,11 @@ test("Decision Tree session persistence keeps state writes behind the RPC bounda
   const answerRouteSource = readSource("app/api/decision-tree/answer/route.ts");
   const selectProductRouteSource = readSource(
     "app/api/decision-tree/select-product/route.ts",
+  );
+  const productsRouteSource = readSource("app/api/decision-tree/products/route.ts");
+  const decisionTreePageSource = readSource("app/decision-tree/page.tsx");
+  const serviceProviderPageSource = readSource(
+    "app/decision-tree/service-provider/page.tsx",
   );
 
   const sessionQueries = collectSessionQueries(serverSource);
@@ -61,6 +66,9 @@ test("Decision Tree session persistence keeps state writes behind the RPC bounda
     serviceProviderSessionRouteSource,
     answerRouteSource,
     selectProductRouteSource,
+    productsRouteSource,
+    decisionTreePageSource,
+    serviceProviderPageSource,
   ].join("\n");
   expect(/\.from\(\s*(["'])dt_sessions\1\s*\)/.test(routeSources)).toBe(false);
 });
