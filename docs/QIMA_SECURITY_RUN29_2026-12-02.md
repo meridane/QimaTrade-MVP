@@ -111,3 +111,15 @@ This is a characterization test, not a claim that Production history can be dele
 
 
 The cascade characterization restores the fixture owner role before issuing the REVOKE that reinstates the migration's explicit history-table ACLs. This avoids attempting a privilege-management statement as the authenticated test role. The correction is in commit `afd1529295d118835173d4614ab2e8c612bf212f`; the fresh CI must validate the complete fixture.
+
+
+## Latest validation checkpoint — 2026-12-02
+
+The run associated with the first same-tenant alternate-version fixture, QIMA CI [#2449](https://github.com/meridane/QimaTrade-MVP/actions/runs/46698793017), failed in the Verify fixture before reaching the new same-tenant assertions. Exact failure: the tenant A visibility assertion still expected one tree version after the fixture added a second version. The expected counts were corrected for both tenants (2 versions, 3 nodes). The independent CREATE_OFFER PostgreSQL 16/17.6 jobs from #2449 were still running at the next poll; no result is claimed for the corrected fixture from that run.
+
+The current SECURITY HEAD is `31a8ab7dad11028436dbd10a1d8f6a66852efc3e`. Its fresh runs are:
+- QIMA CI [#2456](https://github.com/meridane/QimaTrade-MVP/actions/runs/46699938614): PENDING, no jobs published at the last check.
+- CodeQL [#2378](https://github.com/meridane/QimaTrade-MVP/actions/runs/46699938388): IN PROGRESS.
+- Vercel: FAILURE with the provider's build-rate-limit response; this is not evidence of an application build error.
+
+The fixture now additionally characterizes owner DELETE of `dt_sessions` after restoring the explicit direct-DML revokes on `dt_observations` and `dt_transitions`, then checks physical child rows as the disposable fixture owner. This test is not yet executed by CI and is not a Production finding.
