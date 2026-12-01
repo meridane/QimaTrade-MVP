@@ -81,3 +81,12 @@ Source review of `supabase/migrations/20260901090000_security_gate_dt_v1.sql` fo
 A concurrent membership deletion may therefore commit after the first membership check while the RPC is waiting for the session row, after which the function may continue using the earlier authorization result. This is a **TOCTOU race hypothesis from source inspection**, not a confirmed vulnerability and not evidence of Production exploitation.
 
 Recommended next non-production step: build a deterministic two-session PostgreSQL regression using a synthetic session-row lock, revoke the exact membership while the RPC is blocked, then verify that the RPC fails closed without changing revision/observations/transitions. If reproduced, add a branch-local additive migration that rechecks and takes `FOR KEY SHARE` on the exact membership after acquiring the session lock, plus the regression. Do not alter Production or infer its current deployed migration state.
+
+
+## CI #46586464415 failure diagnosis and fixture correction — 2026-12-01
+
+- The current SECURITY branch run was re-read from GitHub. QIMA CI [#46586464415](https://github.com/meridane/QimaTrade-MVP/actions/runs/46586464415) completed **FAILURE** in the Verify job; the isolated CREATE_OFFER PostgreSQL 16 and PostgreSQL 17.6 jobs both completed **SUCCESS**. CodeQL [#46586464414](https://github.com/meridane/QimaTrade-MVP/actions/runs/46586464414) completed **SUCCESS**.
+- The failing step was the isolated QIMA security-contract fixture. Its PostgreSQL parser reported `syntax error at or near "declare"` in `supabase/fixtures/qima_product_request_publish_rpc_tests.sql`.
+- Root cause was a malformed closing dollar-quote introduced with the RPC-owner assertion: the preceding anonymous `DO $$` block had been changed from `$$;` to `$;`. The next `DO` block's `DECLARE` was consequently parsed in the wrong context. This is a test-fixture syntax defect, not an application/RPC authorization failure.
+- Corrected only that delimiter to `$$;` in commit 21b594d84fbbecb938260920772ef7820d591b35. The catalog assertion itself is unchanged. A fresh PR-triggered QIMA CI run is required before claiming the fixture or the owner-boundary assertion passes.
+- No migration, application code, Production data/schema, secret, grant, RLS policy, deployment, merge, force-push, or protection rule was changed.
