@@ -68,3 +68,14 @@ The 8-callback p50 is effectively flat and slightly higher. The larger fixtures 
 
 - No Supabase Production data/schema, migration, secret, grant, RLS policy, or persistent configuration was changed.
 - No Production deployment, PR merge, force-push, or branch-protection change was performed.
+
+
+## Final CI closeout — QIMA CI #2413 — 2026-12-01 KST
+
+- Re-read the completed jobs for QIMA CI [#2413](https://github.com/meridane/QimaTrade-MVP/actions/runs/46556603227) on code/test commit `0eaa5da7da33e9f044b1dd7fa68813cb41ccdf92`: the overall run is **SUCCESS**. Verify is **SUCCESS** with **441/441 Playwright tests passed (37.0 s)**; npm audit, TypeScript, Next.js production build, Chromium installation, browser tests and the isolated QIMA security-contract fixture all passed.
+- PostgreSQL 16 integration and PostgreSQL 17.6 compatibility jobs both completed **SUCCESS**. Their full CREATE_OFFER integration/concurrency, replay, bootstrap/catalog, runner privilege, legacy-message RLS and function EXECUTE ACL steps completed without unexpected failed steps.
+- The prepared-transaction setup-failure and cleanup-failure jobs retain their injected **FAILURE** conclusions by design. The separate assertions that validate those expected outcomes completed **SUCCESS**. The skipped-result harness is **SKIPPED** as designed, and its blocking assertion completed **SUCCESS**. No unexpected failing or pending job remains in #2413.
+- CodeQL [#2335](https://github.com/meridane/QimaTrade-MVP/actions/runs/46556603369) is **SUCCESS**. Vercel Preview for code commit `0eaa5da7` is **SUCCESS**; Vercel Preview for the documentation HEAD `09088616` is also **SUCCESS**.
+- The three `[QIMA_AST_BASELINE]` samples are confirmed in the Verify log: 8 callbacks (detector p50/p95 0.287/0.340 ms), 24 callbacks (0.638/0.909 ms), and 48 callbacks (1.204/1.559 ms), each using 20 measured samples after 3 warm-ups. These remain synthetic detector measurements, not application or database latency measurements.
+- The earlier baseline and optimized runs used separate hosted runners; comparisons are directional only. No timing threshold or application-runtime optimization is claimed.
+- This closeout changes documentation only. No Supabase Production data/schema, migration, secret, grant, RLS policy or persistent configuration was changed. No Production deployment, PR merge, force-push or branch-protection change was performed.
