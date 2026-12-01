@@ -77,3 +77,17 @@ This isolates the exact `node.tree_version_id = session.tree_version_id` conditi
 - Validation: pending fresh QIMA CI on the updated SECURITY branch; no PostgreSQL pass is claimed before that run.
 - All rows, JWT claims, and grants remain synthetic and inside the disposable fixture transaction ending in ROLLBACK.
 - No Supabase Production data/schema, migration application, secret, grant, persistent policy, deployment, merge, force-push, or protection rule was changed.
+
+
+## Same-tenant version fixture count correction — 2026-12-02
+
+The first CI execution after adding a second published version per tenant failed in the earlier read-visibility assertions: the fixture still expected one tree version and two nodes per tenant. The new synthetic setup correctly exposes two versions and three nodes per tenant under the tenant-scoped SELECT policy.
+
+- Failing run: QIMA CI #2449, Verify job `142826169410`.
+- Exact assertion: `tenant A can see 2 tree versions, expected 1`; the fixture stopped before reaching the new same-tenant mismatch assertions.
+- This was a fixture expectation error, not a migration or application failure.
+- Corrected both tenants' expected counts to 2 tree versions and 3 nodes.
+- Corrected fixture commit: `1b17db727799cc113eb368d3397e3100fdd9e0f1`.
+- PostgreSQL 16 and 17.6 jobs from #2449 were still running at correction time; no result from them is attributed to the corrected fixture.
+- Fresh validation is required. No PostgreSQL pass is claimed for the corrected same-tenant test yet.
+- All data remains synthetic in the disposable fixture transaction. No Supabase Production changes were made.
