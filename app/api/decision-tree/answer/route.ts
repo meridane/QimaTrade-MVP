@@ -2,13 +2,24 @@ import { NextRequest, NextResponse } from "next/server";
 import { getProductMastersForNode, loadSession, submitAnswer } from "@/lib/decision-tree/server";
 import { loadTreeForSession } from "@/lib/decision-tree/session-tree";
 
+const canonicalUuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function badRequest(message: string) {
   return NextResponse.json({ error: message }, { status: 400 });
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    let parsedBody: unknown;
+    try {
+      parsedBody = await request.json();
+    } catch {
+      return badRequest("Invalid answer command");
+    }
+    if (!parsedBody || typeof parsedBody !== "object" || Array.isArray(parsedBody)) {
+      return badRequest("Invalid answer command");
+    }
+    const body = parsedBody as Record<string, unknown>;
     const sessionId = typeof body.sessionId === "string" ? body.sessionId : "";
     const nodeId = typeof body.nodeId === "string" ? body.nodeId : "";
     const field = body.field === "category" || body.field === "subcategory" ? body.field : "";
@@ -16,7 +27,14 @@ export async function POST(request: NextRequest) {
     const expectedRevision = Number.isInteger(body.expectedRevision) ? body.expectedRevision : -1;
     const clientCommandId = typeof body.clientCommandId === "string" ? body.clientCommandId : "";
 
-    if (!sessionId || !nodeId || !field || !value || expectedRevision < 0 || !clientCommandId) {
+    if (
+      !canonicalUuidPattern.test(sessionId)
+      || !canonicalUuidPattern.test(nodeId)
+      || !field
+      || !value
+      || expectedRevision < 0
+      || !canonicalUuidPattern.test(clientCommandId)
+    ) {
       return badRequest("Invalid answer command");
     }
 
