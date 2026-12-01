@@ -3,11 +3,18 @@ import { readFileSync } from "node:fs";
 
 const readSource = (path: string) => readFileSync(path, "utf8");
 
-const collectSessionQueries = (source: string) =>
-  source
-    .split('.from("dt_sessions")')
-    .slice(1)
-    .map((query) => query.split(";")[0]);
+const collectSessionQueries = (source: string) => {
+  const queries: string[] = [];
+  const matcher = /\.from\(\s*(["'])dt_sessions\1\s*\)/g;
+  let match: RegExpExecArray | null;
+
+  while ((match = matcher.exec(source)) !== null) {
+    const end = source.indexOf(";", matcher.lastIndex);
+    queries.push(source.slice(matcher.lastIndex, end === -1 ? source.length : end));
+  }
+
+  return queries;
+};
 
 test("Decision Tree session persistence keeps state writes behind the RPC boundary", () => {
   const serverSource = readSource("lib/decision-tree/server.ts");
@@ -55,5 +62,17 @@ test("Decision Tree session persistence keeps state writes behind the RPC bounda
     answerRouteSource,
     selectProductRouteSource,
   ].join("\n");
-  expect(routeSources).not.toContain('.from("dt_sessions")');
+  expect(/\.from\(\s*(["'])dt_sessions\1\s*\)/.test(routeSources)).toBe(false);
+});
+
+
+test("session query scanner recognizes both single- and double-quoted table names", () => {
+  const source = [
+    'client.from("dt_sessions").select("id");',
+    "client.from('dt_sessions').update({ status: \"completed\" });",
+  ].join("\\n");
+
+  const queries = collectSessionQueries(source);
+  expect(queries).toHaveLength(2);
+  expect(queries.some((query) => query.includes(".update("))).toBe(true);
 });
