@@ -7,7 +7,7 @@ Repair the disposable security-fixture runner after the first attempt to run its
 - Repository: `meridane/QimaTrade-MVP`
 - Mission branch: `work/qima-security-error-boundary-20261127-0441`
 - Code commit: `7372aa79cb8f9b2f2e0113fe9e3337598b06a90d`
-- PR #27 head: `7372aa79cb8f9b2f2e0113fe9e3337598b06a90d`
+- PR #27 documentation HEAD: `c6dd84e40e70504798892483b81ed3dc089109c6`
 - PR #26 remains OPEN / DRAFT / not merged at `61002cb21aaa738a7f018794ab84bff41a2c6eb2`.
 
 ## Initial repository and canonical-register check
@@ -53,12 +53,14 @@ The two runs now use distinct Compose project names, so their containers, networ
 
 The commit diff is limited to the project-name selection in the runner.
 
+A local shell smoke check exercised the two image-to-project-name mappings and confirmed both generated names contain only Compose-allowed characters. The case fragment also passed `sh -n`. This is not a substitute for executing the full Docker fixture.
+
 ## New validation
 
-- QIMA CI [#2467](https://github.com/meridane/QimaTrade-MVP/actions/runs/46720365823) is IN PROGRESS on `7372aa79`.
-- At the last check, the Verify, PostgreSQL 16 and PostgreSQL 17.6 jobs were active; the prepared-transaction assertion jobs were progressing as expected.
-- CodeQL [#2389](https://github.com/meridane/QimaTrade-MVP/actions/runs/46720365952) is IN PROGRESS.
-- Vercel Preview is PENDING.
+- QIMA CI [#2467](https://github.com/meridane/QimaTrade-MVP/actions/runs/46720365823) remains IN PROGRESS on code commit `7372aa79`.
+- At the latest check, the Verify, PostgreSQL 16 and PostgreSQL 17.6 jobs were still active. The prepared-transaction assertion jobs completed SUCCESS; the injected setup/cleanup failure jobs concluded FAILURE by design, and the skipped-result job was SKIPPED by design.
+- CodeQL [#2389](https://github.com/meridane/QimaTrade-MVP/actions/runs/46720365952) completed SUCCESS on `7372aa79`.
+- Vercel Preview for code commit `7372aa79` is SUCCESS. The later documentation-only PR #27 head `c6dd84e4` has a separate Preview still PENDING.
 
 No success is attributed to the corrected dual-version fixture until #2467 completes and its Verify log confirms both Compose projects and fixture assertions.
 
