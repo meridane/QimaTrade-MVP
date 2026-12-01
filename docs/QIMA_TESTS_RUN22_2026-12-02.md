@@ -48,3 +48,16 @@ This is a source-level architecture guard, not a runtime authorization test. The
 - No Production deployment, merge, force-push, or protection-rule change.
 - The generic `ActionContext.idempotencyKey` persistence/lifetime contract remains a product decision and was not changed.
 - Keep PR #28 in Draft pending broader review and the remaining product decision.
+
+
+## Session query scanner hardening — 2026-12-02
+
+A review of the source-contract test found that its table-call collector matched only the exact double-quoted spelling `.from("dt_sessions")`. A future direct write using a single-quoted table literal could therefore evade the guard.
+
+The test now uses a whitespace-tolerant regular expression that recognizes both single- and double-quoted `dt_sessions` literals, and applies the same matcher to the inspected API route sources. A focused synthetic test verifies that the scanner detects both quote styles and captures a direct `.update()` chain.
+
+- Test path: `tests/e2e/decision-tree-session-write-boundary.spec.ts`
+- Test commit: `c5b6649b8461f31b89bc47d7266170f54d7454b6`
+- Validation: pending fresh QIMA CI; no pass is claimed before the Verify job completes.
+- This remains a source-level regression guard and does not replace the PostgreSQL RLS/grant fixture.
+- No runtime code, Supabase schema/data, grants, policies, secrets, Production deployment, merge, force-push, or protection rule was changed.
