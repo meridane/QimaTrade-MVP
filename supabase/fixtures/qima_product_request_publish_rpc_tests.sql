@@ -20,7 +20,7 @@ begin
     raise exception 'anon role unexpectedly inherits EXECUTE on the product-request publish RPC';
   end if;
 end;
-$;
+$$;
 
 -- The SECURITY DEFINER entry point must not be owned by a client-facing role
 -- or by a role inherited by anon/authenticated. Pin its function-local path.
