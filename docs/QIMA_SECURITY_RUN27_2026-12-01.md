@@ -136,3 +136,63 @@ A later status refresh confirmed:
 - Vercel Preview Comments on documentation HEAD `c31748f9`: **SUCCESS**.
 - QIMA CI [#46615009155](https://github.com/meridane/QimaTrade-MVP/actions/runs/46615009155) remains **IN PROGRESS**. In Verify, npm audit, TypeScript, Next.js production build, Chromium installation, and browser smoke tests are **SUCCESS**. The isolated QIMA security-contract fixture is currently **IN PROGRESS**. PostgreSQL 16 and PostgreSQL 17.6 jobs are also still **IN PROGRESS**.
 - The new `dt_has_tenant_access` ACL/RLS catalog assertion is part of the active fixture step; its result is not yet available and is not claimed as PASS.
+
+
+## Final validation of the two-function ACL and nine-policy catalog assertions — 2026-12-01
+
+The earlier checkpoint for QIMA CI #466150 is now closed:
+
+- QIMA CI [#46615009155](https://github.com/meridane/QimaTrade-MVP/actions/runs/46615009155): **SUCCESS**.
+- Verify: **476 Playwright tests passed (38.8 s)**; npm audit, TypeScript, Next.js production build, Chromium, and the isolated QIMA security-contract fixture all succeeded.
+- The fixture log explicitly reports the dt_submit_answer SECURITY DEFINER / owner / fixed search_path / EXECUTE ACL assertion as PASS.
+- The fixture log explicitly reports the dt_has_tenant_access SECURITY DEFINER / owner / fixed search_path / least-privilege EXECUTE ACL, authenticated BYPASSRLS denial, and nine Decision Tree RLS policy catalog assertions as PASS.
+- PostgreSQL 16 and PostgreSQL 17.6 jobs both completed SUCCESS. Their final CREATE_OFFER runner privilege characterization, legacy offers RLS checks, wrapper-owner/membership regressions, and seven-function EXECUTE ACL regressions all completed successfully.
+- CodeQL [#46615009140](https://github.com/meridane/QimaTrade-MVP/actions/runs/46615009140): **SUCCESS**.
+- The prepared-transaction harness jobs with expected injected setup/cleanup failures are intentionally concluded as FAILURE; their separate assertions are SUCCESS. The skipped-result harness is SKIPPED as expected and its assertion is SUCCESS.
+
+The successful catalog assertions inspect only the disposable fixture. They do not establish the live Supabase Production function owners, grants, RLS policies, role attributes, or row visibility.
+
+## New functional two-tenant RLS visibility regression
+
+Added:
+
+supabase/fixtures/qima_dt_tenant_rls_visibility.sql
+
+The fixture creates two synthetic users and two separate tenants, each with a complete Decision Tree graph and runtime history. It grants SELECT only to the disposable authenticated role, sets request.jwt.claim.sub for each user, and executes assertions while actually running as authenticated.
+
+For each user, it verifies exact visibility counts across all nine tables:
+
+- dt_tenants: 1 row.
+- dt_memberships: 1 row.
+- dt_trees: 1 row.
+- dt_tree_versions: 1 row.
+- dt_nodes: 2 rows.
+- dt_rules: 1 row.
+- dt_sessions: 1 row.
+- dt_observations: 1 row.
+- dt_transitions: 1 row.
+
+It also calls dt_has_tenant_access for both tenant IDs and requires own-tenant access to be true and the other tenant's access to be false.
+
+The fixture's SELECT grants, synthetic users, tenant rows, claims, and test assertions are wrapped in one transaction ending in ROLLBACK. This tests policy evaluation under two authenticated identities in a disposable PostgreSQL database; it does not inspect or modify Production.
+
+The runner now creates a second clean database, qima_dt_rls_test, applies the canonical Decision Tree migration sequence, executes the two-tenant fixture, drops the database with FORCE, and verifies that no database with that name remains. The existing concurrency fixture remains isolated in qima_dt_submit_test and is not reused or modified by the new visibility scenario.
+
+Commits:
+- 18f6b2259326e7e23fe2ea0deadb5ecb6ad5d1d6 — add the two-tenant functional RLS visibility fixture.
+- 2def499d591b8e8f3dd25621e8205241defe19a3 — integrate the fixture into the SECURITY runner with explicit database cleanup checks.
+
+Static review before CI:
+- All 80 UUID literals in the new fixture match the canonical UUID shape.
+- The new database is independent from the existing concurrency database.
+- No application migration, Production grant, RLS policy, secret, or data was changed.
+
+Validation of the new fixture and runner is pending the fresh QIMA CI triggered by code/test commit 2def499d. No PASS is claimed for the two-user visibility assertions until that run executes the fixture successfully.
+
+## Current branch status and limitations
+
+- SECURITY code/test commit: 2def499d591b8e8f3dd25621e8205241defe19a3.
+- SECURITY documentation is being appended on the same isolated branch; the canonical function register is unchanged.
+- The previous code/test commit c2bb9d86 is validated by QIMA CI #466150 and CodeQL #2348.
+- The current SECURITY branch's Vercel combined status at the previous documentation HEAD reported the provider build-rate-limit failure. This is a Preview capacity issue, not evidence of an application build failure.
+- No Production database access, Production migration, data, secret, grant, RLS policy, Production deployment, PR merge, force-push, or branch-protection change occurred.
