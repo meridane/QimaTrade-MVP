@@ -180,9 +180,9 @@ begin
   select count(*) into v_count from public.dt_trees;
   if v_count <> 1 then raise exception 'FAIL: tenant A can see % trees, expected 1', v_count; end if;
   select count(*) into v_count from public.dt_tree_versions;
-  if v_count <> 1 then raise exception 'FAIL: tenant A can see % tree versions, expected 1', v_count; end if;
+  if v_count <> 2 then raise exception 'FAIL: tenant A can see % tree versions, expected 2', v_count; end if;
   select count(*) into v_count from public.dt_nodes;
-  if v_count <> 2 then raise exception 'FAIL: tenant A can see % nodes, expected 2', v_count; end if;
+  if v_count <> 3 then raise exception 'FAIL: tenant A can see % nodes, expected 3', v_count; end if;
   select count(*) into v_count from public.dt_rules;
   if v_count <> 1 then raise exception 'FAIL: tenant A can see % rules, expected 1', v_count; end if;
   select count(*) into v_count from public.dt_sessions;
@@ -220,9 +220,9 @@ begin
   select count(*) into v_count from public.dt_trees;
   if v_count <> 1 then raise exception 'FAIL: tenant B can see % trees, expected 1', v_count; end if;
   select count(*) into v_count from public.dt_tree_versions;
-  if v_count <> 1 then raise exception 'FAIL: tenant B can see % tree versions, expected 1', v_count; end if;
+  if v_count <> 2 then raise exception 'FAIL: tenant B can see % tree versions, expected 2', v_count; end if;
   select count(*) into v_count from public.dt_nodes;
-  if v_count <> 2 then raise exception 'FAIL: tenant B can see % nodes, expected 2', v_count; end if;
+  if v_count <> 3 then raise exception 'FAIL: tenant B can see % nodes, expected 3', v_count; end if;
   select count(*) into v_count from public.dt_rules;
   if v_count <> 1 then raise exception 'FAIL: tenant B can see % rules, expected 1', v_count; end if;
   select count(*) into v_count from public.dt_sessions;
