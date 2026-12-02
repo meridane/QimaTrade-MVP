@@ -103,6 +103,7 @@ compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_dt_submit_answer_security_assertions.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_dt_submit_answer_seed.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_dt_select_product_master_behavior.sql
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_dt_submit_answer_revision_overflow.sql
 QIMA_SECURITY_COMPOSE_PROJECT_NAME="$COMPOSE_PROJECT_NAME" \
   QIMA_SECURITY_COMPOSE_FILE="$COMPOSE_FILE" \
   sh tests/sql/test-dt-select-product-master-membership-revocation-race.sh
