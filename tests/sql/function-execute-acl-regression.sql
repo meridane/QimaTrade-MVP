@@ -100,6 +100,7 @@ DECLARE
   v_owner_oid oid;
   v_expected_security_definer boolean[] := ARRAY[true, false, true, true, true, true, true, true];
   v_is_security_definer boolean;
+  v_function_volatility text;
   v_has_pinned_search_path boolean;
   v_index integer := 0;
   v_function_oids oid[] := ARRAY[
@@ -165,8 +166,9 @@ BEGIN
     END IF;
 
     SELECT p.prosecdef,
+           p.provolatile::text,
            COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=public']
-      INTO v_is_security_definer, v_has_pinned_search_path
+      INTO v_is_security_definer, v_function_volatility, v_has_pinned_search_path
       FROM pg_proc p
      WHERE p.oid = v_function_oid;
 
@@ -174,6 +176,11 @@ BEGIN
       RAISE EXCEPTION 'Fixture security mode mismatch on %; expected SECURITY %',
         v_function_oid::regprocedure,
         CASE WHEN v_expected_security_definer[v_index] THEN 'DEFINER' ELSE 'INVOKER' END;
+    END IF;
+
+    IF v_function_oid = 'public.get_action_definition_v1(text,integer)'::regprocedure::oid
+      AND v_function_volatility IS DISTINCT FROM 's' THEN
+      RAISE EXCEPTION 'get_action_definition_v1 must remain STABLE on %', v_function_oid::regprocedure;
     END IF;
 
     IF NOT v_has_pinned_search_path THEN
@@ -227,6 +234,7 @@ DECLARE
   v_public_or_anon_execute boolean;
   v_expected_security_definer boolean[] := ARRAY[true, false, true, true, true, true, true, true];
   v_is_security_definer boolean;
+  v_function_volatility text;
   v_has_pinned_search_path boolean;
   v_index integer := 0;
   v_function_oids oid[] := ARRAY[
@@ -296,8 +304,9 @@ BEGIN
     END IF;
 
     SELECT p.prosecdef,
+           p.provolatile::text,
            COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=public']
-      INTO v_is_security_definer, v_has_pinned_search_path
+      INTO v_is_security_definer, v_function_volatility, v_has_pinned_search_path
       FROM pg_proc p
      WHERE p.oid = v_function_oid;
 
@@ -305,6 +314,11 @@ BEGIN
       RAISE EXCEPTION 'Function security mode changed on %; expected SECURITY %',
         v_function_oid::regprocedure,
         CASE WHEN v_expected_security_definer[v_index] THEN 'DEFINER' ELSE 'INVOKER' END;
+    END IF;
+
+    IF v_function_oid = 'public.get_action_definition_v1(text,integer)'::regprocedure::oid
+      AND v_function_volatility IS DISTINCT FROM 's' THEN
+      RAISE EXCEPTION 'get_action_definition_v1 must remain STABLE on %', v_function_oid::regprocedure;
     END IF;
 
     IF NOT v_has_pinned_search_path THEN
