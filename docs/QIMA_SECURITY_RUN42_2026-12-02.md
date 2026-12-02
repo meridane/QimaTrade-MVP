@@ -85,3 +85,11 @@ The runner now checks that the behavior fixture exists and executes it after the
 - CodeQL #2417 (`46826375563`) on the prior runner commit completed **SUCCESS**.
 - QIMA CI #2496 (`46826628828`) on `2256ae2b` is **PENDING** with no jobs published at the latest read. CodeQL #2418 (`46826628841`) is **IN PROGRESS**. Vercel Preview is **PENDING**.
 - Older QIMA CI #2494 (`46826360526`) on fixture-only commit `c5143a3f` remains **IN PROGRESS**. That commit added the behavior fixture before the runner was wired to execute it; therefore #2494 cannot validate the new behavior assertions. The next relevant result is #2496, which includes both the fixture and runner integration.
+
+
+## SQL fixture syntax correction — 2026-12-02
+
+- QIMA CI #2496 (run `46826628828`) completed with the SECURITY fixture step failing on PostgreSQL 16 at the mismatched-`p_user_id` negative assertion. The cause was an unescaped apostrophe in the test-only PL/pgSQL exception text (`another user's session`), producing a SQL syntax error before the RPC behavior assertion ran.
+- Corrected the diagnostic wording to `a session owned by another user` in `supabase/fixtures/qima_dt_select_product_master_behavior.sql`; no assertion condition, RPC call, grant, migration, or application behavior changed.
+- Correction commit: `409dc0783b9fb35d3a87ca77e4ac96757d671fb6`. A fresh QIMA CI run is required; the failed run does not establish any RPC authorization result for the new behavior fixture.
+- The PostgreSQL 16/17.6 CREATE_OFFER integration jobs in #2496 succeeded, but they do not substitute for the failed SECURITY fixture step. The intentionally failing prepared-transaction harness jobs and their successful assertion jobs remain expected.
