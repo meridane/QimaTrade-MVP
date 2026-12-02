@@ -66,3 +66,19 @@
 
 - No Supabase Production data, schema, migration, secret, grant, persistent RLS policy or configuration was changed.
 - No Production deployment, PR merge, force-push, branch-protection change, or cross-mission integration was performed.
+
+
+## Post-push validation snapshot — 2026-12-02 18:19 KST
+
+- The new code/test commit `22f27563` is now associated with QIMA CI #2504 (run ID 46850067908) and CodeQL #2425 (run ID 46850068107).
+- CodeQL #2425 is **SUCCESS**.
+- QIMA CI #2504 remains **IN PROGRESS**:
+  - TypeScript, dependency audit and Next.js production build: **SUCCESS**.
+  - Chromium installation: **SUCCESS**.
+  - Playwright browser tests: **IN PROGRESS**.
+  - Isolated QIMA SECURITY fixture: **PENDING**.
+  - PostgreSQL 16 and PostgreSQL 17.6 integration jobs: **IN PROGRESS**.
+  - Prepared-transaction setup/cleanup harness jobs report the injected failures by design; their separate blocking-assertion jobs are **SUCCESS**.
+- Vercel status for code/test commit `22f27563`: **SUCCESS**. Vercel Preview for this documentation-only HEAD is **PENDING**.
+- PR #27 now points to documentation HEAD `c3d82109`; its code/test parent remains `22f27563`. The branch is 402 commits ahead of PR #26, 0 behind, and changes 83 files.
+- The new helper identity assertions are not yet marked PASS. Do not transfer the #2503 result to this later test commit.
