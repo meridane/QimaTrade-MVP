@@ -99,3 +99,14 @@ No cross-mission integration, rebase, cherry-pick, force-push or base change was
 - PR #26 remains OPEN / DRAFT / not merged / mergeable at the unchanged HEAD `61002cb21aaa738a7f018794ab84bff41a2c6eb2`; its QIMA CI #2036, CodeQL #1962 and Vercel statuses remain SUCCESS.
 - Recomputed comparisons against PR #26: SECURITY 377 ahead / 0 behind (72 changed files), TESTS 184 / 0 (18), QUALITY 201 / 0 (22), PERFORMANCE 156 / 0 (25). All six pairwise mission changed-file intersections remain empty.
 - This refresh changes documentation only. No application, test, SQL, Supabase or deployment behavior is changed.
+
+
+## Follow-up — malformed JSON test transport correction (2026-12-02 12:46 KST)
+
+- The first GitHub Actions run after Run39, QIMA CI [#2483](https://github.com/meridane/QimaTrade-MVP/actions/runs/46796069989), completed **FAILURE** in Verify while TypeScript, dependency audit, production build, Chromium installation, the isolated QIMA security fixture, PostgreSQL 16 and PostgreSQL 17.6 all succeeded. CodeQL [#2406](https://github.com/meridane/QimaTrade-MVP/actions/runs/46796069917) succeeded.
+- The only Playwright failure was `Decision Tree select-product route rejects malformed JSON with a client error`. The request used `data: "{"` with `content-type: application/json`; Playwright's API request encoded this as a valid JSON string value, so the route correctly returned the non-object-body error `sessionId and productMasterId are required`, not the malformed-JSON error. The production route behavior was not the cause of this assertion failure.
+- Corrected the test to send raw bytes with `data: Buffer.from("{")`, ensuring the HTTP body is genuinely malformed JSON. The non-object JSON matrix remains separate and unchanged.
+- Corrected test commit: `4752f49640c1ca840cae4915a2442bddb8b18c03` on SECURITY branch `work/qima-security-error-boundary-20261127-0441`.
+- A fresh PR-triggered QIMA CI and CodeQL run is required to validate the corrected test. No pass is claimed for the new raw-byte assertion yet.
+- The failure is a test-fixture transport/encoding mismatch, not evidence of a Decision Tree production vulnerability. No application code was changed in this follow-up.
+- No TESTS, QUALITY or PERFORMANCE branch was modified. No Supabase Production data/schema/migration, secret, grant, persistent RLS policy or persistent configuration was changed. No Production deployment, merge, force-push, branch-protection change or cross-mission integration was performed.
