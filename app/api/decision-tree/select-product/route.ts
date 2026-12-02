@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { selectProductMaster } from "@/lib/decision-tree/server";
 import { toPublicDecisionTreeSelectProductError } from "@/lib/decision-tree/select-product-public-errors";
 
+const canonicalUuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function badRequest(message: string) {
   return NextResponse.json({ error: message }, { status: 400 });
 }
@@ -25,6 +27,10 @@ export async function POST(request: NextRequest) {
 
     if (!sessionId || !productMasterId) {
       return badRequest("sessionId and productMasterId are required");
+    }
+
+    if (!canonicalUuidPattern.test(sessionId) || !canonicalUuidPattern.test(productMasterId)) {
+      return badRequest("sessionId and productMasterId must be valid UUIDs");
     }
 
     const result = await selectProductMaster(sessionId, productMasterId);

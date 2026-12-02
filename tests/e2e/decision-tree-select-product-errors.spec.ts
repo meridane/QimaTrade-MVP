@@ -59,3 +59,27 @@ test("Decision Tree select-product route rejects non-object JSON bodies", async 
     });
   }
 });
+
+test("Decision Tree select-product route rejects malformed UUID identifiers before Supabase access", async ({ request }) => {
+  const validPayload = {
+    sessionId: "77777777-7777-4777-8777-777777777777",
+    productMasterId: "88888888-8888-4888-8888-888888888888",
+  };
+  const invalidIdentifiers = [
+    ["sessionId", "not-a-uuid"],
+    ["sessionId", "77777777-7777-4777-8777-77777777777g"],
+    ["productMasterId", "not-a-uuid"],
+    ["productMasterId", "88888888-8888-4888-8888-88888888888g"],
+  ] as const;
+
+  for (const [field, value] of invalidIdentifiers) {
+    const response = await request.post("/api/decision-tree/select-product", {
+      data: { ...validPayload, [field]: value },
+    });
+
+    expect(response.status(), field).toBe(400);
+    expect(await response.json()).toEqual({
+      error: "sessionId and productMasterId must be valid UUIDs",
+    });
+  }
+});
