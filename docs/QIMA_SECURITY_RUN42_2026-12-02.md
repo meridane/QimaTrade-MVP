@@ -93,3 +93,11 @@ The runner now checks that the behavior fixture exists and executes it after the
 - Corrected the diagnostic wording to `a session owned by another user` in `supabase/fixtures/qima_dt_select_product_master_behavior.sql`; no assertion condition, RPC call, grant, migration, or application behavior changed.
 - Correction commit: `409dc0783b9fb35d3a87ca77e4ac96757d671fb6`. A fresh QIMA CI run is required; the failed run does not establish any RPC authorization result for the new behavior fixture.
 - The PostgreSQL 16/17.6 CREATE_OFFER integration jobs in #2496 succeeded, but they do not substitute for the failed SECURITY fixture step. The intentionally failing prepared-transaction harness jobs and their successful assertion jobs remain expected.
+
+
+## RLS dependency grants in the select-product behavior fixture — 2026-12-02
+
+- QIMA CI #2498 (run `46838668177`) executed 487/487 Playwright tests successfully; TypeScript, dependency audit and production build succeeded. CodeQL #2419 (`46838668355`) and Vercel Preview succeeded.
+- The disposable SECURITY fixture then reached the wrong-classification RPC case and failed with `permission denied for table dt_trees`. The real `dt_nodes` SELECT policy traverses `dt_tree_versions` and `dt_trees`; the synthetic `authenticated` role had SELECT on `dt_nodes` but not on those policy dependencies. This was a fixture privilege-model omission, not evidence of a production authorization bypass.
+- Added transaction-scoped SELECT grants on `public.dt_trees` and `public.dt_tree_versions` to the behavior fixture. The fixture ends with ROLLBACK; no migration, runtime code, or persistent grant changed.
+- Test-harness correction commit: `4a24b88c802e4905de0e6c29d50ca6d0976efbc3`. A fresh QIMA CI run is required to validate the corrected fixture on PostgreSQL 16 and 17.6. The PostgreSQL CREATE_OFFER jobs from #2498 were still in progress at the time of this correction and are not claimed as complete.
