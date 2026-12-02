@@ -69,3 +69,18 @@
 
 - No Supabase Production data, schema, migration, secret, grant, persistent RLS policy or configuration was changed.
 - No Production deployment, PR merge, force-push, branch-protection change, or cross-mission integration was performed.
+
+
+## Post-push validation snapshot — 2026-12-02 19:49 KST
+
+- Code/test commit `4b8215930bfed309fc643b213de0f2120e31889f`:
+  - CodeQL #2426 (run 46864530300): **SUCCESS**.
+  - Vercel Preview: **SUCCESS**.
+  - QIMA CI #2505 (run 46864530352): **IN PROGRESS**. The Verify job has completed TypeScript, dependency audit, production build, Chromium installation and browser smoke tests successfully; its isolated QIMA security-contract fixture is still **IN PROGRESS**. The PostgreSQL 16 and 17.6 CREATE_OFFER jobs are also still **IN PROGRESS**.
+  - The helper-owner assertion has not yet been marked PASS; no conclusion is inferred from earlier fixture runs.
+- Documentation commit `4b1f094852ea964dbbae10bb593d4ebe88c8f3be` is the current PR #27 branch HEAD before this snapshot:
+  - QIMA CI #2506 (run 46864649275): **PENDING**.
+  - CodeQL #2427 (run 46864649309): **IN PROGRESS**.
+  - Vercel Preview: **PENDING**.
+- The QIMA CI #2505 and #2506 runs are distinct; #2505 tests the code/test commit, while #2506 is associated with the later journal-only commit.
+- The branch remains 405 commits ahead of PR #26, 0 behind, 84 changed files; PR #27 is OPEN / DRAFT / mergeable.
