@@ -53,11 +53,10 @@ This is a source-level request-validation defect. It is not evidence of a Produc
 
 ## Validation of the new code/test HEAD
 
-Current branch code/test HEAD: `af7d56d1b29defe4b412d8b87cca9d8cf702a715`; current documentation HEAD: `700208fd43fa7ae1c8386ca5f916b8df2dce09d7`.
+Current code/test HEAD for this change: `af7d56d1b29defe4b412d8b87cca9d8cf702a715`. Subsequent commits on this branch are documentation-only and do not change the application code or tests.
 
-- PR #27 now points to documentation HEAD `700208fd`, remains OPEN / DRAFT / not merged / mergeable, with 375 commits and 72 changed files against its temporary validation base.
-- The new PR merge ref at the latest read is `4a155d8ab2c57762106076ee0c12d1d7b90f291f`.
-- No QIMA CI or CodeQL workflow run was visible yet for that new merge ref at the latest read.
+- PR #27 remains OPEN / DRAFT / not merged / mergeable and continues to target the temporary validation base, not `main`. Its latest branch tip is a documentation-only follow-up after the code/test HEAD above; no application files changed after `af7d56d1`.
+- No QIMA CI or CodeQL workflow run was visible yet for the new route-level body tests at the latest read.
 - Vercel Preview for the new HEAD is **PENDING**.
 - CodeQL #2405 SUCCESS applies to the prior select-product mapper/route HEAD, not the newly added malformed-body validation.
 - No local test run is claimed. The two new route-level tests remain unvalidated until the next GitHub Actions Verify result.
