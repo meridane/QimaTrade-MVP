@@ -121,4 +121,11 @@ test("Decision Tree answer error mapper preserves public codes and masks backend
     status: 500,
     message: "Unable to submit answer",
   });
+
+  for (const inheritedKey of ["constructor", "toString", "valueOf", "hasOwnProperty", "__proto__"]) {
+    expect(toPublicDecisionTreeAnswerError(new Error(inheritedKey)), inheritedKey).toEqual({
+      status: 500,
+      message: "Unable to submit answer",
+    });
+  }
 });
