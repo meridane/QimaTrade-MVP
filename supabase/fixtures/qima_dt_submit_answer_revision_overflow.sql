@@ -75,12 +75,6 @@ do $qima_revision_overflow_replay$
 declare
   v_replay jsonb;
   v_sqlstate text;
-  v_observations integer;
-  v_transitions integer;
-  v_overflow_observations integer;
-  v_revision integer;
-  v_status text;
-  v_current_node_id uuid;
 begin
   -- Idempotency must still win before the revision comparison and increment.
   v_replay := public.dt_submit_answer(
@@ -121,7 +115,23 @@ begin
         raise exception 'FAIL: expected SQLSTATE 22003 for int4 exhaustion, got %', v_sqlstate;
       end if;
   end;
+end
+$qima_revision_overflow_replay$;
 
+-- Inspect persistence as the disposable fixture owner after leaving the
+-- authenticated role. Do not grant clients direct history-table read access
+-- merely to make this assertion possible.
+reset role;
+
+do $qima_revision_overflow_persistence$
+declare
+  v_observations integer;
+  v_transitions integer;
+  v_overflow_observations integer;
+  v_revision integer;
+  v_status text;
+  v_current_node_id uuid;
+begin
   select count(*) into v_observations
   from public.dt_observations
   where session_id = '79797979-7979-4797-8797-797979797979'::uuid;
@@ -155,7 +165,6 @@ begin
   raise notice 'PASS: an existing idempotent answer replays before revision exhaustion is evaluated.';
   raise notice 'PASS: a new valid answer at INT_MAX raises SQLSTATE 22003 and leaves session, observation and transition state unchanged.';
 end
-$qima_revision_overflow_replay$;
+$qima_revision_overflow_persistence$;
 
-reset role;
 rollback;
