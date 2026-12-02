@@ -45,11 +45,11 @@
 
 ## Current validation for the new fixture
 
-- QIMA CI #2507 (run `46869672490`) on the initial fixture commit `ad9a1ea7`: **IN PROGRESS** at the last read.
+- QIMA CI #2507 (run `46869672490`) on the initial fixture commit `ad9a1ea7`: **IN PROGRESS** at the last read. Its browser job is still running; PostgreSQL 16 and 17.6 jobs are still in CREATE_OFFER compatibility steps. This run predates runner integration, so it cannot validate the new fixture execution.
 - QIMA CI #2508 (run `46869686151`) on the runner-integration commit: **PENDING / no jobs published** at the last read.
-- QIMA CI #2509 (run `46869780593`) on current code/test HEAD `f9d9c3a2`: **PENDING / no jobs published** at the last read.
-- CodeQL #2428 (run `46869672479`), #2429 (run `46869686167`) and #2430 (run `46869780523`) are **IN PROGRESS** at the last read.
-- Vercel for the new commits reports the provider's `build-rate-limit` failure. This is not a GitHub Actions, TypeScript, SQL or application test result.
+- QIMA CI #2509 (run `46869780593`) on code/test HEAD `f9d9c3a2`: **PENDING / no jobs published** at the last read.
+- CodeQL #2428 (run `46869672479`), #2429 (run `46869686167`) and #2430 (run `46869780523`) are all **SUCCESS**.
+- Vercel for the initial fixture commit `ad9a1ea7` is **SUCCESS**. The runner-integration commits `d4d4afb6` and `f9d9c3a2` report the provider's `build-rate-limit` failure. This is not a GitHub Actions, TypeScript, SQL or application test result.
 - No passing result is attributed to the revision-overflow fixture until QIMA CI #2509 completes and its Verify logs confirm the fixture ran. The prior 487/487 result belongs to the previous SECURITY code/test HEAD only.
 
 ## Other missions and isolation
