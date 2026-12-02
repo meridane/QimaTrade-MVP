@@ -75,3 +75,13 @@ The runner now checks that the behavior fixture exists and executes it after the
 - No Supabase Production data/schema, migration deployment, secret, grant, persistent RLS policy or configuration was changed.
 - The existing EXECUTE migration remains branch-local. New fixture grants and all synthetic rows are rolled back in the disposable test database.
 - No Production deployment, PR merge, force-push, rebase, cherry-pick, cross-mission merge or protection-rule change was performed.
+
+
+## Post-publication assertion hardening — 2026-12-02
+
+- Review of the positive RPC response assertion found that SQL's nullable `<>` could evaluate to NULL when a JSON field was missing, which PL/pgSQL would not treat as true in an IF condition. The four response-field comparisons now use `IS DISTINCT FROM`, so missing/null fields fail deterministically.
+- Test-only follow-up commit: `2256ae2bb30e2bf0a583cb97642db3882fe0b409` in `supabase/fixtures/qima_dt_select_product_master_behavior.sql`. No application code, migration or runner behavior changed in this follow-up.
+- QIMA CI #2495 (`46826375583`) on the prior runner commit was **CANCELLED before jobs were published** after the next commit superseded its HEAD; no test result is attributed to it.
+- CodeQL #2417 (`46826375563`) on the prior runner commit completed **SUCCESS**.
+- QIMA CI #2496 (`46826628828`) on `2256ae2b` is **PENDING** with no jobs published at the latest read. CodeQL #2418 (`46826628841`) is **IN PROGRESS**. Vercel Preview is **PENDING**.
+- Older QIMA CI #2494 (`46826360526`) on fixture-only commit `c5143a3f` remains **IN PROGRESS**. That commit added the behavior fixture before the runner was wired to execute it; therefore #2494 cannot validate the new behavior assertions. The next relevant result is #2496, which includes both the fixture and runner integration.
