@@ -91,3 +91,11 @@ The four file-set comparisons against PR #26 HEAD have zero pairwise intersectio
 3. Keep the session-history cascade decision blocked on product retention policy.
 4. Keep the four branches isolated; do not rebase, cherry-pick, merge PRs or change their base until diffs and CI are reviewed.
 5. No Production access is assumed. No Supabase Production data/schema, migration, secret, grant, membership, RLS policy, FK, deployment, merge, force-push or protection rule was changed.
+
+
+## Post-publication recheck
+
+- Documentation commit `2b79ddddf9e6b5abed00bc72996436e673a9fc1b` changes only this journal and has parent `2b58f56eb1cd0087338efcf18432575b2719f36e`.
+- PR #27 now points to `2b79dddd`, remains OPEN / DRAFT / not merged / mergeable=true, with 426 commits ahead and 2 behind its temporary base and 94 changed files. The earlier 425/93 snapshot above was measured immediately before this documentation commit.
+- No QIMA CI or CodeQL run is associated with this docs-only commit; the current workflow paths-ignore docs/**. No Vercel status was present at the recheck.
+- PR #26 remains unchanged at `61002cb21aaa738a7f018794ab84bff41a2c6eb2`, OPEN / DRAFT / not merged / mergeable=true.
