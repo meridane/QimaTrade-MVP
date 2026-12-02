@@ -53,10 +53,10 @@ This is a source-level request-validation defect. It is not evidence of a Produc
 
 ## Validation of the new code/test HEAD
 
-Current branch code/test HEAD: `af7d56d1b29defe4b412d8b87cca9d8cf702a715`.
+Current branch code/test HEAD: `af7d56d1b29defe4b412d8b87cca9d8cf702a715`; current documentation HEAD: `700208fd43fa7ae1c8386ca5f916b8df2dce09d7`.
 
-- PR #27 now points to `af7d56d1`, remains OPEN / DRAFT / not merged / mergeable, with 374 commits and 71 changed files against its temporary validation base.
-- The new PR merge ref at the latest read is `53ed8fc675d2dc7f18aecb8b7ae2464fde321001`.
+- PR #27 now points to documentation HEAD `700208fd`, remains OPEN / DRAFT / not merged / mergeable, with 375 commits and 72 changed files against its temporary validation base.
+- The new PR merge ref at the latest read is `4a155d8ab2c57762106076ee0c12d1d7b90f291f`.
 - No QIMA CI or CodeQL workflow run was visible yet for that new merge ref at the latest read.
 - Vercel Preview for the new HEAD is **PENDING**.
 - CodeQL #2405 SUCCESS applies to the prior select-product mapper/route HEAD, not the newly added malformed-body validation.
