@@ -124,7 +124,7 @@ begin
       'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid,
       'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab'::uuid
     );
-    raise exception 'FAIL: mismatched p_user_id selected another user's session';
+    raise exception 'FAIL: mismatched p_user_id selected a session owned by another user';
   exception when others then
     if sqlerrm <> 'SESSION_NOT_FOUND' then
       raise exception 'FAIL: expected SESSION_NOT_FOUND for mismatched p_user_id, got %', sqlerrm;
