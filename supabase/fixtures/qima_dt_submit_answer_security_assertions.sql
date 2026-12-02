@@ -29,6 +29,11 @@ begin
     raise exception 'FAIL: dt_submit_answer owner must not be a client role';
   end if;
 
+  if pg_has_role('anon', v_function.proowner, 'MEMBER')
+    or pg_has_role('authenticated', v_function.proowner, 'MEMBER') then
+    raise exception 'FAIL: dt_submit_answer owner must not be a member of a client-facing role';
+  end if;
+
   select exists (
     select 1
     from aclexplode(

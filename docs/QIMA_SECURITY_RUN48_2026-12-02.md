@@ -26,10 +26,10 @@
 - The helper `dt_lock_tenant_membership` already has a stricter owner-membership assertion in the separate select-product ACL fixture. Run48 brings the two existing SECURITY DEFINER checks in the submit-answer fixture into line:
   - `dt_submit_answer(uuid,uuid,integer,uuid,text,text,uuid)`
   - `dt_has_tenant_access(uuid)`
-- Each check now uses `pg_has_role(client_role, owner_oid, 'MEMBER')` for both `anon` and `authenticated`, in addition to the existing direct-owner check.
+- Each check now uses `pg_has_role(client_role, owner_oid, 'MEMBER')` for both `anon` and `authenticated`, in addition to the existing direct-owner check. The final fixture was re-read after commit creation to verify both function blocks contain the assertion.
 - The check is intentionally conservative: any role-membership path to the function owner is rejected in the disposable test. It does not assume a particular trusted owner name.
 - Only the disposable SQL assertion fixture and this journal are changed. No function definition, migration, grant, RLS policy, Production data or Supabase configuration is changed.
-- New CI/CodeQL/Preview results are pending the push of this commit. No pass is claimed for the new owner-membership assertions yet.
+- The first tree write omitted the `dt_submit_answer` insertion because its source anchor did not match exactly; this was caught by re-reading the committed fixture before relying on CI. The follow-up commit adds the missing assertion. New CI/CodeQL/Preview results are pending this final correction; no pass is claimed for the new owner-membership assertions yet.
 
 ## Other mission state and isolation
 
