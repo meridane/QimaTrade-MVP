@@ -113,3 +113,13 @@ The runner now checks for the new migration and race script, applies the migrati
 - No Supabase Production data/schema, migration deployment, secret, grant, persistent RLS policy or configuration was changed.
 - The new migration exists only on the SECURITY branch. Fixture grants and synthetic rows are isolated to disposable PostgreSQL containers and databases.
 - No Production deployment, PR merge, force-push, rebase, cherry-pick, cross-mission merge or protection-rule change was performed.
+
+
+## Post-publication snapshot
+
+- The four SECURITY code/test commits are `64b8c3ce` (migration), `13684ee6` (ACL assertions), `7c31c808` (two-connection race script), and `7524e7bd` (runner integration). The documentation-only closeout is `32c77888`.
+- PR #27 now points to `32c778885cfbfbc833950fa1cbfeacb6ac5039b2`, remains OPEN / DRAFT / unmerged / mergeable=true (mergeable_state=unstable), and has 398 commits ahead / 0 behind with 82 changed files. No review or review-comment records are present.
+- QIMA CI #2500 (`46845395257`) on migration-only commit `64b8c3ce` remains IN PROGRESS. Its Verify and PostgreSQL jobs are still running; this run predates the new race script and runner integration.
+- QIMA CI #2503 (`46845571898`) on complete code/test HEAD `7524e7bd` remains PENDING with no jobs published, waiting behind #2500. It is the required validation for the new membership-lock migration, ACL assertions, and two-connection regression.
+- CodeQL #2424 (`46845571852`) on `7524e7bd` completed SUCCESS. Vercel Preview for code/test HEAD `7524e7bd` is SUCCESS; the documentation-only HEAD `32c77888` currently has Vercel PENDING.
+- PR #26 remains unchanged at `61002cb21aaa738a7f018794ab84bff41a2c6eb2`, OPEN / DRAFT / not merged / mergeable=true. All six pairwise mission-file intersections remain empty.
