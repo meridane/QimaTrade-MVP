@@ -39,6 +39,7 @@ docker compose version >/dev/null 2>&1 || { echo "ERROR: Docker Compose plugin i
 [ -f "supabase/fixtures/qima_dt_select_product_master_preflight.sql" ] || { echo "ERROR: select-product preflight fixture is missing." >&2; exit 2; }
 [ -f "supabase/fixtures/qima_dt_select_product_master_acl_assertions.sql" ] || { echo "ERROR: select-product ACL assertions are missing." >&2; exit 2; }
 [ -f "supabase/fixtures/qima_dt_select_product_master_behavior.sql" ] || { echo "ERROR: select-product behavior fixture is missing." >&2; exit 2; }
+[ -f "supabase/fixtures/qima_dt_submit_answer_revision_overflow.sql" ] || { echo "ERROR: Decision Tree revision-overflow fixture is missing." >&2; exit 2; }
 [ -f "supabase/migrations/20261202143000_restrict_dt_select_product_master_execute.sql" ] || { echo "ERROR: select-product EXECUTE hardening migration is missing." >&2; exit 2; }
 [ -f "supabase/migrations/20261202180000_revalidate_dt_select_product_master_membership.sql" ] || { echo "ERROR: select-product membership revalidation migration is missing." >&2; exit 2; }
 [ -f "tests/sql/test-dt-select-product-master-membership-revocation-race.sh" ] || { echo "ERROR: select-product membership race regression is missing." >&2; exit 2; }
