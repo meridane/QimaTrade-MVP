@@ -123,3 +123,12 @@ The runner now checks for the new migration and race script, applies the migrati
 - QIMA CI #2503 (`46845571898`) on complete code/test HEAD `7524e7bd` remains PENDING with no jobs published, waiting behind #2500. It is the required validation for the new membership-lock migration, ACL assertions, and two-connection regression.
 - CodeQL #2424 (`46845571852`) on `7524e7bd` completed SUCCESS. Vercel Preview for code/test HEAD `7524e7bd` is SUCCESS; the documentation-only HEAD `32c77888` currently has Vercel PENDING.
 - PR #26 remains unchanged at `61002cb21aaa738a7f018794ab84bff41a2c6eb2`, OPEN / DRAFT / not merged / mergeable=true. All six pairwise mission-file intersections remain empty.
+
+
+## Final branch snapshot for this run
+
+- After the Run43 post-publication note, PR #27 advanced through one additional documentation-only commit. Its verified head at this read is `446a1a3025cb7b5b64fbfd61d61788d039e9a041`; PR #27 remains OPEN / DRAFT / unmerged / mergeable=true (mergeable_state=unstable), 399 commits ahead / 0 behind, 82 changed files.
+- The executable code/test head remains `7524e7bd77905f5d1f4392fdbb1c6f00903dcaaa`. Vercel Preview for that code/test head is SUCCESS. CodeQL #2424 on that head is SUCCESS.
+- QIMA CI #2500 remains IN PROGRESS on migration-only commit `64b8c3ce`; it predates the new runner integration. QIMA CI #2503 remains PENDING with no jobs published on the complete code/test head `7524e7bd`. No result for the new race test is claimed.
+- Vercel for the documentation HEAD was PENDING at the latest read. This does not change the successful Preview status for the code/test commit.
+- This is a documentation-only update; no further application or test source changed after `7524e7bd`.
