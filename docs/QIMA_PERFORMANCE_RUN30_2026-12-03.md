@@ -57,3 +57,17 @@ This file already belongs to the PERFORMANCE branch's workflow-trigger changes. 
 ## Next step
 
 When the shared validation-base workflow is next updated through its own coordinated change, confirm the corrected step label appears in the PostgreSQL 17.6 job. Keep PERFORMANCE profiling blocked until an approved staging environment is available; do not optimize from CI timing samples alone.
+
+
+## QIMA CI #2521 progress checkpoint
+
+[QIMA CI #2521](https://github.com/meridane/QimaTrade-MVP/actions/runs/46952191097) was triggered for workflow commit `143e02a4236946dac3365eff8b8616e5c0be2941` and is **IN PROGRESS** at this checkpoint.
+
+- The PostgreSQL 17.6 job now displays the corrected step name **“Run eight-function EXECUTE ACL regression on PostgreSQL 17”**.
+- PostgreSQL 16 job `143716358961`: the new **“Profile CREATE_OFFER idempotency lookup on PostgreSQL 16”** step is SUCCESS. The overall PostgreSQL 16 job remains IN PROGRESS.
+- PostgreSQL 17.6 job `143716358122`: the profile step is still IN PROGRESS; no PostgreSQL 17.6 benchmark numbers are claimed.
+- Verify job `143716358767`: npm audit and TypeScript are SUCCESS; production build and remaining browser/fixture checks are still in progress.
+- Code/test CI #2521 has not completed; no final Playwright count, full PostgreSQL conclusion, or benchmark comparison is claimed.
+- Vercel Preview for code commit `143e02a4` is SUCCESS.
+
+The profile is a disposable PostgreSQL benchmark only. Until both version jobs finish, retain the previous baseline as historical and do not infer a performance trend or apply an optimization.
