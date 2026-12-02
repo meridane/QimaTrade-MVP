@@ -38,7 +38,7 @@ test("Decision Tree select-product mapper masks unknown and inherited error mess
 
 test("Decision Tree select-product route rejects malformed JSON with a client error", async ({ request }) => {
   const response = await request.post("/api/decision-tree/select-product", {
-    data: "{",
+    data: Buffer.from("{"),
     headers: { "content-type": "application/json" },
   });
 
