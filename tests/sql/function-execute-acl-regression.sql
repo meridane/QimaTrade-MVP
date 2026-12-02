@@ -1,5 +1,13 @@
 \set ON_ERROR_STOP on
 
+-- Minimal relation required by the canonical action-definition RPC migration.
+-- This database is disposable and contains no application or Production data.
+CREATE TABLE public.action_definitions (
+  action_key text NOT NULL,
+  version integer NOT NULL,
+  status text NOT NULL
+);
+
 -- These stubs live only in a dedicated temporary database created by the runner.
 -- New PostgreSQL functions receive PUBLIC EXECUTE by default unless default ACLs override it.
 CREATE OR REPLACE FUNCTION public.current_profile_actor_id()
@@ -55,6 +63,14 @@ SECURITY DEFINER
 SET search_path = public
 AS 'SELECT false';
 
+CREATE OR REPLACE FUNCTION public.get_action_definition_v1(text, integer)
+RETURNS TABLE(action_key text, version integer, status text)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS 'SELECT NULL::text, NULL::integer, NULL::text WHERE false';
+
 -- Snapshot ownership before ACL changes. REVOKE cannot remove an owner's implicit privileges,
 -- so the fixture must not accidentally model anon/authenticated as function owners.
 CREATE TEMP TABLE qima_acl_function_owner_snapshot (
@@ -74,6 +90,7 @@ GRANT EXECUTE ON FUNCTION public.dt_has_tenant_access(uuid) TO anon;
 GRANT EXECUTE ON FUNCTION public.dt_submit_answer(uuid, uuid, integer, uuid, text, text, uuid) TO anon;
 GRANT EXECUTE ON FUNCTION public.dt_publish_product_request(uuid, uuid) TO anon;
 GRANT EXECUTE ON FUNCTION public.is_message_participant(uuid, uuid, uuid) TO anon;
+GRANT EXECUTE ON FUNCTION public.get_action_definition_v1(text, integer) TO anon;
 
 DO $acl$
 DECLARE
@@ -81,7 +98,7 @@ DECLARE
   v_anon_oid oid;
   v_authenticated_oid oid;
   v_owner_oid oid;
-  v_expected_security_definer boolean[] := ARRAY[true, false, true, true, true, true, true];
+  v_expected_security_definer boolean[] := ARRAY[true, false, true, true, true, true, true, true];
   v_is_security_definer boolean;
   v_has_pinned_search_path boolean;
   v_index integer := 0;
@@ -92,7 +109,8 @@ DECLARE
     'public.dt_has_tenant_access(uuid)'::regprocedure::oid,
     'public.dt_submit_answer(uuid,uuid,integer,uuid,text,text,uuid)'::regprocedure::oid,
     'public.dt_publish_product_request(uuid,uuid)'::regprocedure::oid,
-    'public.is_message_participant(uuid,uuid,uuid)'::regprocedure::oid
+    'public.is_message_participant(uuid,uuid,uuid)'::regprocedure::oid,
+    'public.get_action_definition_v1(text,integer)'::regprocedure::oid
   ];
 BEGIN
   SELECT oid INTO v_anon_oid FROM pg_roles WHERE rolname = 'anon';
@@ -178,6 +196,7 @@ BEGIN
 END
 $schema_create_before$;
 
+\ir ../../supabase/migrations/20260901120000_action_definition_read_rpc_v1.sql
 \ir ../../supabase/migrations/20261110070000_harden_public_rpc_execute_acl.sql
 \ir ../../supabase/migrations/20261110080000_harden_authenticated_helper_anon_acl.sql
 -- Reapplying both migrations must remain safe and produce the same ACL.
@@ -206,7 +225,7 @@ DECLARE
   v_owner_oid oid;
   v_expected_owner_oid oid;
   v_public_or_anon_execute boolean;
-  v_expected_security_definer boolean[] := ARRAY[true, false, true, true, true, true, true];
+  v_expected_security_definer boolean[] := ARRAY[true, false, true, true, true, true, true, true];
   v_is_security_definer boolean;
   v_has_pinned_search_path boolean;
   v_index integer := 0;
@@ -217,7 +236,8 @@ DECLARE
     'public.dt_has_tenant_access(uuid)'::regprocedure::oid,
     'public.dt_submit_answer(uuid,uuid,integer,uuid,text,text,uuid)'::regprocedure::oid,
     'public.dt_publish_product_request(uuid,uuid)'::regprocedure::oid,
-    'public.is_message_participant(uuid,uuid,uuid)'::regprocedure::oid
+    'public.is_message_participant(uuid,uuid,uuid)'::regprocedure::oid,
+    'public.get_action_definition_v1(text,integer)'::regprocedure::oid
   ];
 BEGIN
   SELECT oid INTO v_anon_oid FROM pg_roles WHERE rolname = 'anon';
@@ -295,4 +315,4 @@ END
 $$;
 
 SELECT 'function EXECUTE ACL regression PASS' AS result;
-SELECT 'covered functions: 7; SECURITY DEFINER owner membership checks: 6' AS result;
+SELECT 'covered functions: 8; SECURITY DEFINER owner membership checks: 7' AS result;
