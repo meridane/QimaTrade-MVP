@@ -89,3 +89,13 @@ No cross-mission integration, rebase, cherry-pick, force-push or base change was
 - No Supabase Production data/schema/migration, secret, grant, persistent RLS policy or persistent configuration was changed.
 - No Production deployment, PR merge, force-push, branch-protection change or cross-mission integration was performed.
 - Synthetic tests characterize code behavior only; they do not prove a Production vulnerability.
+
+
+## Post-push status refresh — 2026-12-02 11:29 KST
+
+- Immediately before this documentation-only refresh, PR #27 remained OPEN / DRAFT / not merged / mergeable. Its application/test change remains `af7d56d1`; the later branch commits only record this run.
+- No new QIMA CI or CodeQL workflow run was visible yet for the latest PR merge ref. The new malformed-body tests therefore remain **pending validation**.
+- The latest Vercel status for the current PR #27 branch tip is **FAILURE** with target `upgradeToPro=build-rate-limit`. This is the provider's build-rate quota response, not a reported TypeScript, application build, or Playwright failure. The earlier Preview for the preceding code/test snapshot had succeeded.
+- PR #26 remains OPEN / DRAFT / not merged / mergeable at the unchanged HEAD `61002cb21aaa738a7f018794ab84bff41a2c6eb2`; its QIMA CI #2036, CodeQL #1962 and Vercel statuses remain SUCCESS.
+- Recomputed comparisons against PR #26: SECURITY 377 ahead / 0 behind (72 changed files), TESTS 184 / 0 (18), QUALITY 201 / 0 (22), PERFORMANCE 156 / 0 (25). All six pairwise mission changed-file intersections remain empty.
+- This refresh changes documentation only. No application, test, SQL, Supabase or deployment behavior is changed.
