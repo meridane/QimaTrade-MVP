@@ -36,6 +36,9 @@ docker compose version >/dev/null 2>&1 || { echo "ERROR: Docker Compose plugin i
 [ -f "supabase/fixtures/qima_security_contract.sql" ] || { echo "ERROR: security fixture SQL is missing." >&2; exit 2; }
 [ -f "supabase/fixtures/qima_security_contract_tests.sql" ] || { echo "ERROR: security fixture assertions are missing." >&2; exit 2; }
 [ -f "supabase/fixtures/qima_dt_tenant_rls_visibility.sql" ] || { echo "ERROR: Decision Tree RLS visibility fixture is missing." >&2; exit 2; }
+[ -f "supabase/fixtures/qima_dt_select_product_master_preflight.sql" ] || { echo "ERROR: select-product preflight fixture is missing." >&2; exit 2; }
+[ -f "supabase/fixtures/qima_dt_select_product_master_acl_assertions.sql" ] || { echo "ERROR: select-product ACL assertions are missing." >&2; exit 2; }
+[ -f "supabase/migrations/20261202143000_restrict_dt_select_product_master_execute.sql" ] || { echo "ERROR: select-product EXECUTE hardening migration is missing." >&2; exit 2; }
 
 cleanup() {
   original_status=$?
@@ -86,6 +89,10 @@ compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d postgres
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_local_test_bootstrap.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_dt_submit_answer_preflight.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/migrations/20260829090000_create_decision_tree_v1.sql
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_dt_select_product_master_preflight.sql
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/migrations/20260829093000_persist_selected_product_master.sql
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/migrations/20261202143000_restrict_dt_select_product_master_execute.sql
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_dt_select_product_master_acl_assertions.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/migrations/20260901090000_security_gate_dt_v1.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/migrations/20261201170000_revalidate_dt_submit_answer_membership.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/migrations/20261202003800_enforce_dt_session_tree_reference_consistency.sql
