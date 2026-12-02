@@ -14,6 +14,8 @@ declare
   v_lock_pinned_search_path boolean;
   v_lock_public_execute boolean;
   v_lock_source text;
+  v_lock_owner_oid oid;
+  v_lock_owner name;
 begin
   select p.prosecdef,
          coalesce(p.proconfig, array[]::text[]) @> array['search_path=public']
@@ -55,16 +57,30 @@ begin
   select p.prosecdef,
          p.provolatile = 'v',
          coalesce(p.proconfig, array[]::text[]) @> array['search_path=public'],
-         p.prosrc
+         p.prosrc,
+         p.proowner,
+         r.rolname
   into v_lock_security_definer,
        v_lock_volatile,
        v_lock_pinned_search_path,
-       v_lock_source
+       v_lock_source,
+       v_lock_owner_oid,
+       v_lock_owner
   from pg_proc p
+  join pg_roles r on r.oid = p.proowner
   where p.oid = v_lock_function;
 
   if v_lock_security_definer is distinct from true then
     raise exception 'SECURITY REGRESSION: dt_lock_tenant_membership must be SECURITY DEFINER';
+  end if;
+
+  if v_lock_owner is null or v_lock_owner in ('anon', 'authenticated') then
+    raise exception 'SECURITY REGRESSION: membership helper must have a trusted non-client owner';
+  end if;
+
+  if pg_has_role('anon', v_lock_owner_oid, 'MEMBER')
+    or pg_has_role('authenticated', v_lock_owner_oid, 'MEMBER') then
+    raise exception 'SECURITY REGRESSION: a client role must not inherit the membership helper owner';
   end if;
 
   if v_lock_volatile is distinct from true then
