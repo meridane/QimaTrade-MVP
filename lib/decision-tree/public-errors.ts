@@ -20,7 +20,10 @@ const publicDecisionTreeAnswerErrors: Record<string, PublicDecisionTreeAnswerErr
  */
 export function toPublicDecisionTreeAnswerError(error: unknown): PublicDecisionTreeAnswerError {
   const candidate = error instanceof Error ? error.message : "";
-  return publicDecisionTreeAnswerErrors[candidate] ?? {
+  if (Object.prototype.hasOwnProperty.call(publicDecisionTreeAnswerErrors, candidate)) {
+    return publicDecisionTreeAnswerErrors[candidate];
+  }
+  return {
     status: 500,
     message: "Unable to submit answer",
   };
