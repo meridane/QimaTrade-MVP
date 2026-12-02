@@ -51,7 +51,7 @@ begin
     raise exception 'FAIL: authenticated must retain dt_submit_answer EXECUTE';
   end if;
 
-  raise notice 'PASS: dt_submit_answer SECURITY DEFINER owner, fixed search_path, and least-privilege EXECUTE ACL are preserved.';
+  raise notice 'PASS: dt_submit_answer SECURITY DEFINER owner is outside client-role membership, with fixed search_path and least-privilege EXECUTE ACL.';
 end
 $qima$;
 
@@ -91,6 +91,11 @@ begin
 
   if pg_get_userbyid(v_function.proowner) in ('anon', 'authenticated') then
     raise exception 'FAIL: dt_has_tenant_access owner must not be a client role';
+  end if;
+
+  if pg_has_role('anon', v_function.proowner, 'MEMBER')
+    or pg_has_role('authenticated', v_function.proowner, 'MEMBER') then
+    raise exception 'FAIL: dt_has_tenant_access owner must not be a member of a client-facing role';
   end if;
 
   select exists (
@@ -220,6 +225,6 @@ begin
     end if;
   end loop;
 
-  raise notice 'PASS: dt_has_tenant_access owner, fixed search_path, least-privilege EXECUTE ACL, authenticated BYPASSRLS denial, and nine Decision Tree RLS policies are preserved.';
+  raise notice 'PASS: dt_has_tenant_access owner is outside client-role membership, with fixed search_path, least-privilege EXECUTE ACL, authenticated BYPASSRLS denial, and nine Decision Tree RLS policies.';
 end
 $qima_tenant_access$;
