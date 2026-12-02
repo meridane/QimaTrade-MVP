@@ -8,8 +8,13 @@ begin;
 -- Model the minimum invoker privileges required by the RPC. These grants are
 -- transaction-local to this fixture because the entire test ends in ROLLBACK.
 grant usage on schema public to authenticated;
-grant select on public.dt_sessions, public.dt_nodes, public.product_masters
-  to authenticated;
+grant select on
+  public.dt_sessions,
+  public.dt_trees,
+  public.dt_tree_versions,
+  public.dt_nodes,
+  public.product_masters
+to authenticated;
 grant update on public.dt_sessions to authenticated;
 
 insert into auth.users (id)
