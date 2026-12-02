@@ -38,6 +38,7 @@ docker compose version >/dev/null 2>&1 || { echo "ERROR: Docker Compose plugin i
 [ -f "supabase/fixtures/qima_dt_tenant_rls_visibility.sql" ] || { echo "ERROR: Decision Tree RLS visibility fixture is missing." >&2; exit 2; }
 [ -f "supabase/fixtures/qima_dt_select_product_master_preflight.sql" ] || { echo "ERROR: select-product preflight fixture is missing." >&2; exit 2; }
 [ -f "supabase/fixtures/qima_dt_select_product_master_acl_assertions.sql" ] || { echo "ERROR: select-product ACL assertions are missing." >&2; exit 2; }
+[ -f "supabase/fixtures/qima_dt_select_product_master_behavior.sql" ] || { echo "ERROR: select-product behavior fixture is missing." >&2; exit 2; }
 [ -f "supabase/migrations/20261202143000_restrict_dt_select_product_master_execute.sql" ] || { echo "ERROR: select-product EXECUTE hardening migration is missing." >&2; exit 2; }
 
 cleanup() {
@@ -98,6 +99,7 @@ compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/migrations/20261202003800_enforce_dt_session_tree_reference_consistency.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_dt_submit_answer_security_assertions.sql
 compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_dt_submit_answer_seed.sql
+compose exec -T qima-security-db psql -v ON_ERROR_STOP=1 -U postgres -d qima_dt_submit_test -f /dev/stdin < supabase/fixtures/qima_dt_select_product_master_behavior.sql
 QIMA_SECURITY_COMPOSE_PROJECT_NAME="$COMPOSE_PROJECT_NAME" \
   QIMA_SECURITY_COMPOSE_FILE="$COMPOSE_FILE" \
   sh tests/sql/test-dt-submit-answer-membership-revocation-race.sh
