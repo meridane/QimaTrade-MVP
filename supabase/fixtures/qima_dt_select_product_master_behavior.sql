@@ -123,6 +123,36 @@ begin
     true
   );
 
+  -- The helper is directly executable by authenticated, so prove it never
+  -- answers membership questions for a different user or an absent JWT subject.
+  if public.dt_lock_tenant_membership(
+    '11111111-1111-4111-8111-111111111111'::uuid,
+    'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid
+  ) is distinct from false then
+    raise exception 'FAIL: membership-lock helper accepted a user ID different from auth.uid()';
+  end if;
+
+  if public.dt_lock_tenant_membership(
+    '11111111-1111-4111-8111-111111111111'::uuid,
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid
+  ) is distinct from true then
+    raise exception 'FAIL: membership-lock helper did not recognize the authenticated caller membership';
+  end if;
+
+  perform set_config('request.jwt.claim.sub', '', true);
+  if public.dt_lock_tenant_membership(
+    '11111111-1111-4111-8111-111111111111'::uuid,
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid
+  ) is distinct from false then
+    raise exception 'FAIL: membership-lock helper accepted a caller without an authenticated JWT subject';
+  end if;
+
+  perform set_config(
+    'request.jwt.claim.sub',
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    true
+  );
+
   begin
     perform public.dt_select_product_master(
       '78787878-7878-4787-8787-787878787878'::uuid,
@@ -210,6 +240,7 @@ begin
     raise exception 'FAIL: successful select-product RPC did not persist the expected session state';
   end if;
 
+  raise notice 'PASS: membership-lock helper binds auth.uid, rejects mismatched/absent JWT subjects, and recognizes only the caller membership.';
   raise notice 'PASS: dt_select_product_master rejects another same-tenant member, mismatched p_user_id, missing/inactive products and wrong classifications; valid owner selection persists the expected result.';
 end
 $qima_select_product_master$;
