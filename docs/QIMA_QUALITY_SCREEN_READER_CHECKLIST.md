@@ -25,8 +25,9 @@ Recommended primary combinations:
 
 1. Windows + Firefox or Chrome + NVDA.
 2. macOS + Safari + VoiceOver.
+3. Android + Chrome + TalkBack.
 
-If either platform is unavailable, record it as NOT RUN rather than inferring equivalence.
+For TalkBack, record the Android release, Chrome version, TalkBack version, speech verbosity, and whether touch exploration or an external keyboard was used. If a platform is unavailable, record it as NOT RUN rather than inferring equivalence.
 
 ## A. Country selector
 
@@ -64,6 +65,19 @@ If either platform is unavailable, record it as NOT RUN rather than inferring eq
 - [ ] Confirm the alert is announced once, contains a useful public message, and does not expose provider diagnostics.
 - [ ] Confirm focus is not unexpectedly moved or lost when the alert appears.
 
+## E. Android TalkBack and touch exploration
+
+- [ ] Start from the page heading and swipe right through the offer form. Record the order and spoken name/role/value for each field and action.
+- [ ] Reach the target-market and supplier-geography triggers. Confirm TalkBack announces each as a button with its current value and expanded/collapsed state.
+- [ ] Activate each selector. Confirm the search field receives accessibility focus and is announced with its purpose.
+- [ ] Search for a country and move through the results with swipe navigation. Confirm each result has a distinct spoken name and its pressed state is understandable.
+- [ ] Select a country. Confirm the selector closes, the chosen value is announced, and accessibility focus returns to the corresponding trigger.
+- [ ] Search for a value with no matches. Confirm the polite empty-results message is announced without repeated announcements.
+- [ ] Submit the form with required values missing. Confirm the relevant field and its error message are discoverable and the error is announced.
+- [ ] Submit a valid form in the test environment, then force a controlled failure. Confirm the generic submission alert is announced and no backend diagnostic is exposed.
+- [ ] Activate the commercial “Other” action and documentation “Other” toggle. Confirm their different button/toggle semantics and the resulting custom-field announcement.
+- [ ] Repeat the key flows with touch exploration, not only swipe navigation. Record any mismatch between touch focus and TalkBack accessibility focus.
+
 ## Pass / fail rules
 
 Mark a scenario **PASS** only when the real reader output and focus behavior meet the expected contract. Mark **FAIL** when any of these occur:
@@ -78,4 +92,4 @@ For every failure, record the exact steps, expected announcement, actual announc
 
 ## Current evidence boundary
 
-The existing Playwright suite validates DOM semantics and keyboard interactions. This checklist has **not** been executed with NVDA, VoiceOver, or TalkBack. No manual screen-reader certification is claimed.
+The existing Playwright suite validates DOM semantics and keyboard interactions. This checklist has **not** been executed with NVDA, VoiceOver, or TalkBack. The Android TalkBack section is a prepared procedure, not evidence of a completed device test. No manual screen-reader certification is claimed.
