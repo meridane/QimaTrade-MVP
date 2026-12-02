@@ -187,10 +187,10 @@ begin
     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab'::uuid
   );
 
-  if v_result ->> 'sessionId' <> '78787878-7878-4787-8787-787878787878'
-    or v_result ->> 'productMasterId' <> 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab'
-    or v_result ->> 'productMasterCode' <> 'QIMA-SELECT-VALID'
-    or v_result ->> 'status' <> 'completed' then
+  if (v_result ->> 'sessionId') is distinct from '78787878-7878-4787-8787-787878787878'
+    or (v_result ->> 'productMasterId') is distinct from 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab'
+    or (v_result ->> 'productMasterCode') is distinct from 'QIMA-SELECT-VALID'
+    or (v_result ->> 'status') is distinct from 'completed' then
     raise exception 'FAIL: successful select-product RPC returned an unexpected result: %', v_result;
   end if;
 
