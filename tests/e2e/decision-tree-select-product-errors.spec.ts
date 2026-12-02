@@ -34,3 +34,28 @@ test("Decision Tree select-product mapper masks unknown and inherited error mess
     expect(toPublicDecisionTreeSelectProductError(new Error(inheritedKey)), inheritedKey).toEqual(generic);
   }
 });
+
+
+test("Decision Tree select-product route rejects malformed JSON with a client error", async ({ request }) => {
+  const response = await request.post("/api/decision-tree/select-product", {
+    data: "{",
+    headers: { "content-type": "application/json" },
+  });
+
+  expect(response.status()).toBe(400);
+  expect(await response.json()).toEqual({ error: "Invalid request body" });
+});
+
+test("Decision Tree select-product route rejects non-object JSON bodies", async ({ request }) => {
+  for (const body of [null, [], "select-product", 42, false]) {
+    const response = await request.post("/api/decision-tree/select-product", {
+      data: JSON.stringify(body),
+      headers: { "content-type": "application/json" },
+    });
+
+    expect(response.status(), JSON.stringify(body)).toBe(400);
+    expect(await response.json()).toEqual({
+      error: "sessionId and productMasterId are required",
+    });
+  }
+});
