@@ -58,7 +58,7 @@
 - TESTS PR #28 remains on `work/qima-tests-publish-runtime-20261127-0441`, HEAD `82076f3e`; last complete validation QIMA CI #2463: 482/482 Playwright.
 - QUALITY PR #30 remains on `work/qima-quality-review-20261127-0441`, HEAD `5ac59541`; last complete validation QIMA CI #2464: 457/457 Playwright. TalkBack procedure is documented but not executed on a device.
 - PERFORMANCE PR #31 remains on `work/qima-performance-baseline-20261127-0441`, HEAD `103f06d8`; last complete validation QIMA CI #2471: 441/441 Playwright. The query-budget test is static and is not a real latency profile.
-- All four branches still use PR #26 HEAD `61002cb2` as merge-base. Six pairwise file-set intersections were rechecked before the new SECURITY-only files and were empty; the updated SECURITY diff will be re-compared after this journal commit.
+- All four branches still use PR #26 HEAD `61002cb2` as merge-base. After the new SECURITY fixture, runner guard and this journal were published, all six pairwise file-set intersections were rechecked and remain empty.
 - No TESTS, QUALITY or PERFORMANCE files were modified in this run.
 
 ## Risks, limitations and next steps
