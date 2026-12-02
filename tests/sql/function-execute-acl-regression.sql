@@ -108,6 +108,15 @@ BEGIN
     IF v_owner_oid IN (v_anon_oid, v_authenticated_oid) THEN
       RAISE EXCEPTION 'ACL regression fixture owner must not be anon/authenticated on %', v_function_oid::regprocedure;
     END IF;
+    -- SECURITY DEFINER executes as its owner. Reject direct or transitive
+    -- membership from either client role, not only direct ownership by them.
+    IF v_expected_security_definer[v_index]
+      AND (
+        pg_has_role('anon', v_owner_oid, 'MEMBER')
+        OR pg_has_role('authenticated', v_owner_oid, 'MEMBER')
+      ) THEN
+      RAISE EXCEPTION 'SECURITY DEFINER owner is reachable from a client role on %', v_function_oid::regprocedure;
+    END IF;
     INSERT INTO qima_acl_function_owner_snapshot(function_oid, owner_oid)
     VALUES (v_function_oid, v_owner_oid);
 
@@ -225,6 +234,15 @@ BEGIN
       RAISE EXCEPTION 'Function owner changed during ACL migration on %', v_function_oid::regprocedure;
     END IF;
 
+    -- Re-check effective role membership after both ACL migrations as well.
+    IF v_expected_security_definer[v_index]
+      AND (
+        pg_has_role('anon', v_owner_oid, 'MEMBER')
+        OR pg_has_role('authenticated', v_owner_oid, 'MEMBER')
+      ) THEN
+      RAISE EXCEPTION 'SECURITY DEFINER owner became reachable from a client role on %', v_function_oid::regprocedure;
+    END IF;
+
     IF has_function_privilege('anon', v_function_oid, 'EXECUTE') THEN
       RAISE EXCEPTION 'anon still has effective EXECUTE on %', v_function_oid::regprocedure;
     END IF;
@@ -277,4 +295,4 @@ END
 $$;
 
 SELECT 'function EXECUTE ACL regression PASS' AS result;
-SELECT 'covered functions: 7' AS result;
+SELECT 'covered functions: 7; SECURITY DEFINER owner membership checks: 6' AS result;
