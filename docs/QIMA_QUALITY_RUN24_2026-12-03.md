@@ -50,3 +50,11 @@ This is a synthetic browser regression of an existing UI state. It verifies the 
 ## Next step
 
 Inspect the new commit's QIMA CI Verify job and retain the QUALITY PR in Draft until the browser regression passes and manual screen-reader testing is completed.
+
+## QIMA CI #2531 checkpoint — 2026-12-03
+
+- New QUALITY HEAD: `a6b4722eb57e60f533ab3cf44e04d9b2165be963`.
+- QIMA CI [#2531](https://github.com/meridane/QimaTrade-MVP/actions/runs/47025756682) was created for the pull-request event and is **IN PROGRESS**.
+- At the latest job read, TypeScript/audit/build/browser, PostgreSQL 16, PostgreSQL 17.6 and prepared-transaction assertions were still running. The expected skipped-cleanup scenario was SKIPPED.
+- No Playwright pass count or final PostgreSQL result is claimed yet.
+- PR #30 remains OPEN / DRAFT / mergeable and targets `ci/qima-mission-validation-base-20261127`.
