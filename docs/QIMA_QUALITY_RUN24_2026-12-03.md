@@ -81,3 +81,15 @@ Inspect the new commit's QIMA CI Verify job and retain the QUALITY PR in Draft u
 - No source, workflow, dependency or lockfile change was made to work around a transient registry timeout. No other mission's files were touched.
 - Next step: inspect the retried job; if npm installation succeeds, verify the corrected test and full Verify job. If the registry timeout repeats, retain it as an external CI dependency issue rather than weakening dependency checks.
 - Safety: PR #26 untouched; no merge, rebase, force-push, Production deployment, Supabase Production data/schema/migration/grant/policy/secret change, or protection-rule change.
+
+
+## Corrected QUALITY head — CI closeout — 2026-12-03 14:22 KST
+
+- Re-read PR #26: OPEN / DRAFT / not merged, branch `fix/create-offer-status-contract`, HEAD `61002cb21aaa738a7f018794ab84bff41a2c6eb2`, base `main`. Re-read PR #30: OPEN / DRAFT / not merged, branch `work/qima-quality-review-20261127-0441`, HEAD `c8b8a2a8da1014637049131d7557afc63837d0f2`, base `ci/qima-mission-validation-base-20261127`.
+- QIMA CI [#47034674544](https://github.com/meridane/QimaTrade-MVP/actions/runs/47034674544) completed **SUCCESS** on the current QUALITY HEAD. Verify job `144008748130`: npm install, dependency audit, TypeScript, Next.js production build, Chromium installation and browser tests all **SUCCESS**. Playwright log reports **458 passed (37.6s)**, including the corrected country-selector empty-search assertion.
+- PostgreSQL integration jobs `144008748045` (PostgreSQL 16) and `144008747702` (PostgreSQL 17.6) both **SUCCESS**. Important scope note: these QUALITY workflow logs show the seven-function EXECUTE ACL fixture, not the later eight-function fixture. This run is not evidence for eight-function ACL coverage.
+- Prepared-transaction setup-failure and cleanup-failure harness jobs ended **FAILURE by design** at their injected failure steps; their separate blocking assertion jobs completed **SUCCESS**. The intentionally skipped harness was **SKIPPED**, and its assertion job was **SUCCESS**. No unexpected failing job remains.
+- CodeQL [#47034674648](https://github.com/meridane/QimaTrade-MVP/actions/runs/47034674648), JavaScript/TypeScript analysis, completed **SUCCESS**. Vercel Preview status for this HEAD is **SUCCESS**.
+- The prior npm `EIDLETIMEOUT` was transient: the subsequent current-HEAD run completed dependency installation and all browser tests. No dependency, lockfile, application component, workflow, or business contract change was made to work around it.
+- The empty-search test correction is validated by this run. It verifies DOM role/live-region semantics and the special International Market button behavior; it does not replace manual NVDA, VoiceOver, or TalkBack sessions.
+- No Supabase Production data/schema, migration, secret, grant, membership, RLS policy, or persistent configuration changed. No Production deployment, PR merge, rebase, force-push, or branch-protection change.
