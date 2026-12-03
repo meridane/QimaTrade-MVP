@@ -428,7 +428,8 @@ test("offer country selector announces an empty search result and restores choic
   const emptyResult = options.getByRole("status");
   await expect(emptyResult).toHaveAttribute("aria-live", "polite");
   await expect(emptyResult).toHaveText("No country found.");
-  await expect(options.getByRole("button")).toHaveCount(0);
+  await expect(options.getByRole("button", { name: /^(?!International Market$).+/ })).toHaveCount(0);
+  await expect(options.getByRole("button", { name: "International Market", exact: true })).toHaveCount(1);
 
   await search.clear();
   await expect(options.getByRole("button", { name: "South Korea", exact: true })).toBeVisible();
