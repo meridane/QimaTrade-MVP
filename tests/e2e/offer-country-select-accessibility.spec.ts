@@ -413,3 +413,24 @@ test("country selectors expose the selected option through pressed state", async
     geographyOptions.getByRole("button", { name: "Morocco", exact: true }),
   ).toHaveAttribute("aria-pressed", "false");
 });
+
+test("offer country selector announces an empty search result and restores choices when cleared", async ({ page, request }) => {
+  await authenticatePage(page, request, `/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+  await page.goto(`/offers/new?productMasterId=${PRODUCT_MASTER_GATE_ID}`);
+
+  const marketTrigger = page.getByRole("button", { name: /^Target market: / });
+  await marketTrigger.click();
+
+  const search = page.getByRole("textbox", { name: "Search countries" });
+  const options = page.getByRole("group", { name: "Target market options" });
+  await search.fill("qima-no-such-country");
+
+  const emptyResult = options.getByRole("status");
+  await expect(emptyResult).toHaveAttribute("aria-live", "polite");
+  await expect(emptyResult).toHaveText("No country found.");
+  await expect(options.getByRole("button")).toHaveCount(0);
+
+  await search.clear();
+  await expect(options.getByRole("button", { name: "South Korea", exact: true })).toBeVisible();
+  await expect(options.getByRole("status")).toHaveCount(0);
+});
