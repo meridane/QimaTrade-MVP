@@ -46,3 +46,13 @@ Pairwise path intersections of the four cumulative compare results were zero for
 2. Continue Decision Tree RPC/RLS review using disposable PostgreSQL fixtures only.
 3. Keep direct `dt_sessions` mutation and history-retention decisions blocked on product policy.
 4. Do not alter Supabase Production data, migrations, grants, policies, roles, memberships, or secrets.
+
+## Clôture CI post-publication — 2026-12-03 11:08 KST
+
+- PR #26 a été relue directement : OPEN / DRAFT / non fusionnée, HEAD `61002cb21aaa738a7f018794ab84bff41a2c6eb2`, base `main`, mergeable=true. QIMA CI #2036 et CodeQL #1962 sont SUCCESS ; le statut Vercel du HEAD est SUCCESS.
+- PR #27 pointe sur le commit documentaire `b02f3d26617f4d56e5ba0dbdaa91a3396279d3f1`. QIMA CI #2530 (`47005302315`) et CodeQL #2451 (`47005302089`) sont terminés SUCCESS ; le statut Vercel du HEAD est SUCCESS.
+- Les logs bruts des jobs PostgreSQL de CI #2530 ont été récupérés et filtrés. PostgreSQL 16, job `143912547784`, contient `function EXECUTE ACL regression PASS` puis `covered functions: 8; SECURITY DEFINER owner membership checks: 7`. PostgreSQL 17.6, job `143912547686`, contient les mêmes deux lignes. La validation huit fonctions est donc confirmée sur les deux versions pour ce run.
+- Le job Verify principal est SUCCESS ; npm audit, TypeScript, build et navigateur sont SUCCESS. Les jobs de simulation de panne de nettoyage se terminent en FAILURE par conception ; les jobs d'assertion correspondants sont SUCCESS. Le job de scénario volontairement sauté est SKIPPED et son assertion est SUCCESS. Aucun échec inattendu n'est identifié dans le run.
+- La correction du libellé « eight-function » dans `.github/workflows/ci.yml` est incluse dans le checkout de CI #2530 ; le contrôle du runner confirme que le libellé est cohérent avec le fixture.
+- Cette clôture documente une validation sur PostgreSQL jetable GitHub Actions. Elle ne constitue pas une preuve de vulnérabilité ni une validation de la configuration Supabase Production.
+- Aucun fichier applicatif, migration, grant, policy RLS, donnée Production, secret ou protection GitHub n'a été modifié. Aucun merge, force-push ou déploiement Production n'a été effectué.
