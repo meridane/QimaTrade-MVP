@@ -41,7 +41,7 @@ Read-only source review covered:
 
 This commit only adds this report. No application or SQL code changed, and no test was run for this documentation-only commit.
 
-The parent SECURITY HEAD `0afe07aff83c2bb77ff81badf3e8628b691916e6` had QIMA CI run 47115398279 (#2544) and CodeQL run 47115398255 (#2464) recorded as SUCCESS in Run61. Those results do not validate this later documentation commit. No workflow run was returned for parent HEAD `00550d3bf93a70283b9b6044eb605f2c01904462` at this checkpoint.
+An earlier SECURITY commit `0afe07aff83c2bb77ff81badf3e8628b691916e6` had QIMA CI run 47115398279 (#2544) and CodeQL run 47115398255 (#2464) recorded as SUCCESS in Run61. The immediate pre-Run62 branch HEAD was `00550d3bf93a70283b9b6044eb605f2c01904462`; no workflow run was returned for that SHA. Neither earlier result validates this documentation commit.
 
 ## Safety
 
