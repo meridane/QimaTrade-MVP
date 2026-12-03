@@ -69,3 +69,15 @@ Inspect the new commit's QIMA CI Verify job and retain the QUALITY PR in Draft u
 - This is a test expectation correction based on the captured Playwright failure and inspected source, not a confirmed accessibility defect in Production.
 - The corrected test has not yet passed CI. A new QIMA CI / CodeQL result for the corrected HEAD is pending. Local Playwright was not available in this run.
 - No Supabase Production data/schema, migration, secret, grant, membership, RLS policy, Production deployment, merge, force-push or branch-protection change.
+
+
+## Corrected-head CI #2531 diagnosis and retry — 2026-12-03 13:20 KST
+
+- Re-read PR #26 and PR #30. PR #26 remains OPEN / DRAFT / not merged; its branch HEAD is the previously verified `61002cb21aaa738a7f018794ab84bff41a2c6eb2`. PR #30 remains OPEN / DRAFT / not merged, targeting `ci/qima-mission-validation-base-20261127`, with current head `ca512b8f1d926a8f0f6d84fc8a3d821b9da7b692`.
+- QIMA CI [#47032427808](https://github.com/meridane/QimaTrade-MVP/actions/runs/47032427808) completed **FAILURE**, but the failure is environmental: job `144003560727` failed during `npm ci --no-audit --no-fund` with `EIDLETIMEOUT` / `Idle timeout reached for host registry.npmjs.org:443`. Dependency audit, TypeScript, build and Playwright were consequently skipped. This run provides no verdict on the corrected accessibility test.
+- The same run's isolated QIMA security fixture completed successfully and its disposable PostgreSQL 17.6 integration job completed successfully. The fixture output is not evidence about Supabase Production.
+- CodeQL run [#47032427913](https://github.com/meridane/QimaTrade-MVP/actions/runs/47032427913) completed **SUCCESS**. Vercel status for the QUALITY HEAD is SUCCESS.
+- Requested a retry of only failed job `144003560727` using GitHub Actions. The API accepted the retry request; the retry's completion and Playwright result remain pending. No claim is made that the test passed.
+- No source, workflow, dependency or lockfile change was made to work around a transient registry timeout. No other mission's files were touched.
+- Next step: inspect the retried job; if npm installation succeeds, verify the corrected test and full Verify job. If the registry timeout repeats, retain it as an external CI dependency issue rather than weakening dependency checks.
+- Safety: PR #26 untouched; no merge, rebase, force-push, Production deployment, Supabase Production data/schema/migration/grant/policy/secret change, or protection-rule change.
