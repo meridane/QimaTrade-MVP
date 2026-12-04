@@ -104,6 +104,9 @@ esac
 "${PSQL[@]}" -f "$ROOT/tests/sql/fixtures/create-offer-schema.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/20261027090000_fix_create_offer_action_status_contract.sql"
 "${PSQL[@]}" -f "$ROOT/supabase/migrations/20261027100000_restrict_direct_create_offer_rpc.sql"
+"${PSQL[@]}" -f "$ROOT/tests/sql/test-create-offer-wrapper-execute-privileges.sql"
+"${PSQL[@]}" -f "$ROOT/supabase/migrations/20261129002000_harden_create_offer_tenant_membership_lock.sql"
+"${PSQL[@]}" -f "$ROOT/tests/sql/test-create-offer-required-name.sql"
 "${PSQL[@]}" -f "$ROOT/tests/sql/create-offer-runtime.sql"
 "${PSQL[@]}" -f "$ROOT/tests/sql/create-offer-uuid-case-replay.sql"
 # QA479: characterize the nullable terminal-result replay shape only in disposable qima_test.
@@ -9535,4 +9538,7 @@ SQL
 
 echo "QA429 PASS: two concurrent identical same-key requests both returned the same committed success result; a later replay matched it and one idempotency row, execution, offer and success event remained."
 # QA429_CONCURRENT_IDENTICAL_SUCCESS_END
+
+# SECURITY: verify CREATE_OFFER membership revocation is serialized with the RPC transaction.
+bash "$ROOT/tests/sql/test-create-offer-membership-revocation-lock.sh"
 

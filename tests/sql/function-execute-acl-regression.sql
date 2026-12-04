@@ -1,5 +1,13 @@
 \set ON_ERROR_STOP on
 
+-- Minimal relation required by the canonical action-definition RPC migration.
+-- This database is disposable and contains no application or Production data.
+CREATE TABLE public.action_definitions (
+  action_key text NOT NULL,
+  version integer NOT NULL,
+  status text NOT NULL
+);
+
 -- These stubs live only in a dedicated temporary database created by the runner.
 -- New PostgreSQL functions receive PUBLIC EXECUTE by default unless default ACLs override it.
 CREATE OR REPLACE FUNCTION public.current_profile_actor_id()
@@ -55,6 +63,14 @@ SECURITY DEFINER
 SET search_path = public
 AS 'SELECT false';
 
+CREATE OR REPLACE FUNCTION public.get_action_definition_v1(text, integer)
+RETURNS TABLE(action_key text, version integer, status text)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS 'SELECT NULL::text, NULL::integer, NULL::text WHERE false';
+
 -- Snapshot ownership before ACL changes. REVOKE cannot remove an owner's implicit privileges,
 -- so the fixture must not accidentally model anon/authenticated as function owners.
 CREATE TEMP TABLE qima_acl_function_owner_snapshot (
@@ -74,6 +90,7 @@ GRANT EXECUTE ON FUNCTION public.dt_has_tenant_access(uuid) TO anon;
 GRANT EXECUTE ON FUNCTION public.dt_submit_answer(uuid, uuid, integer, uuid, text, text, uuid) TO anon;
 GRANT EXECUTE ON FUNCTION public.dt_publish_product_request(uuid, uuid) TO anon;
 GRANT EXECUTE ON FUNCTION public.is_message_participant(uuid, uuid, uuid) TO anon;
+GRANT EXECUTE ON FUNCTION public.get_action_definition_v1(text, integer) TO anon;
 
 DO $acl$
 DECLARE
@@ -81,8 +98,9 @@ DECLARE
   v_anon_oid oid;
   v_authenticated_oid oid;
   v_owner_oid oid;
-  v_expected_security_definer boolean[] := ARRAY[true, false, true, true, true, true, true];
+  v_expected_security_definer boolean[] := ARRAY[true, false, true, true, true, true, true, true];
   v_is_security_definer boolean;
+  v_function_volatility text;
   v_has_pinned_search_path boolean;
   v_index integer := 0;
   v_function_oids oid[] := ARRAY[
@@ -92,7 +110,8 @@ DECLARE
     'public.dt_has_tenant_access(uuid)'::regprocedure::oid,
     'public.dt_submit_answer(uuid,uuid,integer,uuid,text,text,uuid)'::regprocedure::oid,
     'public.dt_publish_product_request(uuid,uuid)'::regprocedure::oid,
-    'public.is_message_participant(uuid,uuid,uuid)'::regprocedure::oid
+    'public.is_message_participant(uuid,uuid,uuid)'::regprocedure::oid,
+    'public.get_action_definition_v1(text,integer)'::regprocedure::oid
   ];
 BEGIN
   SELECT oid INTO v_anon_oid FROM pg_roles WHERE rolname = 'anon';
@@ -107,6 +126,15 @@ BEGIN
     SELECT p.proowner INTO v_owner_oid FROM pg_proc p WHERE p.oid = v_function_oid;
     IF v_owner_oid IN (v_anon_oid, v_authenticated_oid) THEN
       RAISE EXCEPTION 'ACL regression fixture owner must not be anon/authenticated on %', v_function_oid::regprocedure;
+    END IF;
+    -- SECURITY DEFINER executes as its owner. Reject direct or transitive
+    -- membership from either client role, not only direct ownership by them.
+    IF v_expected_security_definer[v_index]
+      AND (
+        pg_has_role('anon', v_owner_oid, 'MEMBER')
+        OR pg_has_role('authenticated', v_owner_oid, 'MEMBER')
+      ) THEN
+      RAISE EXCEPTION 'SECURITY DEFINER owner is reachable from a client role on %', v_function_oid::regprocedure;
     END IF;
     INSERT INTO qima_acl_function_owner_snapshot(function_oid, owner_oid)
     VALUES (v_function_oid, v_owner_oid);
@@ -138,8 +166,9 @@ BEGIN
     END IF;
 
     SELECT p.prosecdef,
+           p.provolatile::text,
            COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=public']
-      INTO v_is_security_definer, v_has_pinned_search_path
+      INTO v_is_security_definer, v_function_volatility, v_has_pinned_search_path
       FROM pg_proc p
      WHERE p.oid = v_function_oid;
 
@@ -147,6 +176,11 @@ BEGIN
       RAISE EXCEPTION 'Fixture security mode mismatch on %; expected SECURITY %',
         v_function_oid::regprocedure,
         CASE WHEN v_expected_security_definer[v_index] THEN 'DEFINER' ELSE 'INVOKER' END;
+    END IF;
+
+    IF v_function_oid = 'public.get_action_definition_v1(text,integer)'::regprocedure::oid
+      AND v_function_volatility IS DISTINCT FROM 's' THEN
+      RAISE EXCEPTION 'get_action_definition_v1 must remain STABLE on %', v_function_oid::regprocedure;
     END IF;
 
     IF NOT v_has_pinned_search_path THEN
@@ -169,6 +203,7 @@ BEGIN
 END
 $schema_create_before$;
 
+\ir ../../supabase/migrations/20260901120000_action_definition_read_rpc_v1.sql
 \ir ../../supabase/migrations/20261110070000_harden_public_rpc_execute_acl.sql
 \ir ../../supabase/migrations/20261110080000_harden_authenticated_helper_anon_acl.sql
 -- Reapplying both migrations must remain safe and produce the same ACL.
@@ -197,8 +232,9 @@ DECLARE
   v_owner_oid oid;
   v_expected_owner_oid oid;
   v_public_or_anon_execute boolean;
-  v_expected_security_definer boolean[] := ARRAY[true, false, true, true, true, true, true];
+  v_expected_security_definer boolean[] := ARRAY[true, false, true, true, true, true, true, true];
   v_is_security_definer boolean;
+  v_function_volatility text;
   v_has_pinned_search_path boolean;
   v_index integer := 0;
   v_function_oids oid[] := ARRAY[
@@ -208,7 +244,8 @@ DECLARE
     'public.dt_has_tenant_access(uuid)'::regprocedure::oid,
     'public.dt_submit_answer(uuid,uuid,integer,uuid,text,text,uuid)'::regprocedure::oid,
     'public.dt_publish_product_request(uuid,uuid)'::regprocedure::oid,
-    'public.is_message_participant(uuid,uuid,uuid)'::regprocedure::oid
+    'public.is_message_participant(uuid,uuid,uuid)'::regprocedure::oid,
+    'public.get_action_definition_v1(text,integer)'::regprocedure::oid
   ];
 BEGIN
   SELECT oid INTO v_anon_oid FROM pg_roles WHERE rolname = 'anon';
@@ -223,6 +260,15 @@ BEGIN
      WHERE s.function_oid = v_function_oid;
     IF v_expected_owner_oid IS NULL OR v_owner_oid IS DISTINCT FROM v_expected_owner_oid THEN
       RAISE EXCEPTION 'Function owner changed during ACL migration on %', v_function_oid::regprocedure;
+    END IF;
+
+    -- Re-check effective role membership after both ACL migrations as well.
+    IF v_expected_security_definer[v_index]
+      AND (
+        pg_has_role('anon', v_owner_oid, 'MEMBER')
+        OR pg_has_role('authenticated', v_owner_oid, 'MEMBER')
+      ) THEN
+      RAISE EXCEPTION 'SECURITY DEFINER owner became reachable from a client role on %', v_function_oid::regprocedure;
     END IF;
 
     IF has_function_privilege('anon', v_function_oid, 'EXECUTE') THEN
@@ -258,8 +304,9 @@ BEGIN
     END IF;
 
     SELECT p.prosecdef,
+           p.provolatile::text,
            COALESCE(p.proconfig, ARRAY[]::text[]) @> ARRAY['search_path=public']
-      INTO v_is_security_definer, v_has_pinned_search_path
+      INTO v_is_security_definer, v_function_volatility, v_has_pinned_search_path
       FROM pg_proc p
      WHERE p.oid = v_function_oid;
 
@@ -267,6 +314,11 @@ BEGIN
       RAISE EXCEPTION 'Function security mode changed on %; expected SECURITY %',
         v_function_oid::regprocedure,
         CASE WHEN v_expected_security_definer[v_index] THEN 'DEFINER' ELSE 'INVOKER' END;
+    END IF;
+
+    IF v_function_oid = 'public.get_action_definition_v1(text,integer)'::regprocedure::oid
+      AND v_function_volatility IS DISTINCT FROM 's' THEN
+      RAISE EXCEPTION 'get_action_definition_v1 must remain STABLE on %', v_function_oid::regprocedure;
     END IF;
 
     IF NOT v_has_pinned_search_path THEN
@@ -277,4 +329,4 @@ END
 $$;
 
 SELECT 'function EXECUTE ACL regression PASS' AS result;
-SELECT 'covered functions: 7' AS result;
+SELECT 'covered functions: 8; SECURITY DEFINER owner membership checks: 7' AS result;

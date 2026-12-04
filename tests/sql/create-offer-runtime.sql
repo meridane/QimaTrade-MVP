@@ -11002,7 +11002,10 @@ BEGIN
       ('null tenant', NULL::uuid, 'fixture-qa91-null-tenant'::text, 'TENANT_REQUIRED'::text),
       ('null key', '10000000-0000-4000-8000-000000000001'::uuid, NULL::text, 'IDEMPOTENCY_KEY_REQUIRED'::text),
       ('empty key', '10000000-0000-4000-8000-000000000001'::uuid, ''::text, 'IDEMPOTENCY_KEY_REQUIRED'::text),
-      ('whitespace key', '10000000-0000-4000-8000-000000000001'::uuid, '   '::text, 'IDEMPOTENCY_KEY_REQUIRED'::text)
+      ('whitespace key', '10000000-0000-4000-8000-000000000001'::uuid, '   '::text, 'IDEMPOTENCY_KEY_REQUIRED'::text),
+      ('tab key', '10000000-0000-4000-8000-000000000001'::uuid, E'\t'::text, 'IDEMPOTENCY_KEY_REQUIRED'::text),
+      ('newline key', '10000000-0000-4000-8000-000000000001'::uuid, E'\n'::text, 'IDEMPOTENCY_KEY_REQUIRED'::text),
+      ('mixed whitespace key', '10000000-0000-4000-8000-000000000001'::uuid, E' \t\n'::text, 'IDEMPOTENCY_KEY_REQUIRED'::text)
     ) AS cases(case_name, tenant_id, idempotency_key, expected_error)
   LOOP
     v_error := NULL;
@@ -11090,7 +11093,7 @@ $qa91_integrity$;
 
 COMMIT;
 
-SELECT 'CREATE_OFFER null tenant and null/empty/whitespace idempotency-key preconditions rejected before writes (4 cases); row counts unchanged' AS result;
+SELECT 'CREATE_OFFER null tenant and null/empty/whitespace idempotency-key preconditions rejected before writes (7 cases); row counts unchanged' AS result;
 
 -- OFFER-QA-92: a profile without an actor must be rejected before idempotency handling.
 -- Keep the profile row and tenant membership; only actor_id is temporarily NULL.
@@ -12106,8 +12109,8 @@ COMMIT;
 SELECT 'CREATE_OFFER missing profile row validation precedes idempotency hash/status handling for COMPLETED, FAILED and IN_PROGRESS keys (3 retries); profile row restored; original records unchanged' AS result;
 
 
--- OFFER-QA-94: prove that a constraint failure after the runtime has inserted
--- its execution and idempotency row rolls back every write from the function.
+-- OFFER-QA-94: prove that a NULL offer name is rejected before runtime
+-- execution/idempotency persistence and leaves every persistence table unchanged.
 BEGIN;
 SET LOCAL request.jwt.claim.sub = '20000000-0000-4000-8000-000000000001';
 SET LOCAL ROLE authenticated;
@@ -12118,9 +12121,7 @@ DECLARE
   v_key text := 'fixture-qa94-atomic-rollback-null-name';
   v_before record;
   v_after record;
-  v_sqlstate text;
-  v_table text;
-  v_column text;
+  v_message text;
 BEGIN
   IF auth.uid() IS DISTINCT FROM '20000000-0000-4000-8000-000000000001'::uuid THEN
     RAISE EXCEPTION 'QA94 requires authenticated provider A';
@@ -12157,21 +12158,14 @@ BEGIN
       p_currency => 'USD'
     );
 
-    RAISE EXCEPTION 'QA94 expected offers.name NOT NULL violation (SQLSTATE 23502)';
+    RAISE EXCEPTION 'QA94 expected OFFER_NAME_REQUIRED';
   EXCEPTION
-    WHEN not_null_violation THEN
-      GET STACKED DIAGNOSTICS
-        v_sqlstate = RETURNED_SQLSTATE,
-        v_table = TABLE_NAME,
-        v_column = COLUMN_NAME;
+    WHEN OTHERS THEN
+      GET STACKED DIAGNOSTICS v_message = MESSAGE_TEXT;
+      IF v_message <> 'OFFER_NAME_REQUIRED' THEN
+        RAISE;
+      END IF;
   END;
-
-  IF v_sqlstate IS DISTINCT FROM '23502'
-     OR v_table IS DISTINCT FROM 'offers'
-     OR v_column IS DISTINCT FROM 'name' THEN
-    RAISE EXCEPTION 'QA94 expected offers.name SQLSTATE 23502, received state %, table %, column %',
-      v_sqlstate, v_table, v_column;
-  END IF;
 
   SELECT
     (SELECT count(*) FROM public.idempotency_keys) AS idempotency_count,
@@ -12210,7 +12204,7 @@ $qa94_atomicity$;
 
 COMMIT;
 
-SELECT 'CREATE_OFFER constraint failure on offers.name (SQLSTATE 23502) rolls back idempotency key, execution, offer and event writes' AS result;
+SELECT 'QA94 PASS: NULL offer name returns OFFER_NAME_REQUIRED before idempotency, execution, offer or event writes' AS result;
 
 
 

@@ -1,6 +1,6 @@
 services:
   qima-security-db:
-    image: postgres:17.6
+    image: ${QIMA_SECURITY_POSTGRES_IMAGE:-postgres:17.6}
     environment:
       POSTGRES_DB: qima_security_test
       POSTGRES_USER: postgres
