@@ -4158,7 +4158,7 @@ test("CREATE_OFFER route replays the committed result after the first RPC respon
     replayRpcInput: null,
   };
   const idempotencyKey = "qima-post-commit-response-loss-key";
-  const overrides = { idempotencyKey, name: "Response-loss recovery fixture" };
+  const overrides = { idempotencyKey, correlationId: "qima-post-commit-response-loss-correlation", name: "Response-loss recovery fixture" };
   const first = await postCreateOffer(
     "USD", overrides, undefined, undefined, "succeeded",
     "Bearer qima-route-test-token", 200, 200, 200,
