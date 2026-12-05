@@ -28,9 +28,9 @@ Les états ci-dessous reflètent les informations disponibles au moment de la cr
 
 | Ordre | Mission | Domaine / résultat attendu | Kali | Ubuntu | Dépend de | État initial |
 |---:|---|---|---|---|---|---|
-| 0 | M27.2.6-RECONCILIATION | Vérifier et archiver les preuves du test runtime déjà annoncé 15/15 sur les deux hôtes ; ne pas relancer les tests interdits | preuves locales | preuves locales | — | EVIDENCE_RECORDED — audit des artefacts requis |
-| 1 | QA485-SCOPE-CORRECTION | Conserver le verdict historique BLOCKED et documenter le mauvais périmètre initial sans réécrire l'historique | rapport QA485 | rapport QA485 | 0 | BLOCKED — historique conservé |
-| 2 | QA486-RECONCILIATION | Réconcilier QES Core / QimaTrade, les quatre mécanismes d'idempotence et vérifier indépendamment les preuves Kali | recherche principale + rapport corrigé | recherche indépendante + Phase B | 0, 1 | IN_PROGRESS — PARTIAL_PASS proposé |
+| H-1 | M27.2.6-RECONCILIATION | Vérifier/archiver les preuves historiques 15/15 sans relancer les tests interdits | preuves locales | preuves locales | Historique uniquement | EVIDENCE_RECORDED — hors file active |
+| H-2 | QA485 | Conserver le verdict officiel BLOCKED et documenter le mauvais périmètre initial | rapport QA485 | rapport QA485 | Historique uniquement | BLOCKED — historique conservé, non réécrit |
+| 0 | QA486-RECONCILIATION | Réconcilier QES Core / QimaTrade, les quatre mécanismes d'idempotence et vérifier indépendamment les preuves Kali | recherche principale + rapport corrigé | recherche indépendante + Phase B | Carry-in, aucune dépendance de file | IN_PROGRESS — PARTIAL_PASS proposé |
 | 3 | QES-DECISIONS-001 | Résoudre les décisions d'architecture D1–D6 et la décision humaine Q1 ; enregistrer décisions, options, impacts et approbations | analyse technique | revue contradictoire | 2 | BLOCKED_BY_HUMAN / à instruire |
 | 4 | QES-BASELINE-001 | Établir l'inventaire canonique des dépôts, branches, worktrees, services, composants, propriétaires et frontières QES/QimaTrade | inventaire Kali | inventaire Ubuntu | 3 | PLANNED |
 | 5 | QES-ARCHITECTURE-001 | Stabiliser architecture cible, composants, contrats, flux, responsabilités, ADR et diagrammes | proposition | revue indépendante | 4 | PLANNED |
