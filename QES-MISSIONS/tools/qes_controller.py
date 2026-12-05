@@ -157,14 +157,15 @@ def extract(text):
     a="<!-- QES_REPORT_START -->"; b="<!-- QES_REPORT_END -->"
     return text.split(a,1)[1].split(b,1)[0].strip() if a in text and b in text else ""
 
-def validate(report,role):
+def validate(report,role,required_count):
     if not report: raise RuntimeError(f"{role}: report markers missing; response not publishable")
     if re.search(r"(?i)(password\s*[:=]|bearer\s+[a-z0-9._-]{12,}|-----BEGIN .*PRIVATE KEY-----)",report):
         raise RuntimeError(f"{role}: possible secret detected; report blocked")
     v=re.search(r"(?im)^\s*(?:[-*]\s*)?Verdict proposé\s*:\s*(PASS|PARTIAL_PASS|BLOCKED|FAIL)\s*$",report)
     if not v: raise RuntimeError(f"{role}: verdict line missing")
     checks=re.findall(r"(?m)^\s*[-*]\s*\[[ xX]\]\s+.+$",report)
-    if not checks or any("[ ]" in x for x in checks): raise RuntimeError(f"{role}: checklist absent or incomplete")
+    if len(checks)<required_count or not checks or any(re.search(r"\[ \]",x) for x in checks):
+        raise RuntimeError(f"{role}: checklist incomplete ({len(checks)}/{required_count})")
     return v.group(1),hashlib.sha256(report.encode()).hexdigest()
 
 def make_prompt(mid,role,mission,attempt,raw):
@@ -187,7 +188,7 @@ def send(role,mission,folder,prompt,attempt):
     try:
         result=local_post(session,payload) if role=="kali" else ubuntu_post(session,payload)
         report=extract(text_from(result))
-        verdict,digest=validate(report,role)
+        verdict,digest=validate(report,role,len(mission.get("pass_criteria",[])))
         con.execute("UPDATE dispatches SET status=?,detail=? WHERE mission=? AND role=? AND attempt=?",
           ("RESPONSE_RECEIVED",f"verdict={verdict}; report_sha256={digest}",mission["id"],role,attempt))
         con.commit()
@@ -198,6 +199,16 @@ def send(role,mission,folder,prompt,attempt):
         con.commit()
         raise
     finally: con.close()
+
+def check_existing_session(role, session):
+    path="/api/session/"+urllib.parse.quote(session,safe="")
+    command=["opencode","api","get",path] if role=="kali" else ["ssh","-o","BatchMode=yes","-o","ConnectTimeout=12",SSH_HOST,"opencode","api","get",path]
+    raw=run(command,timeout=30)
+    obj=json.loads(raw)
+    if isinstance(obj,dict) and isinstance(obj.get("data"),dict): obj=obj["data"]
+    if not isinstance(obj,dict) or obj.get("id")!=session:
+        raise RuntimeError(f"{role}: existing OpenCode session identity mismatch")
+    print(f"{role}: existing session verified ({session})")
 
 def main():
     load_env()
@@ -227,6 +238,8 @@ def main():
         raise RuntimeError("REFUS DISPATCH: registry current gate is closed.")
     if a.confirm!=mid: raise RuntimeError("Explicit confirmation required: --confirm "+mid)
     check_deps(reg,m)
+    check_existing_session("kali",KALI_SESSION)
+    check_existing_session("ubuntu",UBUNTU_SESSION)
     folder=m.get("folder",mid)
     prompts={}
     for role in ("kali","ubuntu"):
