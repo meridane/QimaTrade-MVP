@@ -21,3 +21,17 @@ Ce fichier seul ne montre ni les appelants complets, ni le schéma effectif, ni 
 4. Ne modifier aucune policy, grant, donnée ou migration Production.
 
 Aucune vulnérabilité confirmée. Aucun test de sécurité exécuté dans cette mission. Rapport documentaire seulement.
+
+
+## Complément migration — frontière Decision Tree
+
+Migration inspectée : `supabase/migrations/20260829090000_create_decision_tree_v1.sql`, blob `474f03a51c400aeee0757577f5b47b8c9c1a0198`.
+
+- `public.dt_memberships` a une clé primaire composite `(tenant_id, user_id)` (ligne 14) : plusieurs memberships par utilisateur sont structurellement possibles.
+- La migration active RLS sur les tables Decision Tree listées (lignes 112–120).
+- `dt_has_tenant_access(p_tenant_id)` vérifie le couple `tenant_id` / `auth.uid()` dans `dt_memberships` (lignes 122–135).
+- Les policies `dt_trees`, `dt_tree_versions`, `dt_nodes`, `dt_rules`, `dt_sessions`, `dt_observations` et `dt_transitions` imposent cette frontière (lignes 138–162).
+
+Cette migration est une preuve du contrat SQL défini dans le dépôt, pas de l'état actuellement appliqué en Production. La liste des migrations consultée ne contient pas de création de `product_masters`; son origine et son éventuelle propriété tenant restent donc non établies.
+
+Ce résultat renforce l'hypothèse qu'un utilisateur peut avoir plusieurs memberships, mais ne démontre pas que le helper applicatif choisit un tenant incorrect ni qu'une lecture inter-tenant est possible.
