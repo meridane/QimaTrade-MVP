@@ -52,8 +52,25 @@ QES-MISSIONS/
 │       ├── QA486_KALI_REPORT.md
 │       └── QA486_UBUNTU_REPORT.md
 └── tools/
-    ├── qes_dispatch.py
-    └── .env.example
+    ├── qes_controller.py
+    ├── requirements.txt
+    ├── .env.example
+    └── .gitignore
 ```
 
-Les dossiers et fichiers de mission suivants sont créés uniquement lorsque leurs dépendances sont satisfaites. Le registre liste le programme complet prévu ; il ne constitue pas une autorisation de lancer les missions futures.
+## Contrôleur Python (Kali uniquement)
+
+Le contrôleur courant est `tools/qes_controller.py`. Il lit le registre GitHub, vérifie le gate, utilise les sessions existantes et publie les rapports via la CLI GitHub.
+
+Installation sur Kali :
+1. Cloner le dépôt et se placer sur la branche de contrôle.
+2. Installer les dépendances : `python3 -m pip install --user -r QES-MISSIONS/tools/requirements.txt`.
+3. Copier `.env.example` vers `tools/controller.env` et vérifier les identifiants de sessions et l'alias SSH.
+4. Vérifier que `gh auth status` est valide et que `ssh ubuntu` fonctionne.
+5. Exécuter d'abord `python3 QES-MISSIONS/tools/qes_controller.py status`.
+
+Le contrôleur ne doit être exécuté que sur Kali. Il conserve un journal SQLite local ignoré par Git. Le mode dispatch exige une mission READY, toutes ses dépendances PASS, le déverrouillage explicite du registre et une confirmation par identifiant de mission.
+
+Important : QA486 est une mission carry-in déjà IN_PROGRESS. Le contrôleur refuse volontairement de la renvoyer. La version actuelle doit encore être validée sur les deux hôtes avant tout dispatch de nouvelle mission. Aucun test réel d'envoi n'a été lancé pendant la création de ces fichiers.
+
+Les dossiers et fiches de mission suivants sont créés uniquement lorsque leurs dépendances sont satisfaites. Le registre liste le programme complet prévu ; il ne constitue pas une autorisation de lancer les missions futures.
