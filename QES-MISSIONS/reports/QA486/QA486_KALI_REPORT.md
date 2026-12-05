@@ -1,6 +1,6 @@
 # QA486 — Rapport Kali
 
-<badge>NON COMMENCÉ</badge>
+**Statut : NON COMMENCÉ**
 
 Ce fichier est réservé au rapport de l'agent OpenCode sur Kali.
 Remplacer ce contenu par le rapport complet, avec preuves, chemins, lignes et SHA-256.
