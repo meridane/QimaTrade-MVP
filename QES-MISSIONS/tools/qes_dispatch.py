@@ -107,7 +107,7 @@ def main() -> int:
     # Confirm the session exists before dispatching; never create a session here.
     try:
         _, session_raw = http_request(
-            f"{server}/session/{encoded_session}", headers=auth_headers
+            f"{server}/api/session/{encoded_session}", headers=auth_headers
         )
         session_info = json.loads(session_raw.decode("utf-8"))
     except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError) as exc:
@@ -126,7 +126,7 @@ def main() -> int:
 
     try:
         code, response = http_request(
-            f"{server}/session/{encoded_session}/prompt",
+            f"{server}/api/session/{encoded_session}/prompt",
             data=payload, headers=headers, timeout=30
         )
     except urllib.error.HTTPError as exc:
