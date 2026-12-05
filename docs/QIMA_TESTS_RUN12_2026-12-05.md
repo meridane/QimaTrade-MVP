@@ -29,3 +29,13 @@ Source inspection only; no test execution or test-file modification in this run.
 ## Next
 
 Fetch the full route and complete spec, verify the fixture invocation count, then add the smallest targeted test and run that Playwright file before broader CI.
+
+## Implementation update — post-commit response loss
+
+A focused Playwright case was added to `tests/e2e/create-offer-route-contract.spec.ts` on 2026-12-05. It exercises the existing synthetic transport-failure fixture, expects the first request to return the route's generic `ACTION_FAILED` response, retries with the same idempotency key and a fixed correlation ID, and asserts one durable create plus one replay with identical RPC input.
+
+Commits:
+- Test: `cbe78f3b707fa4c8dfc9a9389a5d423b9378dac2`
+- Stable correlation ID correction: `0025d27ae1151c84b48e7fdf61a7ef2300ca11a1`
+
+Validation is pending: the targeted Playwright test and CI have not been run. The current workflow targets push on `main` and pull requests targeting `main`; documentation-only commits are ignored. Do not describe this test as passing until a run for the test commit is available.
