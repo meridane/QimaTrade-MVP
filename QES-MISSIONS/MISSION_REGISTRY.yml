@@ -1,0 +1,310 @@
+schema_version: 1
+program: QES
+repository: meridane/QimaTrade-MVP
+control_branch: chore/qes-mission-control-bootstrap
+policy:
+  max_active_missions: 1
+  require_all_assigned_reports: true
+  require_independent_review_when_assigned: true
+  next_mission_requires_final_verdict: PASS
+  allowed_final_verdicts: [PASS, PARTIAL_PASS, BLOCKED, FAIL]
+  retry_policy:
+    max_autonomous_repair_cycles: 3
+    require_root_cause_report: true
+    require_regression_tests: true
+    stop_on_human_dependency: true
+  never_automatic:
+    - production_access
+    - shared_database_migrations
+    - deployment
+    - merge
+    - service_restart
+    - new_opencode_session
+    - secret_rotation
+    - destructive_operation
+current:
+  mission_id: QA486-RECONCILIATION
+  status: IN_PROGRESS
+  proposed_verdict: PARTIAL_PASS
+  next_mission_unlocked: false
+  note: "QA486 requires corrected Kali report and independent Ubuntu Phase B. Do not dispatch a new mission."
+missions:
+  - id: M27.2.6-RECONCILIATION
+    order: 0
+    title: "Archive and verify existing M27.2.6 runtime evidence"
+    status: EVIDENCE_RECORDED
+    depends_on: []
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: READ_ONLY
+    pass_criteria:
+      - "Existing 15/15 records and their original artifacts are located and hashed."
+      - "No prohibited runtime tests are re-run."
+      - "Both host records are reconciled."
+    note: "Reported as 15/15 on both hosts; do not promote to PASS until artifacts are checked."
+  - id: QA485-SCOPE-CORRECTION
+    order: 1
+    title: "Preserve QA485 historical BLOCKED status and document scope mismatch"
+    status: BLOCKED
+    depends_on: [M27.2.6-RECONCILIATION]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: READ_ONLY
+    pass_criteria:
+      - "Historical QA485 BLOCKED verdict remains unchanged."
+      - "QES Core and QimaTrade-MVP are explicitly distinguished."
+      - "No Production absence claim is made without authorized evidence."
+  - id: QA486-RECONCILIATION
+    order: 2
+    title: "Reconcile QA485 target provenance and verify Kali evidence independently"
+    status: IN_PROGRESS
+    proposed_verdict: PARTIAL_PASS
+    depends_on: [M27.2.6-RECONCILIATION, QA485-SCOPE-CORRECTION]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: READ_ONLY
+    pass_criteria:
+      - "Kali report contains no credentials or secrets."
+      - "DDL origin of public.idempotency_keys is stated accurately; fixture is not treated as migration proof."
+      - "Every cited path, line range, commit/ref and SHA-256 is reproducible."
+      - "Ubuntu Phase B verifies Kali artifacts and records divergences."
+      - "Production schema presence remains explicitly unverified."
+      - "Consolidated report and verdict are published."
+    blocked_reasons:
+      - "Kali report previously exposed a service credential; remediation requires operator-controlled secret rotation."
+      - "The migration that creates public.idempotency_keys has not been identified."
+      - "Ubuntu Phase B has not yet verified the corrected Kali artifacts."
+  - id: QES-DECISIONS-001
+    order: 3
+    title: "Resolve QES architecture decisions D1-D6 and human approval Q1"
+    status: BLOCKED
+    depends_on: [QA486-RECONCILIATION]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: ANALYSIS_ONLY
+    pass_criteria:
+      - "Each D1-D6 decision has options, evidence, trade-offs, owner and recorded decision."
+      - "Q1 is explicitly approved or rejected by the operator."
+      - "No agent invents or assumes human approval."
+  - id: QES-BASELINE-001
+    order: 4
+    title: "Canonical inventory of repositories, worktrees, branches, services and boundaries"
+    status: PLANNED
+    depends_on: [QES-DECISIONS-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: READ_ONLY
+    pass_criteria:
+      - "Inventory lists exact refs, paths, owners and clean/dirty status."
+      - "QES Core, QimaTrade-MVP, n8n and legacy prototypes are separated."
+      - "Unknown or inaccessible areas are marked UNKNOWN, not ABSENT."
+  - id: QES-ARCHITECTURE-001
+    order: 5
+    title: "Approve target architecture and ADR set"
+    status: PLANNED
+    depends_on: [QES-BASELINE-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: DESIGN_ONLY
+    pass_criteria:
+      - "Component diagram, sequence diagrams, contracts and responsibility boundaries are versioned."
+      - "Every architecture decision has an ADR and explicit status."
+  - id: QES-DATA-001
+    order: 6
+    title: "Stabilize QES data model, SQLite migrations and schema invariants"
+    status: PLANNED
+    depends_on: [QES-ARCHITECTURE-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: DEVELOPMENT_BRANCH_ONLY
+    pass_criteria:
+      - "Schema and migration order are reproducible from a clean test database."
+      - "Constraints, uniqueness, compatibility and rollback behavior are tested."
+      - "No shared or Production database is modified."
+  - id: QES-MISSION-CONTROL-001
+    order: 7
+    title: "Complete mission/task lifecycle, leases and mutation idempotency"
+    status: PLANNED
+    depends_on: [QES-DATA-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: DEVELOPMENT_BRANCH_ONLY
+    pass_criteria:
+      - "Mission/task state transitions and invariants are documented and tested."
+      - "Lease acquisition, heartbeat, expiry and recovery are tested."
+      - "Mutation idempotency and replay behavior are tested."
+  - id: QES-EVENTBUS-001
+    order: 8
+    title: "Complete durable EventBus, deduplication, replay and dead-letter behavior"
+    status: PLANNED
+    depends_on: [QES-DATA-001, QES-MISSION-CONTROL-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: DEVELOPMENT_BRANCH_ONLY
+    pass_criteria:
+      - "Event schema, persistence, uniqueness, replay and retention are explicit."
+      - "Duplicate, crash/restart, poison-message and recovery tests pass."
+  - id: QES-WORKERS-001
+    order: 9
+    title: "Complete worker lifecycle, heartbeats, retries and cancellation"
+    status: PLANNED
+    depends_on: [QES-MISSION-CONTROL-001, QES-EVENTBUS-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: DEVELOPMENT_BRANCH_ONLY
+    pass_criteria:
+      - "Worker registration, heartbeat, lease loss, retry and graceful stop are tested."
+      - "No duplicate task execution occurs under tested failure scenarios."
+  - id: QES-DISPATCHER-001
+    order: 10
+    title: "Build one Kali-hosted Python controller for existing Kali and Ubuntu OpenCode sessions"
+    status: PLANNED
+    depends_on: [QA486-RECONCILIATION, QES-MISSION-CONTROL-001, QES-EVENTBUS-001, QES-WORKERS-001]
+    kali: required
+    ubuntu: target_existing_session
+    independent_review: true
+    execution_policy: DEVELOPMENT_BRANCH_ONLY
+    pass_criteria:
+      - "Kali is the only permanent controller host."
+      - "Ubuntu is reached through SSH/API; no permanent Ubuntu dispatcher is installed."
+      - "Only pinned pre-existing OpenCode session IDs are used."
+      - "Mission delivery is durable and duplicate-safe."
+      - "No prompt is resent after an ambiguous timeout without reconciliation."
+  - id: QES-RESULTS-001
+    order: 11
+    title: "Wait for completion, collect reports, verify hashes and publish to GitHub"
+    status: PLANNED
+    depends_on: [QES-DISPATCHER-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: DEVELOPMENT_BRANCH_ONLY
+    pass_criteria:
+      - "Controller detects completion without guessing from HTTP acceptance."
+      - "Both assigned reports and required artifacts are retrieved."
+      - "SHA-256 and file paths are checked before GitHub publication."
+      - "A single publisher prevents write races."
+  - id: QES-GATES-001
+    order: 12
+    title: "Enforce a registry-driven PASS-only sequential mission gate"
+    status: PLANNED
+    depends_on: [QES-RESULTS-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: DEVELOPMENT_BRANCH_ONLY
+    pass_criteria:
+      - "Only PASS unlocks the next mission."
+      - "PARTIAL_PASS, BLOCKED, FAIL, missing evidence and conflicting verdicts halt progression."
+      - "The next mission cannot be started by an agent directly."
+      - "State transitions are persisted and auditable."
+  - id: QES-SELF-REPAIR-001
+    order: 13
+    title: "Implement bounded autonomous diagnosis, repair and regression verification"
+    status: PLANNED
+    depends_on: [QES-GATES-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: DEVELOPMENT_BRANCH_ONLY
+    pass_criteria:
+      - "Every failure produces a root-cause report and repair plan."
+      - "Only explicitly permitted files/actions are changed."
+      - "Repairs are tested and independently reviewed."
+      - "After three unsuccessful cycles or a human dependency, status becomes BLOCKED."
+  - id: QES-SECURITY-001
+    order: 14
+    title: "Security hardening, secret handling and least-privilege review"
+    status: PLANNED
+    depends_on: [QES-DISPATCHER-001, QES-RESULTS-001, QES-GATES-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: READ_ONLY_THEN_DEVELOPMENT_BRANCH_ONLY
+    pass_criteria:
+      - "No credentials are committed, logged or included in reports."
+      - "GitHub and OpenCode access use least privilege."
+      - "SSH and API exposure are restricted and verified."
+      - "Threat model and secret rotation procedure are documented."
+  - id: QES-OBSERVABILITY-001
+    order: 15
+    title: "Structured logs, traces, metrics and audit trail"
+    status: PLANNED
+    depends_on: [QES-WORKERS-001, QES-DISPATCHER-001, QES-RESULTS-001, QES-GATES-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: DEVELOPMENT_BRANCH_ONLY
+    pass_criteria:
+      - "Every mission attempt has a correlation ID and immutable event history."
+      - "Logs redact secrets and distinguish dispatch accepted from mission completed."
+  - id: QES-RECOVERY-001
+    order: 16
+    title: "Crash recovery, durable state, backup and restore validation"
+    status: PLANNED
+    depends_on: [QES-SECURITY-001, QES-OBSERVABILITY-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: DEVELOPMENT_BRANCH_ONLY
+    pass_criteria:
+      - "Controller restart resumes safely from durable state."
+      - "No duplicate mission dispatch occurs after restart."
+      - "Backup/restore and recovery procedures are tested."
+  - id: QES-INTEGRATION-001
+    order: 17
+    title: "End-to-end multi-agent integration tests in non-Production environment"
+    status: PLANNED
+    depends_on: [QES-RECOVERY-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: TEST_ENVIRONMENT_ONLY
+    pass_criteria:
+      - "Happy path, failure, timeout, duplicate, partial delivery and recovery scenarios pass."
+      - "Both agent reports and consolidated verdict are reproducible."
+  - id: QES-ACCEPTANCE-001
+    order: 18
+    title: "Final technical and functional acceptance"
+    status: PLANNED
+    depends_on: [QES-INTEGRATION-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: READ_ONLY
+    pass_criteria:
+      - "All acceptance criteria and required evidence are complete."
+      - "All critical/high risks are closed or explicitly accepted by operator."
+  - id: QES-OPERATIONS-001
+    order: 19
+    title: "Operations, installation, recovery and maintenance documentation"
+    status: PLANNED
+    depends_on: [QES-ACCEPTANCE-001]
+    kali: required
+    ubuntu: review
+    independent_review: true
+    execution_policy: DOCS_ONLY
+    pass_criteria:
+      - "Installation, configuration, troubleshooting, backup, recovery and security procedures are complete."
+  - id: QES-RELEASE-001
+    order: 20
+    title: "Prepare release package and deployment plan"
+    status: PLANNED
+    depends_on: [QES-OPERATIONS-001]
+    kali: required
+    ubuntu: required
+    independent_review: true
+    execution_policy: PREPARATION_ONLY
+    pass_criteria:
+      - "Release artifacts, checksums, rollback plan and operator checklist are complete."
+      - "Production release remains blocked until explicit operator authorization."
