@@ -1,0 +1,7 @@
+# Local controller configuration and durable state
+controller.env
+qes_controller_state.sqlite3
+qes_controller_state.sqlite3-shm
+qes_controller_state.sqlite3-wal
+__pycache__/
+*.pyc
