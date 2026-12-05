@@ -4146,3 +4146,50 @@ function expectRuntimeRpcAuthorizationHeaders(
     ),
   ).toBe(true);
 }
+
+
+test("CREATE_OFFER route replays the committed result after the first RPC response is lost", async () => {
+  const replayState: CreateOfferReplayState = {
+    committed: false,
+    result: null,
+    createCount: 0,
+    replayCount: 0,
+    firstRpcInput: null,
+    replayRpcInput: null,
+  };
+  const idempotencyKey = "qima-post-commit-response-loss-key";
+  const overrides = { idempotencyKey, name: "Response-loss recovery fixture" };
+  const first = await postCreateOffer(
+    "USD", overrides, undefined, undefined, "succeeded",
+    "Bearer qima-route-test-token", 200, 200, 200,
+    "30000000-0000-4000-8000-000000000001", false, 200, 200,
+    { action_key: "CREATE_OFFER", version: 1, status: "published" },
+    "CREATE_OFFER RPC unavailable", "Action definition lookup unavailable",
+    null, null, null, null, false, true, replayState,
+  );
+
+  expect(first.status).toBe(500);
+  expect(first.body).toEqual({ error: "ACTION_FAILED" });
+  expect(replayState.committed).toBe(true);
+  expect(replayState.createCount).toBe(1);
+  expect(replayState.replayCount).toBe(0);
+
+  const retry = await postCreateOffer(
+    "USD", overrides, undefined, undefined, "succeeded",
+    "Bearer qima-route-test-token", 200, 200, 200,
+    "30000000-0000-4000-8000-000000000001", false, 200, 200,
+    { action_key: "CREATE_OFFER", version: 1, status: "published" },
+    "CREATE_OFFER RPC unavailable", "Action definition lookup unavailable",
+    null, null, null, null, false, false, replayState,
+  );
+
+  expect(retry.status).toBe(200);
+  expect(retry.body).toMatchObject({
+    executionId: "10000000-0000-4000-8000-000000000001",
+    status: "succeeded",
+    result: { offerId: "70000000-0000-4000-8000-000000000001" },
+  });
+  expect(replayState.createCount).toBe(1);
+  expect(replayState.replayCount).toBe(1);
+  expect(replayState.replayRpcInput).toEqual(replayState.firstRpcInput);
+});
