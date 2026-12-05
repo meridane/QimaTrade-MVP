@@ -1,6 +1,6 @@
 # QA486 — Rapport Ubuntu
 
-<badge>NON COMMENCÉ</badge>
+**Statut : NON COMMENCÉ**
 
 Ce fichier est réservé au rapport indépendant de l'agent OpenCode sur Ubuntu.
 Remplacer ce contenu par le rapport complet, avec preuves, chemins, lignes et SHA-256.
