@@ -28,40 +28,21 @@ current:
   proposed_verdict: PARTIAL_PASS
   next_mission_unlocked: false
   note: "QA486 requires corrected Kali report and independent Ubuntu Phase B. Do not dispatch a new mission."
-missions:
+historical_context:
   - id: M27.2.6-RECONCILIATION
-    order: 0
-    title: "Archive and verify existing M27.2.6 runtime evidence"
     status: EVIDENCE_RECORDED
-    depends_on: []
-    kali: required
-    ubuntu: required
-    independent_review: true
-    execution_policy: READ_ONLY
-    pass_criteria:
-      - "Existing 15/15 records and their original artifacts are located and hashed."
-      - "No prohibited runtime tests are re-run."
-      - "Both host records are reconciled."
-    note: "Reported as 15/15 on both hosts; do not promote to PASS until artifacts are checked."
-  - id: QA485-SCOPE-CORRECTION
-    order: 1
-    title: "Preserve QA485 historical BLOCKED status and document scope mismatch"
+    note: "15/15 runtime checks on both hosts were reported historically; preserve the record and do not rerun the prohibited tests. Evidence audit is separate from the new execution queue."
+  - id: QA485
     status: BLOCKED
-    depends_on: [M27.2.6-RECONCILIATION]
-    kali: required
-    ubuntu: required
-    independent_review: true
-    execution_policy: READ_ONLY
-    pass_criteria:
-      - "Historical QA485 BLOCKED verdict remains unchanged."
-      - "QES Core and QimaTrade-MVP are explicitly distinguished."
-      - "No Production absence claim is made without authorized evidence."
+    note: "Historical official verdict remains BLOCKED. QA486 is the corrective scope-reconciliation mission; do not rewrite QA485 status."
+missions:
   - id: QA486-RECONCILIATION
-    order: 2
+    order: 0
     title: "Reconcile QA485 target provenance and verify Kali evidence independently"
     status: IN_PROGRESS
     proposed_verdict: PARTIAL_PASS
-    depends_on: [M27.2.6-RECONCILIATION, QA485-SCOPE-CORRECTION]
+    depends_on: []
+    carry_in: true
     kali: required
     ubuntu: required
     independent_review: true
