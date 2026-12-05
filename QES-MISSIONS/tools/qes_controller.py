@@ -201,6 +201,13 @@ def send(role,mission,folder,prompt,attempt):
 
 def main():
     load_env()
+    global REPO, BRANCH, KALI_SESSION, UBUNTU_SESSION, SSH_HOST, PORT
+    REPO=os.getenv("QES_GITHUB_REPO",REPO)
+    BRANCH=os.getenv("QES_GITHUB_BRANCH",BRANCH)
+    KALI_SESSION=os.getenv("QES_KALI_SESSION_ID",KALI_SESSION)
+    UBUNTU_SESSION=os.getenv("QES_UBUNTU_SESSION_ID",UBUNTU_SESSION)
+    SSH_HOST=os.getenv("QES_UBUNTU_SSH_HOST",SSH_HOST)
+    PORT=int(os.getenv("QES_OPENCODE_PORT",str(PORT)))
     ap=argparse.ArgumentParser(description="QES single controller — run on Kali only")
     ap.add_argument("command",choices=["status","validate","dispatch"])
     ap.add_argument("--mission")
