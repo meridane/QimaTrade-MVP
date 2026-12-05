@@ -54,10 +54,11 @@ missions:
       - "Ubuntu Phase B verifies Kali artifacts and records divergences."
       - "Production schema presence remains explicitly unverified."
       - "Consolidated report and verdict are published."
-    blocked_reasons:
-      - "Kali report previously exposed a service credential; remediation requires operator-controlled secret rotation."
-      - "The migration that creates public.idempotency_keys has not been identified."
-      - "Ubuntu Phase B has not yet verified the corrected Kali artifacts."
+    open_items:
+      - "Ubuntu Phase B must independently verify the Kali report, source paths, line ranges and hashes."
+      - "Reconcile the differing findings about public.idempotency_keys between Kali and Ubuntu using the exact repository ref and migration evidence."
+      - "Publish the consolidated QA486 report and verdict after both reports are checked."
+    safety_note: "No credential value is present in the user-provided report excerpt. Do not rotate credentials unless a real exposure is independently established and the operator authorizes rotation."
   - id: QES-DECISIONS-001
     order: 3
     title: "Resolve QES architecture decisions D1-D6 and human approval Q1"
