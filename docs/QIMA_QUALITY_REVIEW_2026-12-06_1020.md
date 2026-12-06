@@ -21,3 +21,7 @@ No evidence currently justifies changing positional parameters, adding an ORDER 
 ## Next step
 
 Inspect authoritative unique constraints/indexes for action_definitions and profiles, and the exact downstream create_offer_v1 signature. Then run typecheck/build and the targeted PostgreSQL contract suite on a disposable environment if code changes become justified.
+
+## Documentation consistency note
+
+The canonical register's opening metadata says “Dernière vérification : 24 novembre 2026”, while its appended QA484 post-push closeout is dated 27 November 2026. This is a confirmed header-vs-latest-entry date inconsistency, not a functional defect. The canonical register was left unchanged in this isolated review; a future append-only maintenance pass can update the header without altering history.
