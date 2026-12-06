@@ -35,7 +35,7 @@ ORDER BY c.relname;
 -- Explicit default privileges in public. An empty result means no custom
 -- default-ACL entry is recorded here; it does not imply that no defaults exist.
 SELECT
-  n.nspname AS schema_name,
+  coalesce(n.nspname, '<global>') AS schema_name,
   owner_role.rolname AS object_creator,
   CASE acl.grantee
     WHEN 0 THEN 'PUBLIC'
@@ -49,7 +49,8 @@ JOIN pg_roles owner_role ON owner_role.oid = da.defaclrole
 LEFT JOIN pg_namespace n ON n.oid = da.defaclnamespace
 CROSS JOIN LATERAL aclexplode(da.defaclacl) AS acl
 LEFT JOIN pg_roles grantee_role ON grantee_role.oid = acl.grantee
-WHERE da.defaclnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
+WHERE da.defaclnamespace = 0
+   OR da.defaclnamespace = (SELECT oid FROM pg_namespace WHERE nspname = 'public')
 ORDER BY object_creator, object_type, grantee, privilege_type;
 
 ROLLBACK;
