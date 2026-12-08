@@ -310,6 +310,8 @@ jobs:
 
       - name: Run isolated CREATE_OFFER integration and concurrency tests
         run: bash tests/sql/run-create-offer-integration.sh
+      - name: Profile CREATE_OFFER idempotency lookup on PostgreSQL 16
+        run: bash tests/sql/run-create-offer-idempotency-benchmark.sh
       - name: Run isolated CREATE_OFFER product-master replay regression on PostgreSQL 16
         run: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/sql/create-offer-product-master-mismatch-replay.sql
       - name: Run isolated CREATE_OFFER demand replay regression on PostgreSQL 16
@@ -467,6 +469,8 @@ jobs:
           bash tests/sql/assert-postgres-17-6-version.sh "$version_num"
       - name: Run CREATE_OFFER integration and concurrency tests on PostgreSQL 17
         run: bash tests/sql/run-create-offer-integration.sh
+      - name: Profile CREATE_OFFER idempotency lookup on PostgreSQL 17.6
+        run: bash tests/sql/run-create-offer-idempotency-benchmark.sh
       - name: Run isolated CREATE_OFFER product-master replay regression on PostgreSQL 17.6
         run: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/sql/create-offer-product-master-mismatch-replay.sql
       - name: Run isolated CREATE_OFFER demand replay regression on PostgreSQL 17.6
@@ -526,7 +530,7 @@ jobs:
         run: psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f tests/sql/legacy-offer-returning-select-rls-regression.sql
       - name: Run CREATE_OFFER wrapper-owner and membership regressions on PostgreSQL 17
         run: bash tests/sql/run-create-offer-wrapper-owner-regression.sh
-      - name: Run seven-function EXECUTE ACL regression on PostgreSQL 17
+      - name: Run eight-function EXECUTE ACL regression on PostgreSQL 17
         run: bash tests/sql/run-function-execute-acl-regression.sh
 
 
