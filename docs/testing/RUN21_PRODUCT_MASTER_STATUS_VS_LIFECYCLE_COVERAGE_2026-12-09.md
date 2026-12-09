@@ -3,7 +3,7 @@
 Date: 2026-12-09 (KST)  
 Repository: `meridane/QimaTrade-MVP`  
 Reference: PR #26, `fix/create-offer-status-contract`  
-Verified PR head: `61002cb21aaa738a7f018794ab84bff41a2c6eb2`
+Last PR head recorded in the canonical register: `1c3495ba8bf3870105d98d45813d757159720ade` (2026-11-27). The current PR `head.sha` was not exposed by the issue-search response in this run; this historical SHA is not represented as a newly fetched live PR field.
 
 ## Scope and correction
 
