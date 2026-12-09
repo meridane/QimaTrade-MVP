@@ -39,7 +39,7 @@ This report is added only to the QUALITY branch. No application code, tests, SQL
 
 - SECURITY: effective staging ACL/RLS review remains separate from disposable PostgreSQL evidence.
 - TESTS: inspect the current PR #28 head and its own checks before adding any new regression.
-- PERFORMANCE: PR #29's static query-budget guard is not a latency benchmark; obtain reproducible p50/p95/p99 and contention measurements before optimization.
+- PERFORMANCE: PR #31's static query-budget guard is not a latency benchmark; obtain reproducible p50/p95/p99 and contention measurements before optimization.
 - QUALITY: current PR #30 checks are green; retain the screen-reader checklist and test remaining form keyboard paths without claiming complete accessibility conformance.
 
 ## Safety
