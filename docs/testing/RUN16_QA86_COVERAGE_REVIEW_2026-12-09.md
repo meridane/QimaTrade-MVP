@@ -41,3 +41,19 @@ Aucune modification du RPC, du schéma ou des fixtures n'a été effectuée. Auc
 ## Prochaine étape
 
 Si la transition du même Product Master est jugée distincte, ajouter un test SQL isolé après QA409, sur la base jetable `qima_test`, avec restauration de `status='active'` à la fin du scénario. Exécuter sur PostgreSQL 16 et 17.6. Ne modifier le RPC qu'après résultat reproductible et décision métier.
+
+
+## Addendum — localisation exacte dans le HEAD de référence
+
+Relecture ciblée du fichier `tests/sql/create-offer-runtime.sql` :
+
+- QA86 se trouve autour des lignes 9 100.
+- Les préconditions de fixture et la construction des variantes de hash sont autour des lignes 9 187–9 220.
+- Les trois états idempotents et les appels qui attendent `PRODUCT_MASTER_NOT_FOUND` sont autour des lignes 9 221–9 280.
+- Les assertions de conservation des lignes idempotentes, des exécutions, de l'offre et des événements se terminent autour des lignes 9 298–9 390.
+
+La variante inactive de QA86 utilise l'identifiant synthétique `40000000-0000-4000-8000-000000000099`, distinct du Product Master actif associé au hash d'origine `40000000-0000-4000-8000-000000000001`. Cette différence confirme pourquoi QA86 ne couvre pas la mutation de statut du même enregistrement après une création réussie.
+
+Le corps du RPC confirme également que les validations Product Master et Demand précèdent le hash, le verrou advisory et la lecture de `idempotency_keys`. Ce constat est une lecture statique du code versionné, pas une mesure runtime.
+
+Aucune exécution SQL locale ou CI dédiée n'a été lancée dans cette exécution. Le constat ne prouve ni vulnérabilité ni anomalie de données.
