@@ -36,8 +36,23 @@ Read-only source inspection of the integration runner. No runner code, SQL, data
   - L230: `if ! cmp -s /tmp/qima-concurrent-1.log /tmp/qima-concurrent-stored-result.log; then`
   - L232: `diff -u /tmp/qima-concurrent-1.log /tmp/qima-concurrent-stored-result.log >&2 || true`
   - L344: `psql "$DATABASE_URL" -X -v ON_ERROR_STOP=1 -q -A -t -c "$qa287_call_a" > /tmp/qima-qa287-a.log 2>&1 &`
-- PID waits and explicit child termination references:
-  - No matching child lifecycle command found.
+- PID waits: 32 occurrences; first examples:
+  - L192: `wait "$pid1"`
+  - L194: `wait "$pid2"`
+  - L381: `wait "$qa287_pid_a"`
+  - L383: `wait "$qa287_pid_b"`
+  - L591: `wait "$qa288_pid_a"`
+  - L634: `wait "$qa288_pid_a"`
+  - L636: `wait "$qa288_pid_b"`
+  - L882: `wait "$qa103_first_pid"`
+  - L925: `wait "$qa103_first_pid"`
+  - L927: `wait "$qa103_second_pid"`
+  - L1149: `# Launch the first request and wait until it owns the advisory lock while the`
+  - L1177: `wait "$qa104_first_pid"`
+  - L1220: `wait "$qa104_first_pid"`
+  - L1222: `wait "$qa104_second_pid"`
+  - L1537: `wait "$pid_a"`
+- Explicit kill commands: 0 occurrences.
 
 ## Interpretation
 
