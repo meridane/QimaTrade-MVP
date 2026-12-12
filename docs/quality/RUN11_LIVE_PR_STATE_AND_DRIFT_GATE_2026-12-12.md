@@ -55,3 +55,14 @@ The PR head has not changed since 2026-11-26, while the default branch head is `
 - QUALITY: this report is the only file added on this branch.
 
 No PR branch update, merge, force-push, production deployment, production data/schema change, secret/grant/policy mutation, or branch-protection change was performed.
+
+
+## Completed read-only drift comparison
+
+GitHub compare API: `main...fix/create-offer-status-contract`
+- Status: `ahead`.
+- PR branch: 2,570 commits ahead of main; 0 commits behind.
+- Compare endpoint reports 300 changed files (PR metadata reports 312; these APIs count different diff representations/limits, so neither count is substituted for the other).
+- No rebase, merge, cherry-pick or ref update was performed.
+
+Interpretation: there is no main-branch commit to integrate into this PR at this snapshot. The next safe review is a path-level audit of the 300-file compare, prioritizing SQL migrations, CREATE_OFFER contracts, workflow files and generated artifacts before any integration proposal.
